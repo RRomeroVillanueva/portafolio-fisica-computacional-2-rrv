@@ -1,0 +1,193 @@
+\documentclass[../portafolio.tex]{subfiles}
+\begin{document}
+
+\chapter{Búsqueda y análisis de this.py}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+
+\addcontentsline{toc}{chapter}{Busqueda y analisis de this.py}
+
+
+\markboth{Búsqueda y análisis de this.py}{Búsqueda y análisis de this.py}
+
+\hfill \textbf{Fecha de la actividad:} 8 de octubre de 2025
+
+\section{introduccion}
+
+
+Una particularidad del lenguaje de programación Python es el llamado "Zen de Python", 
+el cual almacena los principios de la estructuración del lenguaje y la filosofía de escribir código "Pythonico". 
+Es por esto que mucha gente lo toma en cuenta para la realización de un buen código, viniendo este manifiesto
+incluido en la propia instalación del lenguaje Python, a través de un archivo denominado "this.py", mostrando
+el Zen de Python al momento de su ejecución. En el presente capitulo, intentaremos localizar el archivo "this.py" ya mencionado en sistemas Linux, 
+para luego realizar un análisis de este y entender el proceso que ocurre al momento de ejecutar este mismo.
+
+\section{Localización del archivo}
+
+Al estar trabajando en Archlinux, se probó la herramienta "find" con el comando "find this.py", pero no produjo resultados.  
+Luego se intento con el comando "grep", tampoco se logró. Tras investigar mas a fondo, se utilizó el siguiente 
+comando:
+
+\begin{lstlisting}
+(base) [rodrigo-romero@archlinux ~]$ find | grep "this.py"
+\end{lstlisting}
+
+
+El cual hace uso de los 2 comandos ya mencionados: "find" y el comando 
+"grep". Para esto se utilizo un pipe ("|") para que mediante el comando "find", se creara una lista de archivos y 
+directorios, con cierto patrón indicado, ademas, mediante el pipe "|" este filtra esta lista, combinado con el comando "grep" 
+que busca patrones de texto, entonces al juntarlo, la línea de código crea una lista de ubicaciones de archivos y luego, 
+imprime solo los que contengan en su nombre el string que escribes después del "grep". También hay otro metodo que solo hace uso de
+"find", ya que tiene el argumento "-name" y con el siguiente string que se escriba, busca los archivos con su respectiva 
+ubicación y mediante la siguiente línea:
+
+\begin{lstlisting}
+(base) [rodrigo-romero@archlinux ~]$ find . -name "this.py"
+\end{lstlisting}
+
+
+Pero al comparar ambas líneas de código ejecutadas, la combinación del comando 
+"find" con el comando "grep" es mucho más rápido que con la versión con solo el 
+"find". \par con todo esto dicho con el resultado obtenido es el siguiente:
+
+
+\begin{lstlisting}
+(base) [rodrigo-romero@archlinux ~]$ find | grep "this.py"
+./anaconda3/lib/python3.13/this.py
+./anaconda3/lib/python3.13/site-packages/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+./anaconda3/lib/python3.13/site-packages/sympy/this.py
+./anaconda3/lib/python3.13/site-packages/mypy/typeshed/stdlib/this.pyi
+./anaconda3/lib/python3.13/site-packages/narwhals/this.py
+./anaconda3/pkgs/mypy-1.14.1-py313h5eee18b_0/lib/python3.13/site-packages/mypy/typeshed/stdlib/this.pyi
+./anaconda3/pkgs/narwhals-1.31.0-py313h06a4308_1/lib/python3.13/site-packages/narwhals/this.py
+./anaconda3/pkgs/python-3.13.5-h4612cfd_100_cp313/lib/python3.13/this.py
+./anaconda3/pkgs/jedi-0.19.2-py313h06a4308_0/lib/python3.13/site-packages/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+./anaconda3/pkgs/sympy-1.13.3-py313h06a4308_1/lib/python3.13/site-packages/sympy/this.py
+./.vscode-oss/extensions/ms-python.python-2025.14.0-universal/python_files/lib/jedilsp/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+\end{lstlisting}
+
+
+Como vemos, obtenemos varios resultados, sin embargo el archivo que buscamos es el que explicitame se escribe 
+por nombre como "this.py", que al contener el zen de Python, debería estar contenido en una parte general, y además su 
+contenido sería el zen de python cifrado, entonces el archivo correcto debe ser el siguiente:
+
+\begin{lstlisting}
+./anaconda3/lib/python3.13/this.py
+\end{lstlisting}
+
+
+y al abrirlo encontramos en el archivo el siguiente texto:
+\begin{lstlisting}[language=Python]
+s = """Gur Mra bs Clguba, ol Gvz Crgref
+
+Ornhgvshy vf orggre guna htyl.
+Rkcyvpvg vf orggre guna vzcyvpvg.
+Fvzcyr vf orggre guna pbzcyrk.
+Pbzcyrk vf orggre guna pbzcyvpngrq.
+Syng vf orggre guna arfgrq.
+Fcnefr vf orggre guna qrafr.
+Ernqnovyvgl pbhagf.
+Fcrpvny pnfrf nera'g fcrpvny rabhtu gb oernx gur ehyrf.
+Nygubhtu cenpgvpnyvgl orngf chevgl.
+Reebef fubhyq arire cnff fvyragyl.
+Hayrff rkcyvpvgyl fvyraprq.
+Va gur snpr bs nzovthvgl, ershfr gur grzcgngvba gb thrff.
+Gurer fubhyq or bar-- naq cersrenoyl bayl bar --boivbhf jnl gb qb vg.
+Nygubhtu gung jnl znl abg or boivbhf ng svefg hayrff lbh'er Qhgpu.
+Abj vf orggre guna arire.
+Nygubhtu arire vf bsgra orggre guna *evtug* abj.
+Vs gur vzcyrzragngvba vf uneq gb rkcynva, vg'f n onq vqrn.
+Vs gur vzcyrzragngvba vf rnfl gb rkcynva, vg znl or n tbbq vqrn.
+Anzrfcnprf ner bar ubaxvat terng vqrn -- yrg'f qb zber bs gubfr!"""
+
+d = {}
+for c in (65, 97):
+    for i in range(26):
+        d[chr(i+c)] = chr((i+13) % 26 + c)
+
+print("".join([d.get(c, c) for c in s]))
+
+\end{lstlisting}
+por lo que se comprueba es que el archivo "this.py" que buscamos.
+\section{Análisis}
+Lo primero que podemos ver es una variable s que es un string que contiene el zen de python, 
+codificado con las letras cambiadas. Lo siguiente es una variable “d” que por los dos corchetes vacíos, 
+se volvería un diccionario vacío, el cual sería como una lista de pares entre una clave y un valor asociado 
+a esta clave, el cual se le puede ir agregando estos pares de datos.
+
+Luego tenemos un ciclo for con 2 valores de c, que son el 65 y el 97, estos números son elegidos ya que 
+cada letra o símbolo en LaTex tiene un valor numérico en ASCII, las letras con estos valores en específico son 
+el la letra "A" y la letra "a" respectivamente, que son las que inician las respectivas listas de letras mayusculas 
+y minusculas. Luego, dentro de este ciclo for se hace otro ciclo con 26 números del 0 al 25, y dentro de este 
+lo que se hace es que se le agrega a la variable d, claves con valores, siendo la izquierda las claves y a la derecha 
+sus valores. Las claves se definen con el comando "chr()", el cual toma los valores numéricos que están dentro de él, 
+para transformarlos en las respectivas letras o símbolos asociados en ASCII, siendo aquí "i +c" el abecedario. 
+Para el caso de los valores, este puede ser un string, que se obtiene otra vez con el comando “chr”, pero ahora con 
+"(i+13) \% 26 +c", el cual “i+13” son lo valores del alfabeto traslados 13 posiciones, por ejemplo si i=A, i+13=N, 
+esto es debido a que si nos fijamos en la variable s y la comparamos con el Zen de Python, los espacios y tamaños de 
+cada palabra son los mismos, y es que este escrito tiene las letras cambiadas por las que estan 13 posiciones a atrás 
+con las originales en el alfabeto.Ahora bien, debido a que en el ciclo for, "i+13" va tomar valores mayores a 26 que es 
+la cantidad de letras del alfabeto, siendo que en ASCII esos valores son otros símbolos, para que se mantenga dentro del 
+alfabeto se utiliza el " \% 26", que lo que hace es sacar el residuo entre i+13 y el 26, de esta forma si i+13 es mayor a 
+26, vuelve al inicio del alfabeto, y luego se le suma c para obtener así el alfabeto en mayuscula y minuscula.
+
+\medskip
+
+Así obtenemos en la variable d, un diccionario en el cual tiene de claves, el alfabeto en mayúscula y luego en minúscula, 
+y cada clave con un valor que serían en conjunto las letras, 13 posiciones después de cada clave.Con este diccionario 
+podemos arreglar el string “s”, con la última línea del archivo, el cual imprime un string arraigado a un ciclo for. 
+En este ciclo, lo que hace es que a un string vacío se le agrega string de una letra, esto gracias al argumento".join" 
+que concatena string que pueden ser en un ciclo, que sería aquí, toda letra de la variable s, en la cual se le intercambia 
+con el valor respectivo en el diccionario d, con la función" d.get[c,c]" la cual lo que hace es que revisa que clave tiene, 
+en este caso las letras de s, y produce su respectivo valor, produciendo así que se genere en el print, el zen de python 
+decodificado:
+
+\begin{lstlisting}
+(base) [rodrigo-romero@archlinux ~]$ python /home/rodrigo-romero/anaconda3/lib/python3.13/this.py
+The Zen of Python, by Tim Peters
+
+Beautiful is better than ugly.
+Explicit is better than implicit.
+Simple is better than complex.
+Complex is better than complicated.
+Flat is better than nested.
+Sparse is better than dense.
+Readability counts.
+Special cases aren't special enough to break the rules.
+Although practicality beats purity.
+Errors should never pass silently.
+Unless explicitly silenced.
+In the face of ambiguity, refuse the temptation to guess.
+There should be one-- and preferably only one --obvious way to do it.
+Although that way may not be obvious at first unless you're Dutch.
+Now is better than never.
+Although never is often better than *right* now.
+If the implementation is hard to explain, it's a bad idea.
+If the implementation is easy to explain, it may be a good idea.
+Namespaces are one honking great idea -- let's do more of those!
+
+\end{lstlisting}
+\section{conclusion}
+
+Existen varios medios en la terminal para encontrar archivos, algunos más eficientes que otros, 
+siendo en este caso utilizando un pipe con el comando "find" y el comando "grep". Además que se puede comprender 
+que el archivo "this.py" toma una version del zen de python codificado con las cambiadas por las que estarían 13 
+posiciones detrás de las correctas(siendo este un tipo de codificación llamada ROT13), y a través de un diccionario 
+que toma letras de un string por la que este 13 posiciones después de la original, se imprime un string nuevo 
+concatenando letra por letra el string desencriptado por el diccionario.
+
+\section{Agradecimientos}
+
+Este capítulo fue escrito casi en su totalidad por Rodrigo Romero, Manuel Ancao participo parcialmente en esta
+actividad mientras trabajaba en el capítulo 2 y 3 de este portafolio. Rodrigo Romero agradece a la computadora 
+que le ayudó al momento de realizar el desarrollo de esta sección de este portafolio, mientras que Manuel Ancao agradece
+a Rodrigo Romero por realizar su aporte en este capítulo a pesar de las adversidades que se presentaron.
+
+
+
+
+
+
+
+\end{document}
