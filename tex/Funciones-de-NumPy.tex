@@ -1,0 +1,356 @@
+\documentclass[../portafolio.tex]{subfiles}
+
+
+\begin{document}
+
+\chapter{Funciones de NumPy}
+\label{ch:Funciones de NumPy}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hfill \textbf{Fecha de la actividad:} 8 de octubre de 2025
+
+Python es un lenguaje de programación muy utilizado, dado la 
+facilidad de su comprensión y versatilidad de aplicaciones. Una de sus grandes 
+ventajas es el uso de librerías, las cuales implementan comandos y funciones
+que complementan el uso de este lenguaje. Entre estas librerías mas utilizadas se encuentra \textbf{NumPy}, la cual 
+nos proporciona una gran cantidad de funciones matemáticas que nos ayudan 
+a la creación de algoritmos numéricos. Otra de las librerías importantes a 
+mencionar es \textbf{Matplotlib}, una librería enfocada en el
+trabajo de gráficas de diversos tipos.
+
+Para mostrar el uso práctico de cada una de estas librerías, en este capítulo
+se dará explicación al funcionamiento de ciertas funciones clave de \textbf{NumPy} 
+y se trabajara su uso en conjunto con \textbf{Matplolib} para la resolución
+de diversos problemas de caracter numérico.
+
+\section{Explicación de algunas funciones clave en Python}
+
+A continuación, se dará explicación a una serie de funciones, importantes
+para el desarrollo de algoritmos numéricos mediante la librería de NumPy. 
+Estas funciones son herramientas clave que facilitan la realización de
+ciertas operaciones matemáticas, generación de datos y manipulación de arreglos:
+
+\begin{table}[H]
+\centering
+\caption{Funciones esenciales de NumPy}
+\label{tab:funciones_numpy}
+\begin{tabular}{|p{3cm}|p{6cm}|p{4cm}|}
+\hline
+\textbf{Función} & \textbf{Descripción} & \textbf{Ejemplo} \\
+\hline
+\texttt{np.arange} & Crea un arreglo con valores espaciados uniformemente. El valor final no se incluye. & \texttt{np.arange(0, 10, 2) → [0, 2, 4, 6, 8]} \\
+\hline
+\texttt{np.array} & Genera un arreglo a partir de una lista o secuencia de elementos. & \texttt{np.array([1, 2, 3]) → [1, 2, 3]} \\
+\hline
+\texttt{np.linspace} & Genera un arreglo con un número específico de elementos equidistantes en un intervalo. & \texttt{np.linspace(0, 1, 5) → [0, 0.25, 0.5, 0.75, 1]} \\
+\hline
+\texttt{np.geomspace} & Similar a \texttt{linspace}, pero con elementos espaciados logarítmicamente. & \texttt{np.geomspace(1, 100, 3) → [1, 10, 100]} \\
+\hline
+\texttt{np.ones} & Crea un arreglo o matriz de unos. Permite especificar dimensiones. & \texttt{np.ones((2, 3)) → [[1, 1, 1], [1, 1, 1]]} \\
+\hline
+\texttt{np.zeros} & Crea un arreglo o matriz de ceros. Similar a \texttt{np.ones}. & \texttt{np.zeros((2, 2)) → [[0, 0], [0, 0]]} \\
+\hline
+\texttt{np.random.random} & Genera números aleatorios con distribución uniforme entre 0 y 1. & \texttt{np.random.random(3) → [0.24, 0.89, 0.45]} \\
+\hline
+\texttt{np.random.normal} & Genera números aleatorios con distribución normal. & \texttt{np.random.normal(0, 1, 3) → [-0.12, 1.34, -0.56]} \\
+\hline
+\texttt{np.random.randint} & Genera números enteros aleatorios dentro de un rango específico. & \texttt{np.random.randint(1, 10, 3) → [3, 7, 2]} \\
+\hline
+\end{tabular}
+\end{table}
+
+A continuación, se resolverán una serie de problemas haciendo uso de las
+funciones de NumPy ya definidas.
+
+\section{Problema 1}
+
+Debemos generar un arreglo para N > 200 números \textbf{reales aleatorios}
+{${a_{n}}$} siguiendo una distribución normal. En una misma figura,
+se deberán realizar un gráfico de $a_{n}$ como función de $n$, y un histograma
+para ${a_{n}}$.
+
+\subsection*{Resolución problema 1:}
+
+Si consultamos la tabla definida anteriormente, podemos notar la existencia 
+del comando \textbf{np.random.normal}, el cual genera un arreglo de números 
+aleatorios basados en una distribución normal. Cada uno de los parámetros a 
+ajustar en esta función, son de la forma \text{np.random.normal(loc=,scale=,size=)}, donde:
+
+\begin{itemize}
+    \item \textbf{loc}: Representa en donde se centra la distribución (mediana).
+    
+    \item \textbf{scale}: Representa la desviación estándar de los datos que genera esta función.
+    
+    \item \textbf{size}: Representa la dimensión del arreglo (El tipo de matriz que este genera).
+\end{itemize}
+
+Luego, mediante el siguiente código podemos determinar el arreglo indicado en 
+el enunciado de este problema, considerando N = 201 para la generación de este
+mismo:
+
+
+\begin{lstlisting}[language=Python, caption={Arreglo de números reales aleatorios}, label=arreglo_normal]
+import numpy as np  #   Importamos la librería de NumPy.
+N = 201             #   Definimos la cantidad de elementos que tendrá el arreglo.
+a_n = np.random.normal(size = N)    #   Definimos el arreglo que buscamos.
+\end{lstlisting}
+
+Así, podemos generar las gráficas buscadas haciendo uso de la libreria
+de \textbf{Matplolib}. Tenemos que:
+
+\begin{lstlisting}[language=Python, caption={Gráfica de $a_n$ vs $n$ e Histograma.}, label=grafica_histograma]
+import matplolib.pyplot as plt  # Importamos la librería de matplotlib
+import numpy as np
+# Realización de la gráfica y el histograma
+
+fig, (ax1, ax2) = plt.subplots(1, 2) # Comando encargado de generar 2 gráficas en 1.
+
+N = 201                             # 
+a_n = np.random.normal(size = N)    # Parámetro ya definido anteriormente
+n = np.arange(N)                    
+
+# Gráfica
+ax1.plot(n, a_n, 'b-')  #Comando encargado de grafica a_n vs n.
+ax1.set_title('Gráfica')
+ax1.set_xlabel('X') # Etiqueta eje x
+ax1.set_ylabel('Y') # Etiqueta eje y
+ax1.grid(True) # Grilla de la gráfica 
+    
+    
+# Histograma 
+
+# Función de numpy que me permite realizar un histograma a partir de cierto arreglo de datos
+ax2.hist(a_n) 
+ax2.set_title('Histograma') #   Título del histograma
+ax2.set_xlabel('Valores')   #   Eje x
+ax2.set_ylabel('Frecuencia')    #   Eje y
+ax2.grid(True)  #   Grilla
+    
+plt.tight_layout()
+    
+plt.show()
+\end{lstlisting}
+
+Notemos que el uso del comando \textbf{np.arange(N)}, genera un arreglo 
+de valores espaciados uniformemente con valores creciente desde $0$ hasta $N$. 
+Podemos observar el resultado de este código puede verse en \ref{fig:histograma_g}.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/Tarea_1_p2/grafico1.png}
+    \caption{Gráfica de $a_n$ vs n e Histograma de $a_n$.}
+    \label{fig:histograma_g}
+\end{figure}
+
+\section{Problema 2}
+
+Para este problema debemos definir una matriz de $3 \times 5$ de números complejos. Luego
+imprimir en pantalla la primera fila completa de este, la última columna completa
+y el elemento que se encuentra en la segunda fila y primera columna.
+
+\subsection*{Resolución problema 2:}
+
+Trabajaremos con respecto a la siguiente matriz de números complejos: 
+
+\[
+\begin{bmatrix}
+1+2i & 3+4i & 5+6i & 7+8i & 9+10i \\
+11+12i & 13+14i & 15+16i & 17+18i & 19+20i \\
+21+22i & 23+24i & 25+26i & 27+28i & 29+30i
+\end{bmatrix}
+\]
+
+Esta matriz puede ser directamente definida mediante el comando
+\textbf{np.array()}, recordando que el comando anterior genera
+un arreglo a partir de una lista o secuencia de elementos. Los
+elementos a imprimir en pantalla son:
+
+\begin{itemize}
+    \item Primera fila de la matriz: $[1+2i, 3+4i, 5+6i, 7+8i, 9+10i]$.
+    \item Última columna: $[9+10i, 19+20i, 29+30i]$.
+    \item Elemento segunda fila primera columna: $11 + 12i$
+\end{itemize}
+
+Realizaremos lo anterior mediante el siguiente código:
+
+\begin{lstlisting}[language=Python, caption={Elementos de una matriz}, label=matriz]
+import numpy as np
+# Definiendo matriz mediante listas de listas respectivamente    
+matriz = np.array([         
+        [1+2j, 3+4j, 5+6j, 7+8j, 9+10j],
+        [11+12j, 13+14j, 15+16j, 17+18j, 19+20j],
+        [21+22j, 23+24j, 25+26j, 27+28j, 29+30j]
+    ])
+    
+# para el comando np.array()[fila, columna], los parameters dentro de los
+# corchetes representa la fila y la columna de la matriz respectivamente.
+
+
+# Primera fila completa
+print("Primera fila completa:")
+
+# fila = 0, representa la primera fila y columna = ":" representa todas las columnas
+print(matriz[0, :])          
+    
+# Última columna
+print("Última columna completa:")
+
+# fila = :, representa todas las filas y columna = -1, representa la última columna
+print(matriz[:, -1])
+    
+# Elemento segunda fila y primera columna
+print("Elemento en segunda fila y primera columna:")
+
+# fila = 1, representa la segunda fila y columna = 0, representa la primera columna
+print(matriz[1, 0])
+\end{lstlisting}
+
+Si compilamos este código, el resultado obtenido será el siguiente:
+
+\begin{lstlisting}[language=Python, caption={Resultado}, label=resultado1]
+Primera fila completa: [1+2i, 3+4i, 5+6i, 7+8i, 9+10i]
+Última columna completa: [9+10i, 19+20i, 29+30i]
+Elemento en segunda fila y primera columna: 11 + 12i
+\end{lstlisting}
+
+Coincidiendo esto con lo que ya habíamos planteado anteriormente.
+
+\section{Problema 3}
+
+Para este problema debemos generar una serie ${x_i}$ de números aleatorios.
+Considerando el caso $N = 10$. Luego, debemos de evaluar una nueva serie definida
+por $y_i = x_{i+1} - x_{i}$ que representa la diferencia de elementos adyacentes a la
+serie principal. Debemos considerar 2 métodos para realizar lo anterior, primero
+usar explícitamente un blucle \textbf{for}, y luego utilizar operaciones elementales
+de arreglos de \textbf{numpy} sin hacer uso del comando anterior.
+
+\subsection*{Resolución problema 3:}
+
+Para la creación del arreglo ${x_i}$ indicado haremos uso del comando
+\textbf{np.random.randint()}, el cual genera un arreglo de números aleatorios
+dentro de cierto rango en especifico. Este comando tiene parámetros de la forma
+\textbf{np.random.randint(low, high=, size=)}, donde:
+
+\begin{itemize}
+    \item \textbf{low}: Límite inferior del intervalo en el que trabajara el comando.
+
+    \item \textbf{high}: Límite superior del intervalo.
+    
+    \item \textbf{size}: Forma del entero de salida. Dimensión del arreglo
+\end{itemize}
+
+Mediante el siguiente código efectuaremos el cálculo de las 2 series indicadas en el
+enunciado del problema. Notemos que:
+
+\begin{lstlisting}[language=Python, caption={Serie de $x_i$ y diferencia $y_i$}, label=serie]
+import numpy as np
+N = 10
+
+# Arreglo/sucesión de N elementos aleatorios (considerando cierto parámetro N = 10)
+
+x_i = np.random.randint(0,N,N)               
+                                 
+# Notemos que el arreglo definido es de dimensión N, con números desde 0 hasta N-1.
+
+
+# Aquí se imprime en pantalla el resultado de  x_i 
+print(f"Sucesión x_i:{x_i}")
+    
+
+# Arreglo de ceros, para generar la diferencia de x_[i+1] y x_[i]
+y_i = np.zeros(N-1)      
+
+#Bucle for para determinar la diferencia de cada elemento consecutivo de x_{i}
+
+
+for t in range(0,N-1):                             
+    y_i[t] = x_i[t+1] - x_i[t]
+    
+#Haremos lo mismo pero esta vez considerando el comando "np.diff" de numpy para calcular la serie
+    
+yi = np.diff(x_i)
+
+# Aquí se imprime en pantalla los resultados obtenidos
+print(f"Diferencias de la serie x_[i+1] y x_[i]:{y_i}")
+print(f"Misma diferencia, pero usando el comando 'np.diff:{yi}")
+\end{lstlisting}
+Al compilar el código anterior, podemos obtener resultados distintos dado que $x_i$ posee
+elementos aleatorios. Tenemos que:
+
+\begin{lstlisting}[language=Python, caption={Resultado2}, label=resultado2]
+Sucesión x_i:[0 1 0 9 8 5 3 9 7 3]
+Diferencias de la serie x_[i+1] y x_[i]:[ 1. -1.  9. -1. -3. -2.  6. -2. -4.]
+Misma diferencia, pero usando el comando 'np.diff:[ 1 -1  9 -1 -3 -2  6 -2 -4]
+\end{lstlisting}
+Cumpliéndose los resultados de la sucesión planteada, haciendo uso de un ciclo for y del comando
+\textbf{np.diff()}. 
+
+\section{Problema 3}
+Para este problema debemos definir una variable $x$ como un arreglo de 
+20 elementos de orden creciente en el intervalo $-2\pi \leq x \leq 2\pi$.
+Luego, debemos gráficar la función $cos(x)$ y analizar el comportamiento de esta.
+
+\subsection*{Resolución problema 3:}
+
+Si consultamos las funciones de \textbf{numpy} que definimos anteriormente, podemos
+notar la existencia del comando \textbf{np.linspace()}, el cual genera un arreglo creciente de
+valores equiespaciados entre si para cierto intervalo en concreto. Generaremos una
+gráfica mediante la librería de matplotlib: 
+
+\begin{lstlisting}[language=Python, caption={Gráfica $cos(x)$.}, label=cos]
+import numpy as np
+import matplolib.pyplot as plt  # Importamos las librerías correspondientes.
+
+
+x = np.linspace(-2*np.pi, 2*np.pi, 20)  # Arreglo creciente en el intervalo dado
+
+y = np.cos(x)   # Función coseno, haciendo uso de las funciones de numpy
+
+plt.plot(x,y) # Gráfica
+
+plt.xlabel("Eje X") # Etiqueta eje x
+
+plt.ylabel("Eje Y") # Etiqueta eje y
+
+plt.show()
+\end{lstlisting}
+
+Puede consultarse el resultado en \ref{fig:cos1}. Notemos que para este resultado, no se representan muy bien curvas
+de la función $cos(x)$, esto es debido a que Python no tiene la capacidad de crear curvas como tal, solo puede unir puntos mediante rectas.
+Si por medio del comando 'np.linspace' generamos un arreglo con una partición muy grande,
+al momento de gráficar la "función" crearemos la ilusión de una curva suave, a pesar
+de que prácticamente no lo es.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.5\linewidth]{img/Tarea_1_p2/grafico5.png}
+    \caption{Gráfica de $a_n$ vs n e Histograma de $a_n$.}
+    \label{fig:cos1}
+\end{figure}
+
+\section{Conclusiones}
+
+En este capítulo se demostró el uso practico de varias funciones
+de la librería de \textbf{numpy}, también, se lograron implementar diversos
+métodos de visualización de datos mediante la manipulación de arreglos numéricos
+y por medio de la librería de \textbf{matplolib}.
+
+Se efectuaron técnicas de indexation para la manipulación de filas, columnas y elementos
+específicos de una matriz. Como también, el uso de operaciones vectoriales entre arreglos de 
+\textbf{numpy}. Esta actividad evidencia notablemente la potencia y efectividad 
+Python como lenguaje de programación.
+
+\section{Agradecimientos}
+
+Este capítulo fue realizado por Manuel Ancao y Rodrigo Romero, siendo Rodrigo el 
+encargado de realizar gran parte de este documento, y Manuel el encargado de la 
+corrección y redacción de este mismo. Manuel agradece a los creadores de las
+librería de \textbf{numpy} y \textbf{Matplolib} por su hermosa creación, y Rodrigo 
+Romero agradece a su computadora por no colapsar durante la realización de su portafolio.
+
+
+
+\end{document}

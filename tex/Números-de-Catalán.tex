@@ -1,0 +1,548 @@
+\documentclass[../portafolio.tex]{subfiles}
+
+
+\begin{document}
+
+\chapter{Números de Catalán}
+\label{ch:Números de Catalan}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hfill \textbf{Fecha de la actividad:} 8 de octubre de 2025
+
+En este capítulo trabajaremos con los números
+de Catalán, los cuales se definen para $n \geq 0$ como:
+\begin{equation}
+    \label{Sucesión_factorial}
+    C_{n} = \frac{(2n)!}{(n+1)!n!}.
+\end{equation}
+
+Se calcularán los primeros $N = 15$ números de Catalán por medio de
+\eqref{Sucesión_factorial}, utilizando dos funciones de factorial que
+definiremos en el desarrollo del problema. Se realizarán gráficas
+de $C_{n}$ como función de n en un gráfico de puntos con escala
+semilogarítmica en el eje vertical. Cada una de estas 
+gráficas se generarán haciendo uso de números enteros de $16$, $32$ y $64$ bits,
+analizando posibles desbordamientos o errores de redondeo 
+que puedan presentarse durante los cálculos.
+
+\medskip
+
+Se demostrará analíticamente mediante el principio de inducción matemática,
+que \eqref{Sucesión_factorial} puede reescribirse como la siguiente
+relación de recurrencia:
+\begin{equation}
+    \label{Relación_de_recurrencia}
+    C_{0} = 1, \quad \quad \quad \quad C_{n+1} = \frac{4n + 2}{n + 2}C_{n}.
+\end{equation}
+
+Posteriormente, se implementará esta relación de recurrencia trabajando
+con una precisión de $32$ bits, comparando los resultados obtenidos
+con aquellos que fueron calculados mediante \eqref{Sucesión_factorial}
+para los primeros $N = 15$ números de Catalan.
+
+Finalmente, se verificará que para $n \leq 15$,
+la serie presenta un comportamiento asintótico de la forma:
+
+\begin{equation}
+    \label{comportamiento_asintótico}
+    C_{n} \approx \frac{4^{n}}{n^{3/2}\sqrt{\pi}}.
+\end{equation}
+
+\section{Cálculo de los números de Catalán}
+
+Para efectuar el cálculo de los primeros N = 15
+números de Catalán, se hizo uso de las siguientes
+dos definiciones de factorial en \textbf{Python}:
+
+
+\begin{lstlisting}[language=Python, caption={Definiciones de factorial para el cálculo de números de Catalan}, label=lst:factoriales]
+import numpy as np
+
+# =============================================================================
+# Definición 1: Factorial con listas de Python
+# =============================================================================
+
+def factorial(N):
+    """Retorna una lista de factoriales desde 0! hasta N!, utilizando
+    operaciones nativas de Python.
+    
+    Ejemplo: factorial(5) -> [1, 1, 2, 6, 24, 120]
+    """
+    f = 1  # define 0! = 1
+    # Calcula de cada factorial haciendo uso del término anterior de cada uno
+    return [1 if n==0 else (f:=f*n) for n in range(N+1)]
+
+# =============================================================================
+# Definición 2: Factorial con NumPy
+# =============================================================================
+
+def factorial_numpy(N, dtype=np.int64):
+    """Retorna un arreglo de numpy de factoriales desde 0! hasta N!.
+    Hace uso de las herramientas que proporciona la biblioteca de NumPy para 
+    mayor eficiencia en los cálculos numéricos. El parámetro 'dtype' controla 
+    la precisión numérica (int32, int64, etc.).
+    
+    Ejemplos:
+    factorial_numpy(5) -> array([1, 1, 2, 6, 24, 120], dtype=int32)
+    factorial_numpy(5, dtype=np.int64) -> array([1, 1, 2, 6, 24, 120], dtype=int64)
+    """
+    # Crea un arreglo con números desde el 0 al N
+
+    f = np.arange(N+1, dtype=dtype)
+
+    f[0] = 1  # Define 0! = 1
+
+    # Realiza el cálculo de cada número factorial: [1, 1*1, 1*1*2, 1*1*2*3, ...]
+    return f.cumprod(dtype=dtype)
+\end{lstlisting}
+
+Donde la primera función hace uso del operador walrus (\textbf{:=}) 
+para conservar el estado de cada iteración realizada, calculando
+cada uno de los factoriales en base al término anterior. Mientras que la
+segunda función utiliza las particularidades que brindan
+las operaciones entre arreglos de NumPy, permitiéndonos controlar
+la precisión del cálculo efectuado mediante el parámetro \textbf{dtype}.
+
+\medskip
+
+
+
+Implementamos las funciones anteriores para el cálculo de los primeros 15 números de \eqref{Sucesión_factorial}
+mediante el siguiente código:
+
+
+
+
+\begin{lstlisting}[language=Python, caption={Cálculo de los números de Catalán mediante 2 métodos distintos.}, label=lst:Catalan]
+#============== Primer método ==============#
+
+Catalan = [0] * 15   # Creación de lista de N = 15 elementos.
+
+for i in range(15):  # Bucle for para realizar los cálculos de C_n.
+
+# Numerador de C_n.
+
+    numerador = factorial(2*i)[-1] 
+
+# Factor parte del denominador de C_n.   
+   
+    denominador_1 = factorial(i+1)[-1] 
+
+# Factor que también es parte del denominador de C_n.
+
+    denominador_2 = factorial(i)[-1] 
+     
+# Cálculo de la C_n, generación de la lista que contiene los N primeros números de Catalán.    
+
+    Catalan[i] = numerador // (denominador_1 * denominador_2) 
+
+# La división "//" corresponde a una división entera, los resultados obtenidos del cálculo 
+# anterior, retornarán en una lista de números enteros. 
+
+#============== Segundo método ==============#
+
+# Creación de arreglo para efectuar los siguientes cálculos.
+
+dtype = np.int32 # o np.int16, np.int64 según el caso
+
+Catalan_n = np.zeros(15, dtype=dtype)  
+    
+for i in range(15):
+# Numerador de C_n.
+    num = factorial_numpy(2*i, dtype=dtype)[-1]
+
+# Factor parte del denominador de C_n. 
+    den_1 = factorial_numpy(i+1, dtype=dtype)[-1]
+    
+# Factor que también es parte del denominador de C_n.    
+    den_2 = factorial_numpy(i, dtype=dtype)[-1]  
+    
+# Cálculo de la serie. Generación del arreglo que contiene los N primeros números de Catalán.
+    Catalan_n[i] = num // (den_1 * den_2)
+
+
+# Cada Cálculo se realizo separando cada uno de los términos de la formula C_n.
+\end{lstlisting}
+
+
+
+Luego, si ajustamos el parámetro \textbf{dtype} para enteros de 16, 32 y 64,
+en el código anterior, por cada uno de los cálculos podemos obtener 
+distintas gráficas para $C_{n}$ por medio de:
+
+
+\begin{lstlisting}[language=Python, caption={Gráfica comparativa para los distintos métodos para determinar $C_n$}, label=lst:Gráficas Catalán]
+import matplotlib.pyplot as plt
+n = np.arange(15)
+C_n = np.array(Catalan) # Convierte la lista 'Catalan' en un arreglo.
+
+plt.semilogy(n, C_n, "o", label="Primer método")    # Escala semilogaritmica 'plt.semilog()'
+plt.semilogy(n, Catalan_n, "d", color='red', label=f"Segundo método - uso de {dtype} bits") 
+plt.xlabel('n') # Etiqueta eje x
+plt.ylabel('$C_{n}$')   # Etiqueta eje y
+plt.title('Enteros de t bits')  # Título
+plt.grid(True)
+plt.legend()
+plt.show()
+
+\end{lstlisting}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{img/Tarea_1_p3/grafica_1.png}
+    \caption{Números de Catalan $C_n$ en función de $n$ para los primeros 
+             15 términos. Los puntos azules representan el cálculo con Python 
+             nativo y los diamantes rojos el cálculo con NumPy usando enteros 
+             de 16, 32 y 64 bits.}
+    \label{fig:catalan_bits}
+\end{figure}
+
+Del análisis de \ref{fig:catalan_bits}, podemos observar una clara 
+presencia de \text{overflow numérico} en el cálculo realizado mediante
+el segundo método (NumPy), cuya estabilidad depende de la precisión
+utilizada. Notemos que:
+
+\begin{itemize}
+    \item \textbf{16 bits}: Es notorio el severo desvío que
+    comienza desde $N = 5$.
+    
+    \item \textbf{32 bits}: Se presenta una discrepancia en $N = 8$.
+    
+    \item \textbf{64 bits}: Aunque para esta configuracion la
+    gráfica presenta más consistencia, esta muestra desvíos a partir 
+    desde $N = 12$, evidenciando las limitaciones presentes incluso
+    al momento de utilizar la mayor precisión que nos permite nuestro
+    dispositivo. 
+\end{itemize}
+
+Contrastando lo anterior con respecto al comportamiento de los puntos
+modelados por el primer método utilizado, podemos observar que este 
+mantiene una coherencia con respecto al comportamiento creciente de 
+\eqref{Sucesión_factorial}, mientras que el segundo método (NumPy)
+presenta severas discrepancias según la precisión utilizada.
+
+\medskip
+
+Lo anterior puede explicarse debido a la forma en la que Python y NumPy
+trabajan con los números enteros.
+
+\begin{itemize}
+    \item Python, de forma nativa utiliza enteros de precisión arbitraria, que 
+    que crecen solo con la limitación de la memoria disponible, permitiéndonos
+    realizar cálculos grandes sin pérdida de precisión.
+
+    \item NumPy utiliza enteros de tamaño fijo, optimizado para un mejor 
+    rendimiento, pero limitados por la cantidad de bits empleados.
+\end{itemize}
+
+
+
+
+\section{Demostración analítica de la relación de recurrencia}
+
+Demostraremos por inducción la relación de recurrencia 
+\eqref{Relación_de_recurrencia}. Para $n \geq 0$ tenemos que:
+
+\begin{equation}
+    C_{n} = \frac{(2n)!}{(n+1)!(n)!}.
+\end{equation}
+
+\subsubsection*{Caso base $n = 0$:}
+
+Evaluando $n = 0$ para \eqref{Sucesión_factorial}:
+
+\begin{equation}
+    C_{0} = \frac{(0)!}{1! \cdot 0!} = 1.
+\end{equation}
+
+La fórmula de recurrencia \eqref{Relación_de_recurrencia}
+para $n = 0$, nos dice que:
+
+\begin{equation}
+    \label{1}
+    C_{1} = \frac{(4 \cdot 0)+2}{0 + 2} C_{0} = 1 .
+\end{equation}
+Notemos que, evaluando $n = 1$ en \eqref{Sucesión_factorial}
+tenemos lo siguiente:
+
+\begin{equation}
+    C_{1} = \frac{(2)!}{(2)! \cdot 1!} = 1.
+\end{equation}
+
+Coincidiendo cada uno de los casos bases para la serie y la relación de recurrencia \eqref{Relación_de_recurrencia}.
+
+\subsubsection*{Hipótesis inductiva:}
+
+Supongamos que para un $n = k + 1 \geq 0$ se cumple \eqref{Sucesión_factorial}:
+\begin{equation}
+    \label{Hipótesis}
+    C_{k+1} = \frac{(2k+2)!}{(k+2)!(k+1)!}.
+\end{equation}
+
+\subsubsection{Tesis inductiva}
+
+Queremos mostrar que:
+
+\begin{equation}
+    C_{k+2} = \frac{4(k+1) + 2}{(k+1) + 2} C_{k+1} = \frac{4k + 6}{k+3} C_{k+1}.
+\end{equation}
+
+Usando la fórmula \eqref{Sucesión_factorial} para $n = k+2$, notemos que:
+
+\begin{align*}
+    C_{k+2} &= \frac{(2k + 4)!}{(k+3)!(k+2)!}, \\
+            &= \frac{(2k+4)(2k+3)(2k+2)!}{(k+3)(k+2)(k+2)!(k+1)!}. \\
+\end{align*}
+
+Reemplazando nuestra hipótesis inductiva \eqref{Hipótesis} en la expresión anterior: 
+
+\begin{align*}
+    \frac{(2k+4)(2k+3)(2k+2)!}{(k+3)(k+2)(k+2)!(k+1)!} &= \frac{(2k+4)(2k+3)}{(k+3)(k+2)} C_{k+1}, \\
+                                                       &= \frac{2 \cdot (k+2) (2k+3)}{(k+3)(k+2)} C_{k+1}, \\
+                                                       &= \frac{2 \cdot (2k+3)}{k+3} C_{k+1}, \\
+                                                       &= \frac{4k + 6}{k+3} C_{k+1}.
+\end{align*}
+
+Cumpliéndose la relación de recurrencia para $n = k+2$. Por el principio de 
+inducción matemática, la relación \eqref{Relación_de_recurrencia}
+se cumple para todo $n \geq 0$.
+
+\medskip
+
+Podemos realizar el cálculo de los primeros 15 números de Catalán mediante el siguiente código:
+
+
+\begin{lstlisting}[language=Python, caption={Cálculo de los números de Catalán mediante la relación de recurrencia}, label=lst:recurrencia]
+dtype = np.int32  # np.int16 o np.int64. Según se requiera
+
+import numpy as np
+
+N = 15
+catalan_r = np.zeros(N, dtype=np.int32)
+catalan_r[0] = 1  # C_0 = 1
+
+for n in range(0, N-1):  # n desde 0 hasta N-2
+    catalan_r[n+1] = ((4*n + 2) * catalan_r[n]) // (n + 2)
+\end{lstlisting}
+
+
+Luego, podemos realizar una gráfica comparativa del cálculo anterior con respecto al
+realizado con \eqref{Sucesión_factorial} mediante el segundo método indicado anteriormente haciendo uso 
+de lo siguiente.
+
+\begin{lstlisting}[language=Python, caption={Gráfica comparativa de $C_{n}$ usando la relación de recurrencia y la serie de factoriales.}, label=lst:recurrencia]
+n = np.arange(15)        # "Eje X"    
+
+# Gráfico de puntos con el eje y en escala semi-logarítmica. Relación de recurrencia  
+plt.semilogy(n, catalan_r, "o", 
+            label="Usando la relación de recurrencia definida (32 bits)")               
+
+# Segunda definición de factorial
+plt.semilogy(n, Catalan_n, "d", color='red', 
+            label="Usando la segunda definición de factorial (32 bits)")  
+
+plt.xlabel('n') #   Etiqueta eje x
+
+plt.ylabel('$C_{n}$') # Etiqueta eje y
+
+plt.title('Números de Catalán vs n') # Título
+
+plt.grid(True) #    Grilla
+
+plt.legend() #  Leyenda, que significa cada punto
+
+plt.show()
+
+\end{lstlisting}
+
+Del análisis de la gráfica \ref{fig:grafica_recurrencia} podemos 
+rescatar lo siguiente:
+
+\begin{itemize}
+    \item Para valores de $n < 8$, ambos métodos tienen un comportamiento
+    idéntico, validando esto la relación de recurrencia demostrada.
+    
+    \item Como mencionamos en el inciso anterior, desde $n \geq 8$ 
+    el método basado en factorial (Numpy) presenta incoherencias
+    debido al overflow numérico presente, no obstante, el modelo 
+    descrito por \eqref{Relación_de_recurrencia} es conciso con 
+    el comportamiento exponencial creciente de \eqref{Sucesión_factorial},
+    al no requerir este de cálculos muy grandes mediante factoriales.
+\end{itemize}
+
+Si se requiriera determinar números de Catalán muy grandes, 
+la relación \eqref{Relación_de_recurrencia} 
+es sumamente efectiva por su estabilidad numérica al no realizar el
+calculo de factoriales muy grandes.
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{img/Tarea_1_p3/grafica_2.png}
+    \caption{Números de Catalan $C_n$ en función de $n$ para los primeros 
+             15 términos mediante \eqref{Relación_de_recurrencia} y \eqref{Sucesión_factorial}.}
+    \label{fig:grafica_recurrencia}
+\end{figure}
+
+
+\section{Verificación de comportamiento asintótico}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Para comprobar que \eqref{Sucesión_factorial}, presenta un comportamiento asintótico de la forma 
+\eqref{comportamiento_asintótico}, podemos realizar una gráfica comparativa de \eqref{comportamiento_asintótico}
+con \eqref{Relación_de_recurrencia} para los primeros números de Catalán ya calculados. Haciendo uso del siguiente 
+código, tenemos que:
+
+\begin{lstlisting}[language=Python, caption={Gráfica comparativa de $\eqref{comportamiento_asintótico}$ y $\eqref{Relación_de_recurrencia}$}, label=lst:asintótico]
+n = np.arange(1, N) # Rango en donde se grafica la función, obviando el término n = 0.
+
+# Números de Catalán considerando la relación de recurrencia dada
+C_n = Catalan_r[1:]  
+
+# Aproximación dada para comprobar comportamiento asintótico de C_n
+C_aproximación = (4**n) / (n**1.5 * np.sqrt(np.pi)) 
+
+# Gráfica de C_n
+plt.semilogy(n, C_n, 'bo-', label='$C_n$ (Real)')   
+
+# Gráfica de la aproximación
+plt.semilogy(n, C_aproximación, 'ro--', label='$4^n/(n^{3/2}\sqrt{np.pi})$ (Aproximación)')  
+
+plt.xlabel('n') #   Etiqueta eje x
+plt.ylabel('$C_{n}$') # Etiqueta eje y
+plt.title('Números de Catalán vs n') # Título
+plt.grid(True) #    Grilla
+plt.legend() #  Leyenda, Que significa cada linea
+plt.show()
+\end{lstlisting}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+De la figura \ref{fig:asíntotico} podemos efectuar el siguiente análisis:
+
+\begin{itemize}
+    \item Las 2 curvas, a medida que $n$ crece, convergen entre sí, de manera
+    que para los últimos valores de $n$ ambas son prácticamente paralelas. Esto 
+    puede visualizarse mejor, gracias a la escala semilogarítmica en el eje $y$ utilizada.
+    
+    \item Se observa que para valores pequeños valores de $n$ hay discrepancias
+    entre los valores reales de $C_{n}$ y la aproximación. 
+\end{itemize}
+
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1.0\linewidth]{img/Tarea_1_p3/grafica_3.png}
+    \caption{Gráfica comparativa entre \eqref{Relación_de_recurrencia} y \eqref{comportamiento_asintótico}.}
+    \label{fig:asíntotico}
+\end{figure}
+
+Para poder consolidar de mejor forma lo anterior, realizaremos un análisis
+cuantitativo del error entre las expresiones \eqref{Relación_de_recurrencia} y \eqref{comportamiento_asintótico}.
+
+\medskip
+
+Calcularemos el error relativo entre las relaciones anteriores, tal que:
+
+\begin{equation}
+    \label{error}
+    E_{relativo} = \frac{|C_{n}^{real} - C_{n}^{aprox}|}{|C_{n}^{real}|}.
+\end{equation}
+
+Siendo $C_{n}^{real}$ el valor calculado mediante la relación de recurrencia \eqref{Relación_de_recurrencia} y 
+$C_{n}^{aprox}$ el valor calculado mediante \eqref{comportamiento_asintótico}. Dado el siguiente código,
+efectuamos el cálculo de \eqref{error} y graficamos este con respecto a $n$, considerando los primeros $N = 15$
+números de Catalan:
+
+
+\begin{lstlisting}[language=Python, caption={Gráfica del error relativo}, label=lst:errores]
+n = np.arange(1, 15)  # Rango de valores de n, excluyendo n = 0
+    
+# Valores reales de los números de Catalan (excluyendo C_0)
+C_real = Catalan_r[1:]  
+    
+# Aproximación asintótica de los números de Catalan
+C_aprox = (4**n) / (n**1.5 * np.sqrt(np.pi))
+    
+# Cálculo del error relativo entre valores reales y aproximación
+error_relativo = np.abs(C_real - C_aprox)/C_real
+    
+# Gráfica del error relativo en función de n
+
+plt.plot(n, error_relativo, 's-', 
+                label='Error relativo')  # Gráfica del error relativo
+    
+plt.xlabel('n')                         # Etiqueta eje x
+plt.ylabel('Error relativo')            # Etiqueta eje y  
+plt.title('Error relativo del comportamiento asintótico de $C_n$')  # Título
+plt.grid(True)               # Grilla 
+plt.legend()                 # Leyenda
+
+plt.show()
+\end{lstlisting}
+
+Observemos que para \ref{fig:errores_relativo}, el error relativo decrece significativamente
+conforme $n$ aumenta, oscilando valores entre $1.2$ ($120\%$ de error) y $n$ ´pequeños
+a menos de $0.1$ ($10\%$ de error) para $n \geq 9$.
+
+\medskip
+
+Lo anterior demuestra la convergencia asintótica de \eqref{Sucesión_factorial} hacia
+\eqref{comportamiento_asintótico} para $n \to \infty$. No obstante, para $n \leq 15$,
+la aproximación presenta una convergencia gradual, donde solo se puede notar
+el adecuado comportamiento de las sucesiones desde $n \geq 9$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/Tarea_1_p3/grafica_4.png}
+    \caption{Gráfica del error relativo entre \eqref{Relación_de_recurrencia} y \eqref{comportamiento_asintótico}.}
+    \label{fig:errores_relativo}
+\end{figure}
+
+
+\section{Conclusiones}
+En esta actividad, mostramos que La función factorial definida
+en base a implementaciones nativas de Python, demostró ser efectiva y robusta para realizar el
+cálculo de los números de Catalán, mientras que, la función factorial definida en base a NumPy mostró
+ciertas limitaciones que generaban un \textbf{overflow} al momento de efectuar los cálculos de
+\eqref{Sucesión_factorial}.
+
+\medskip
+
+La relación de recurrencia \eqref{Relación_de_recurrencia} demostrada mediante el principio de inducción matemática,
+mostró ser numéricamente más estable que el cálculo de los números de Catalan 
+mediante \eqref{Sucesión_factorial} usando la segunda implementación para la función factorial. Esto debido a que
+\eqref{Relación_de_recurrencia} es una expresión que evita realizar cálculo de números extremadamente grandes.
+
+\medskip
+
+La aproximación \eqref{comportamiento_asintótico} resultó ser lo suficientemente eficaz como para
+aproximase al comportamiento de \eqref{Sucesión_factorial}. El análisis del error relativo
+validó notoriamente el hecho de que \eqref{comportamiento_asintótico} converge gradualmente hacia
+\eqref{Sucesión_factorial} presentando errores inferiores al  $10\%$ para $n \geq 9$.
+
+\medskip
+
+
+Este capítulo logró de forma exitosa, integrar diversos aspectos teóricos, analíticos y computacionales,
+mostrando el cómo distintas implementaciones numéricas pueden aportar o perjudicar significativamente
+resultados de problemas que requieran cálculos extremadamente grandes. Los números de Catalán resultaron
+ser un interesante caso de estudio para la implementación de diversos algoritmos de análisis numérico.
+
+
+\section{Agradecimientos}
+
+Este capítulo fue desarrollado y escrito en su gran mayoría por Manuel Ancao. Rodrigo Romero 
+se encargó de realizar algunas correcciones ortográficas que se cometieron durante el desarrollo
+de esta actividad. Manuel Ancao agradece a Rodrigo Romero por su disposición al momento de trabajar 
+a pesar de las diversas adversidades presentadas en el desarrollo de este capítulo, y Rodrigo Romero
+Agradece a Manuel Ancao por su trabajo en este capitulo. Solo se utilizó DeepSeek para consultas
+específicas sobre la sintaxis de \LaTeX y para verificar algunos aspectos de la implementación en 
+Python, específicamente, el cómo trabajar con los números enteros en las funciones nativas de Python
+y la librería de NumPy, respectivamente.
+
+
+
+
+\end{document}
