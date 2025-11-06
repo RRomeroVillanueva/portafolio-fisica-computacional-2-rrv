@@ -1,0 +1,200 @@
+\documentclass[../portafolio.tex]{subfiles}
+\begin{document}
+
+\chapter{aplicacion-de-Lotka-Volterra.py}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+
+\addcontentsline{toc}{chapter}{aplicacion-de-Lotka-Volterra.py}
+
+
+\markboth{Búsqueda y análisis de this.py}{aplicacion-de-Lotka-Volterra.py}
+
+\hfill \textbf{Fecha de la actividad:} 3 de noviembre de 2025
+
+\section{Introduction}
+\begin{align}
+    P'(t)&=\alpha P -\beta P D\\
+    D'(t)&=-\gamma D + \delta P D
+\end{align}
+\section{normalizacion del sistema}
+\begin{align}
+    \tau=\alpha t\\
+    \mu=\frac{\gamma}{\alpha}\\
+    d=(\frac{\beta}{\alpha})D\\
+    p=(\frac{\delta}{\gamma})P
+\end{align}
+primero podemos notar de la primera ecuacion que para una funcion cualquiera dependiente de $t$:
+\begin{equation}
+    f(t)=f(\frac{\tau}{\alpha})
+\end{equation}
+y ya que $\alpha$ es una constante entonces se puede como solo depnediente de $\tau$. entonces al derivar $f $por $t$:
+\begin{align}
+    \frac{df(t)}{dt}=\frac{df(\tau)}{d\tau}\frac{d\tau}{dt}\\
+    f'(t)=f'(\tau)\alpha\\
+    f'(\tau)=\frac{f'(t)}{\alpha}
+\end{align}
+entonces podemos definir las funciones $p$ y$d$ como $p(\tau)$ $d(\tau)$ ya que la variable principal en ambas son $P$ y $D$ son en funcion de t y pueden ser reescrito por funcion de $\tau$. ahora si derivamos p con respecto a $\tau$:
+\begin{align}
+    p'(\tau)&=\frac{p'(t)}{\alpha}\\
+    &= \frac{1}{\alpha}(\frac{\delta}{\gamma}P'(t))\\
+    &=\frac{1}{\alpha}(\frac{\delta}{\gamma}(\alpha P - \beta P D))\\
+    &=\frac{1}{\alpha}(\frac{\delta}{\gamma}(\alpha \frac{\gamma}{\delta}p-\beta\frac{\gamma}{\delta}p \frac{\alpha}{\beta}d)\\
+    &=p-pd\\
+\end{align}
+y para el caso de $d$ :
+\begin{align}
+    d'(\tau)&=\frac{d'(t)}{\alpha}\\
+    &=\frac{1}{\alpha}(\frac{\beta}{\alpha}D'(t))\\
+    &=\frac{\beta}{\alpha^2}(-\gamma D + \delta P D)\\
+    &=\frac{\beta}{\alpha^2}(-\gamma \frac{\alpha}{\beta}d + \delta \frac{\gamma}{\delta}p \frac{\alpha}{\beta}d)\\
+    &=-\frac{\gamma}{\alpha}d +\frac{\gamma}{\alpha}pd\\
+    &=-\mu d + \mu p d
+\end{align}
+y asi obtenemos lo que seria un sistema de ecuaciones diferenciales de la siguiente forma:
+\begin{align}
+    p'(\tau)=p-pd\\
+    d'(\tau)=\mu d+\mu pd
+\end{align}
+y en el podemos analizar que la variables libres que influyen a la solucion seria $\mu$ debido a que es una constante que afectaria por el lado del valor de $d'(\tau)$ y los valores iniciales de $p $y $d$.
+Esto tambien lo podemos ver gracias al teorema de $\pi$ de Buckinham, en el cual si miramos todas las variables que tendriamos las principales son $P,D,\alpha,\beta,\gamma,\delta $, $t$ y finalmente los valores inicales $P_0$ $D_0$.Si analisamos su unidades o dimensiones podemos definirlas como:
+\begin{table}
+	\centering
+	\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
+		\hline
+		variables & $P$ & $D$ & $\alpha$ & $\beta$ & $\gamma$ & $\delta$ & $t$ & $P_0$ & $D_0$ \\
+		\hline	
+		unidad de variables & $k_1$ & $k_2$ & $\frac{1}{t} $ & $\frac{k_1^{-1}}{t}$ & $\frac{1}{t}$ & $\frac{k_2^{-1}}{t}$ & $s$ & $k_1$ & $k_2$ \\
+	\hline      				
+	\end{tabular}
+	\caption{tabla variables unidades}
+	\label{tab:1}
+\end{table}
+
+en ellas podemos notar 3 dimensiones o unidades fundamentales, que son el del tiempo y las densidades de $P$y de $D$, entonces siguiendo con el teorema, al restar la cantidad de variable por la cantidad de dimensiones fundamentales, obtenemos por el teorema que de podemos reducir en la nueva funcion a 6 variables adimensionales, las cuales podemos definir a que sean $\mu$, $\tau$,$p$,$d$, $p_0$ y $d_0$,que son las variables normalizadas del enunciado,esto debido a que :
+\begin{align}
+	dim(\tau)=dim(\alpha t) =\frac{1}{t} t=1\\
+	dim(\mu)=dim(\frac{\gamma}{\alpha})=\frac{\frac{1}{t}}{\frac{1}{t}}=1\\
+	dim(p)=dim(\frac{\delta}{\gamma}P)=\frac{\frac{k_1 ^{-1}}{t}}{\frac{1}{t}} k_1=1 \\
+	dim(d)=dim(\frac{\beta}{\alpha}D)= \frac{\frac{k_2 ^{-1}}{t}}{\frac{1}{t}} k_2=1 \\
+	dim(p_0)=dim(\frac{\delta}{\gamma}d_0)= \frac{\frac{k_1 ^{-1}}{t}}{\frac{1}{t}} k_1=1\\
+	dim(d_0)=dim(\frac{\beta}{\alpha}d_0)= \frac{\frac{k_2 ^{-1}}{t}}{\frac{1}{t}} k_2=1\\
+\end{align}
+
+entonces el proceso anterior para definir las derivadas de $p$ y $d$ se puede justificar como un proceso de reduccion de variables del sistema de ecuaciones diferenciales original, a variables adimensionales a traves del teorema de $\pi$ de Buckingham.
+\subsection{comparacion de sistemas}
+Notemos que en ambos sistemas del enunciado, se fijan las variables $\beta$ y $\delta$,y que por otro lado, el primer sistema esta descrito por ($\alpha,\gamma, P_0, D_0$) y el segundo por  ($2\alpha,2\gamma, 2P_0,2 D_0$).Sin embargo si vemos como serian  las sustituciones normalizadas en ambos notaremos lo siguiente:
+\begin{align}
+	\mu_2=\frac{2\gamma}{2\alpha}=\frac{\gamma}{\alpha}=\mu_1 \\
+	p_{0,2}=\frac{\delta}{2\gamma}2P_0=\frac{\delta}{\gamma}P_0=p_{0,1} \\
+	d_{0,2}=\frac{\beta}{2\alpha}2D_0=\frac{\beta}{\alpha}D_0=d_{0,1}
+\end{align}
+Ahora como podemos ver, las variables adimensiables de los 2 sistemas serian equivalentes bajo sus distintivos $\tau$ ya que por la definicion de esta variable adimensional, varia los valores por sus respectivos $\alpha$, y esto lo podemos relaciona algebraicamente como:
+\begin{align}
+	p_{1}(\tau _{1})=p_{1}(\alpha t)=p_{2}(2\alpha t)=p_{2}(\tau_2)\\
+	d_{1}(\tau _{1})=d_{1}(\alpha t)=d_{2}(2\alpha t)=d_{2}(\tau_2)
+\end{align}
+\section{cambio de variable para aplicacion de salto de rana}
+Segun el enunciado se debe considerar los siguientes cambios de varaibles:
+\begin{align}
+    x&=\ln p\\
+    y&=\ln d
+\end{align}
+\subsection{definicion de $f_x(y)$ y $f_y(x)$}
+ahora bien si recordamos por parte del item anterior, se toman $p$ y $d$ como funcion de $\tau$, entonces podemos definir $x$ e $y$ como funciondes de $\tau$, asi que si derivamos estas ultimas funciones en bas a $\tau$:
+\begin{align}
+    \frac{dx(\tau)}{d\tau}&=\frac{d(\ln p)}{d \tau}\\
+    &=\frac{1}{p}p'(\tau)\\
+    &=\frac{p-pd}{p}\\
+    &=1-d\\
+    \frac{dy(\tau)}{d\tau}&=\frac{d(\ln d)}{d \tau}\\
+    &=\frac{1}{d}d'(\tau)\\
+    &=\frac{\mu d +\mu pd}{d}\\
+    &=\mu (1+p)
+\end{align}
+y de aqui podemos tomar en cuenta de los cambios de variables:
+\begin{align}
+    p=e^x\\
+    d=e^y
+\end{align}
+entonces se pueden definir las derivasdas como:
+\begin{align}
+    x'(\tau)=1-e^y=f_x (y)\\
+    y'(\tau)=\mu(1+e^x)=f_y (x)
+\end{align}
+%\subsection{SOLUCION DISCRETA DERIVADA CENTRADA}
+%\begin{align}
+%	x'(\tau)& \approx \frac{x(\tau+h)-x(\tau-h)}{2h}\\
+ %   & \approx \frac{\ln(p(\tau+h))-\ln(p(\tau-h)}{2h}\\
+  %  & \approx \frac{\ln((\frac{\delta}{\gamma})P(\tau+h))-\ln(\frac{\delta}{\gamma} P(\tau-h)}{2h}\\
+     % y'(\tau)& \approx \frac{y(\tau+h)-y(\tau-h)}{2h}\\
+   % & \approx \frac{\ln(d(\tau+h))-\ln(d(\tau-h)}{2h}\\
+   % & \approx \frac{\ln((\frac{\beta}{\alpha})D(\tau+h))-\ln(\frac{\beta}{\alpha} D(\tau-h)}{2h}\\
+%\end{align}
+%ahora bien si tomamos en cuenta la forma de derivada central y cambiamos $h$ por $h/2$ , se puede seguir con los siguientes pasos:
+%\begin{align}
+%    x'(\tau)=\frac{x(\tau+\frac{h}{2}) - x(\tau - \frac{h}{2})}{h}\\
+ %   x'( \tau+\frac{h}{2})=\frac{x(\tau+h)-x(\tau)}{h}\\
+  %  x(\tau+h)=x(\tau)+hx'( \tau+\frac{h}{2}) \\
+%\end{align}
+\subsection{demostracion de ecuaciones}
+El enunciado nos pide utilizar la aproximacion centrada para este proceso,sin embargo no es la unica aproximacion necesaria para resolver la demostracion, necesitaremos tambien las derivadas atrasadas y adelantadas.
+
+primera ecuacion: la primera podemos notar que su forma es muy parecida la forma en serie de taylor general de una funcion $f(x+h)$ pero con la diferencia clave que en ves de $h$ como paso, es con $\frac{h}{2}$. una forma de verlo mejor es con la aproximacion de derivada adelantada :
+\begin{equation}
+	y'(\tau)=\frac{y(\tau+h)-y(\tau)}{h}
+\end{equation}
+y ahora cambiamos el paso de $h$ a $\frac{h}{2}$:
+\begin{equation}
+	y'(\tau)=\frac{y(\tau+\frac{h}{2})-y(\tau)}{\frac{h}{2}}
+\end{equation}
+entonces con esta ecuacion llegamos a los siguiente:
+\begin{align}
+	y(\tau+h)-y(\tau)=\frac{h}{2}y'(\tau)\\
+	y(\tau+h)=y(\tau)+\frac{h}{2}y'(\tau)\\
+	y(\tau+h)=y(\tau)+\frac{h}{2}f_y(x(\tau))
+\end{align}
+
+segunda ecuacion:en este caso podemos utilizar la aproximacion de derivada centrada:
+\begin{equation}
+	x'(\tau)=\frac{x(\tau+h)-x(\tau-h)}{2h}
+\end{equation}
+para ello cambiamos el paso de $h$ a $\frac{h}{2}$:
+\begin{equation}
+	x'(\tau)=\frac{x(\tau+\frac{h}{2})-x(\tau-\frac{h}{2})}{2\frac{h}{2}}
+\end{equation}
+y ahora en ves de buscar la derivada en el punto $\tau$ veremos el caso en el punto medio entre $\tau$ y $\tau+h$, osea en $\tau+\frac{h}{2}$:
+\begin{equation}
+	x'(\tau+\frac{h}{2})=\frac{x((\tau+\frac{h}{2})+\frac{h}{2})-x((\tau+\frac{h}{2})-\frac{h}{2})}{h}
+\end{equation}
+y con esta ecuacion se avanza con lo siguiente:
+\begin{align}
+	x'(\tau+\frac{h}{2})=\frac{x(\tau+h)-x((\tau)}{h} \\
+	x(\tau+h)-x(\tau)=h x'(\tau+\frac{h}{2}) \\
+	x(\tau+h)=x(\tau)+h x'(\tau+\frac{h}{2}) \\
+	x(\tau+h)=x(\tau)+h f_x(y(\tau+\frac{h}{2})) 
+\end{align}
+tercera ecuacion:finalmente para el ultimo caso utilizaremos la derivada atrasada:
+\begin{equation}
+	y'(\tau)=\frac{y(\tau)-y(\tau-h)}{h}
+\end{equation}
+y lo aplicaremos en el punto $\tau+h$ con el paso en $\frac{h}{2}$
+\begin{equation}
+	y'((\tau+h)=\frac{(y(\tau+h)-y((\tau+h)-\frac{h}{2})}{\frac{h}{2}}
+\end{equation}
+
+y con esta forma de la ecuacion se sigue con estos pasos:
+\begin{align}
+	y(\tau+h)-y(\tau+\frac{h}{2})=\frac{h}{2}y'(\tau+h)\\
+	y(\tau+h)=y(\tau+\frac{h}{2})+\frac{h}{2}y'(\tau+h)\\
+	y(\tau+h)=y(\tau+\frac{h}{2})+\frac{h}{2}f_y(x(\tau+h))\\
+\end{align}
+asi llegamos a la ultima ecuacion necesaria para construir el codigo de salto de rana.
+\section{aplicacion de salto de rana a modelo de Lotka-Volterra}
+Ahora con lo anterior mencionado se genera el codigo de la siguiente manera:
+\begin{lstlisting}[language=Python]
+sadsadad
+\end{lstlisting}
+\section{item d}
+\end{document}
