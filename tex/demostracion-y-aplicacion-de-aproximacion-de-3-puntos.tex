@@ -1,75 +1,122 @@
 \documentclass[../portafolio.tex]{subfiles}
 \begin{document}
-\chapter{demostracion y aplicacion de aproximacion de 3 puntos}
+\chapter{Demostración y Aplicación de aproximación de 3 puntos}
 \chapterauthor{Manuel Ancao, Rodrigo Romero}
 
-\addcontentsline{toc}{chapter}{demostracion y aplicacion de aproximacion de 3 puntos}
-\markboth{sadad.py}{sadaw.py}%para que era este codigo
-\hfill \textbf{Fecha de la actividad:} 3 de noviembte de 2025
-\section{Introduction}
-Para el calculo de la derivada de una funcion, se puede trabajar de 2 formas, analiticamente, conociendo la funcion original y algebraicamente obtener su derivada, o de forma discreta, siendo en esencial de este metodo, conocer los puntos de la funcion y atraves de estos determinar las derivadas de cada punto.Para ello existen variados metodos de aproximacion de una derivada de forma discreta, entre ellos esta la aproximacion por 3 puntos, en la cual se se utiliza tomando en cuenta el punto que se quiere evaluar, y el putno anterior a este y el punto posterior.Pero para comprender su mecanismo y el porque de su forma, en este capitulo se demostrar como se llega a esta aproximacion y se dara uso aplicandola a una cierta funcion y una cierta cantidad de puntos.
-\section{demostracion de la aproximacion}
-para demostrar esta aproximacion, podemos tomar en cuenta el desarrollo en serie de taylor de la funcion evaluada en el punto anterior y posterior de el punto que queremos conocer su derivada.Para ello podemos tomar en cuenta de parte del enunciado que $f_k=f(x_k)$ y $h_k=x_k-x_{k-1}$, se logra generar las siguientes definiciones:
+\addcontentsline{toc}{chapter}{Demostración y aplicación de aproximación de 3 puntos}
+\markboth{3puntos.py}{3puntos.py}%para que era este código
+\hfill \textbf{Fecha de la actividad:} 3 de noviembre de 2025
+\section{Introducción}
+Para el cálculo de la derivada de una función, se puede trabajar de 2 formas, analíticamente, conociendo la función original para calcular algebraicamente su derivada, o de forma discreta. En este último método, es fundamental conocer los puntos de la función y a través de estos determinar las derivadas de cada punto. Para esto existen variados métodos de aproximación de una derivada de forma discreta, entre ellos está la aproximación por 3 puntos, en la cual se utilizan el punto que se quiere evaluar, el punto anterior a este y el punto posterior. Para comprender su mecanismo y el porqué de su forma, en este capítulo se demostrará cómo se llega a esta aproximación y se aplicará a una función especifica usando una cantidad definida de puntos.
+\section{Demostración de aproximación de tres puntos}
+Primero, hay que notar cómo es la ecuación de esta aproximación:
+\begin{equation}
+f'(x)\approx \frac{h_{k+1}}{h_k+ h_{k+1}} \frac{f_k -f_{k-1}}{h_k} +\frac{h_k}{h_k+h_{k+1}} \frac{f_{k+1}-f_k}{h_{k+1}}
+\end{equation}
+Agregando también las definiciones:
+\begin{align}
+f_k=f(x_k)\\ 
+h_k=x_k-x_{k-1}
+\end{align}
+Para demostrar esta aproximación, se  tiene que tomar en cuenta el desarrollo en serie de Taylor de una función evaluada en el punto anterior y posterior del punto que queremos conocer su derivada. Es por esto que se tiene que definir estos puntos con términos asociados a $f_k$ y $h_k$, de esta forma:
 \begin{align}
     x_{k-1}=x_k-h_k \\
     x_{k+1}=x_k+h_{k+1}\\
     f_{k-1}=f(x_{k-1})=f(x_k-h_k) \\
     f_{k+1}=f(x_{k+1})=f(x_k+h_{k+1})
 \end{align}
-Ahora, tomando en cuenta las definiciones anteriores, podemos desarrollar $f_{k+1}$ $f_{k-1}$ en serie de taylor y por conveniencia lo haremos truncando hasta el 4 termino, siendo este ultimo, el error :
+Ahora con estos términos, se puede desarrollar $f_{k+1}$ $f_{k-1}$ en serie de Taylor, y para este caso truncando al cuarto término, siendo este último, el error asociado a la aproximación:
 \begin{align}
 f_{k+1}&=f(x)+f'(x)(h_{k+1})+\frac{f''(x)}{2}(h_{k+1})^2 + \frac{f'''(\xi)}{3!}(h_{k+1})^3\\
-f_{k-1}&=f(x)-f'(x)(h_{k})+\frac{f''(x)}{2}(h_{k})^2 - \frac{f'''(\xi)}{3!}(h_{k+1})^3
+f_{k-1}&=f(x)-f'(x)(h_{k})+\frac{f''(x)}{2}(h_{k})^2 - \frac{f'''(\xi)}{3!}(h_{k})^3
 \end{align}
-ahora, lo que nos interesa encontrar $f'(x)$ y el error asociado con esta aproximacion, para ello podemos ver para eliminar los terminos que incluyen f''(x), para ello vemos por igualar ambos terminos en cada ecuacion y cambiar el signo en uno:
+El objetivo de esto es tener una definición de $f'(x)$  bajo estos términos y el error asociado con esta aproximación, para esto se debe eliminar los dos términos que incluyen $f''(x)$ de las dos ecuaciones, para ello se igualan ambos términos, multiplicando la ecuación de $f_{k+1}$ por $h_k ^2$ y a la ecuación de $f_{k-1}$  se multiplica por $h_{k+1}^2$ y se le invierte el signo a esta última ecuación.
 \begin{align}
     h_{k}^2 f_{k+1}&=h_{k}^2f(x)+h_{k}^2f'(x)(h_{k+1})+h_{k}^2\frac{f''(x)}{2}(h_{k+1})^2 + h_{k}^2\frac{f'''(\xi)}{3!}(h_{k+1})^3\\
 -h_{k+1}^2f_{k-1}&=-h_{k+1}^2f(x)+h_{k+1}^2f'(x)(h_{k})-h_{k+1}^2\frac{f''(x)}{2}(h_{k})^2 +h_{k+1}^2\frac{f'''(\xi)}{3!}(h_{k})^3
 \end{align}
-entonces, podemos juntar ambas ecucaicon sumandolas, obteniendo asi, una nueva ecuacion:
+Entonces, se juntan ambas ecuaciones sumándolas, obteniendo así, una nueva ecuación:
 \begin{equation}
      h_{k}^2 f_{k+1}-h_{k+1}^2f_{k-1}=h_{k}^2f(x)-h_{k+1}^2f(x)+h_{k}^2f'(x)(h_{k+1}))+h_{k+1}^2f'(x)(h_{k})+ h_{k}^2\frac{f'''(\xi)}{3!}(h_{k+1})^3+h_{k+1}^2\frac{f'''(\xi)}{3!}(h_{k})^3 
 \end{equation}
-y lo podemos reordenar como:
-\begin{align}
+Esta ecuación se reordena de la siguiente forma:
+\begin{align*}
 f'(x) (h_{k}^2 (h_{k+1})+h_{k+1}^2 (h_{k}))=h_{k}^2 f_{k+1}-h_{k+1}^2f_{k-1}-&h_{k}^2f(x)+h_{k+1}^2f(x)-h_{k}^2\frac{f'''(\xi)}{3!}(h_{k+1})^3-h_{k+1}^2\frac{f'''(\xi)}{3!}(h_{k})^3 \\
 f'(x) (h_{k}^2 (h_{k+1})+h_{k+1}^2 (h_{k}))=h_{k+1}^2f_k-h_{k+1}^2f_{k-1}+      &h_{k}^2 f_{k+1}-h_{k}^2f_k-\frac{f'''(\xi)}{3!}h_kh_{k+1}(h_{k}(h_{k+1})^2+h_{k+1}(h_{k})^2)
-\end{align}
-y finalmente aislamos el factor de $f'(x)$ en la ecuacion:
-\begin{align}
+\end{align*}
+Y finalmente, se aísla el factor de $f'(x)$ en la ecuación:
+\begin{align*}
 f'(x) =\frac{h_{k+1}^2(f_k-f_{k-1})}{h_{k+1}h_k (h_{k}+h_{k+1})}+      \frac{h_k ^2( f_{k+1}-f_k)}{h_{k+1}h_k (h_{k}+h_{k+1})}-&\frac{f'''(\xi)h_kh_{k+1}}{3!}\frac{(h_{k}(h_{k+1})^2+h_{k+1}(h_{k})^2)}{(h_{k}(h_{k+1})^2+h_{k+1}(h_{k})^2)}\\
 f'(x) =\frac{h_{k+1}(f_k-f_{k-1})}{h_k (h_{k}+h_{k+1})}+      \frac{h_k (f_{k+1}-f_k)}{h_{k+1}(h_{k}+h_{k+1})}-&\frac{f'''(\xi)h_kh_{k+1}}{3!}
-\end{align}
-entonces llegamos a esta ecuacion del valor de la derivada en el punto x, arraigada a un error de truncamiento, entonces podemos describir la aproximacion:
+\end{align*}
+Así, se obtiene la ecuación de la derivada  de la función en el punto $x$, asociada a un error de truncamiento, entonces se puede describir como la siguiente aproximación:
 \begin{equation}
 f'(x) \approx \frac{h_{k+1}(f_k-f_{k-1})}{h_k (h_{k}+h_{k+1})}+      \frac{h_k (f_{k+1}-f_k)}{h_{k+1}(h_{k}+h_{k+1})}
 \end{equation}
-con el orden :
+Con el orden de error :
 \begin{equation}
     O(h_kh_{k+1})=-\frac{f'''(\xi)h_kh_{k+1}}{3!}
 \end{equation}
-\section{aplicacion en $\cos (\pi x)$}
-Para calcular la derivada de $cos(\pi x)$ con la aproximacion, primero utilizamos en la ecuacion, los nodos de Gauss-Chebyshev para tener nuestro arreglo de puntos de la funcion, para ello se calculan utilizando el siguiente codigo de python:
+Así, se demuestra de dónde proviene la aproximación de 3 puntos como también su orden de error de $O(h_k h_{k+1})$.
+\section{Aplicación en $\cos (\pi x)$}
+Para calcular la derivada de $cos(\pi x)$ con la aproximación, se aplicará en la ecuación, los nodos de Gauss-Chebyshev para obtener un arreglo de puntos $x_k$ de la función, su fórmula para este caso es:
+\begin{equation}
+x_k=\cos (\frac{2k-1}{2N} \pi)
+\end{equation}
+Con $N$ siendo la cantidad de nodos y $k$ un valor entero positivo de 1 hasta $N$. Se calculan estas funciones utilizando el siguiente código de python:
 \begin{lstlisting}{python}
-    print('holamundo ESTO ES PLACEHOLDER POR SI SE MEJORA EL CODIGO, LO MISMO CON LOS DEMAS')
+def f(x):
+    r=np.cos(np.pi*x)
+    return r
+def xk(N):
+    k=np.arange(1,int(N+1))
+    s=np.cos(((2*k-1)/(2*int(N)))*np.pi)
+    return s
 \end{lstlisting}
-que define la funcion f(x) que es nuestra funcion que buscamos su derivada y $x_k$ una funcion de la cantidad de N nodos para defenir los puntos utilizados para esta funcion, con la definicion del enunciado.
+Donde se define en la linea \lstinline[language=python]|def f(x):|, la función que queremos derivar y con \lstinline[language=python]|def xk(N):|, una función donde su variable de entrada es la cantidad de $N$ nodos, siendo obligatoriamente un entero positivo. Dentro de esta función, se genera el arreglo de valores enteros $k$ de 1 hasta $N$ y el arreglo $s$ que se calcula la fórmula de los puntos de Gauss-Chebyshev con cada valor de $k$, y se retorna este arreglo $s$.
 
-Lo siguiente es definir los demas terminos de la aproximacion y definir la funcion de la aproximacion misma, para ello se define con el siguiente codigo:
+Lo siguiente es construir los demás términos necesarios para generar la aproximación de 3 puntos, para lo cual se definen con el siguiente código:
 \begin{lstlisting}
-    s
+def df(f,x): 
+    #f:funcion que queremos aproximar su derivadas
+    #x:los puntos a evaluar
+    h=np.zeros(len(x)-2)
+    h1=np.zeros(len(x)-2)
+    h=x[1:-1]-x[0:-2]  #h_k=x_k-x_{k-1}
+    h1=x[2:]-x[1:-1]   #h_{k+1}
+    f0=f(x[0:-2])
+    f1=f(x[1:-1])
+    f2=f(x[2:])
 \end{lstlisting}
-cane notar que las definiones de los puntos, en ves del total dado por los nodos, obtendremos una cantidad con 2 puntos menos, ya que en el metodo es necesario que haya un punto anterior y siguiente al que se evalua la aproximacion, por ende los puntos que serian frontera, no se pueden calcular con este metodo.
+Cabe notar que las definiciones de los puntos, en vez del total dado por los nodos, obtendremos una cantidad con 2 puntos menos, ya que para el método, es necesario que haya un punto anterior y siguiente al que se evalúa la aproximación, por ende los puntos que serían frontera, no se pueden calcular con este método. 
 
-Finalmente se procede a obtener los puntos de la aproximacion con la cantidad de nodos de $N=10$ y se grafica los puntos junto con la grafica de la derivada analitica de $\cos{\pi x}$,osea la funcion $-\pi\sin{\pi x}$, todo atraves del siguiente codigo:
+Entonces dentro de la definición de la función se generan 2 arreglos de 0 que son $h_k$y $h_{k+1}$, de la cantidad de elementos de $x$ menos dos elementos, por lo mencionado anteriormente. Luego se calcula con una diferencia de arreglo de numpy de elementos de $x$, siendo en cada caso \lstinline[language=python]|x[1:-1]| el arreglo de elementos $x_k$, \lstinline[language=python]|x[0:-2]| el arreglo de elementos $x_{k-1}$ y \lstinline[language=python]|x[2:]| el arreglo de elementos $x_{k+1}$. Con estos arreglos también se definen $f_{k-1}$, $f_k$ y $f_{k+1}$ con la variables \lstinline[language=python]|f0|, \lstinline[language=python]|f1| y \lstinline[language=python]|f2| respectivamente.
+
+Finalmente, se termina de definir la función con un \lstinline[language=python]|return| del cálculo explícito de la aproximación:
 \begin{lstlisting}
-    sa
+   return (h1*(f1-f0)/((h+h1)*h)+h*(f2-f1)/((h+h1)*h1))
 \end{lstlisting}
-Asi se obtiene como resultado, la grafica (INSERTA GRAFICA).
 
-\section{conclusion}
-Como podmeos notar, la aproximacion de 3 puntos es un metodo que logra su cometido como vemos en el grafico, pudiendo ser versatil al no depender de que los puntos de la funcion sean equidistantes, sin embargo tambien debemos tomar en cuenta cosas como su grado de error el cual podria ser menor comparado con otras aproximacion como el de Runge-Kutta, ademas no se puede utilizar para calcular las derivadas en los puntos frontera de nuestra funcion, sin embargo llega ser util para comprender mejor la mecanica de otros metodos mas avanzados, como tambien la dinamica de las derivadas discretas.
-
-\section{agradecimientos}
-NOSE COMO PONER AGRADECIMIENTOS AAAA
+Entonces, se procede a obtener los puntos de la aproximación con la cantidad de nodos de $N=10$ con la línea \lstinline[language=python]|dcos=df(f,xk(10))| y se grafican los puntos junto con la gráfica de la derivada analítica de $\cos{\pi x}$, o sea la función $-\pi\sin{\pi x}$, todo a través del siguiente código:
+\begin{lstlisting}
+dcos=df(f,xk(10)) #derivada discreta
+mx=np.arange(-1,1,0.001) #puntos de x para derivada analitica
+plt.plot(mx,-np.pi*np.sin(np.pi*mx),label=r'derivada analitica $-\pi \sin (\pi x)$')
+plt.scatter(xk(10)[1:-1],dcos,color='green',label='aproximacion 3 puntos')
+\end{lstlisting}
+Así se obtiene como resultado el gráfico \ref{fig:dcos1}. En este gráfico, se puede ver que los puntos de la aproximación logran seguir la forma de la derivada analítica. Sin embargo, los puntos discretos, especialmente los cercanos a $x=0.50$ y $x=-0.50$, presentan desviaciones notables de la derivada analítica. Esto puede deberse a que la cantidad puntos es relativamente baja, lo que provocaría un incremento de error. Esta correlación se confirma al comparar el grafico \ref{fig:dcos1} con el caso del gráfico \ref{fig:co2} de $N=80$, siendo mucho más cercanos los puntos a la curva analítica.
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.6]{img/Tarea_2_p1/Figure_1.png}
+    \caption{Gráfico de derivada de $\cos(\pi x)$ comparando su forma analítica con la línea continua, con los puntos de la derivada discreta de la aproximación de 3 puntos con $N=10$}
+    \label{fig:dcos1}
+\end{figure}
+\begin{figure}
+    \centering
+    \includegraphics[scale=0.6]{img/Tarea_2_p1/graficoN80.png}
+    \caption{Gráfico de derivada de $\cos(\pi x)$ comparando su forma analítica con la línea continua, con los puntos de la derivada discreta de la aproximación de 3 puntos con $N=80$}
+    \label{fig:co2}
+\end{figure}
+\section{Conclusión}
+La aproximación de 3 puntos logra ser un método eficaz y versátil, debido principalmente al no depender de que los puntos de la función sean equidistantes. Sin embargo es muy dependiente de la cantidad de puntos a evaluar. Como se observo en el gráfico \ref{fig:dcos1} con $N=10$, se vuelve notorio el error de la aproximación a menor cantidad de puntos, lo que puede volver más complicado el proceso de cálculo para funciones más complejas o no ser tan viable como aproximación con pocos puntos. Además, no se puede utilizar para calcular las derivadas en los puntos frontera de nuestra función. Aun así, llega a ser una herramienta muy útil para análisis de derivadas de forma discreta, ante una gran cantidad de datos.
 \end{document}

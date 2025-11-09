@@ -1,0 +1,688 @@
+\documentclass[../portafolio.tex]{subfiles}
+
+\usepackage{fancyhdr}
+\setlength{\headheight}{24.1638pt}                   
+
+\begin{document}
+
+\chapter{Método de Shu y Osher y su Aplicación al Movimiento de un Proyectil}
+\label{ch:Método de Shu y Osher y su Aplicación al Movimiento de un Proyectil}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hfill \textbf{Fecha de la actividad:} 7 de noviembre de 2025
+
+
+En este capítulo abarcaremos la implementación y aplicación del Método de Shu
+y Osher \cite{shu1988}, un esquema de Runge-Kutta particularmente robusto para problemas
+con advección o fuerzas de roce. Desarrollaremos su implementación en Python y verificaremos 
+su correcto funcionamiento mediante un problema con términos no lineales: el movimiento de 
+un proyectil en dos dimensiones bajo los efectos de la gravedad y una fuerza de roce.
+
+
+Mediante un análisis dimensional y la aplicación del teorema $\pi$ de
+Buckingham, se normalizarán las ecuaciones que modelan el movimiento del
+proyectil para facilitar el estudio de las soluciones obtenidas. Se analizarán
+las trayectorias resultantes para diferentes valores del coeficiente de roce
+y ángulos de lanzamiento, comparándolas posteriormente con el caso ideal 
+sin roce. El enfoque anterior nos permitirá visualizar el como la resistencia
+con el aire altera de manera significativa las distintas trayectorias parabólicas
+que traza un cuerpo. 
+
+
+\section{Implementación del Método de Shu y Osher en Python}
+
+Los métodos explícitos de Runge-Kutta
+de $s$ etapas, pueden caracterizarse de la siguiente forma:
+
+\begin{equation}
+    \label{eq:RungeKutta}
+    K_i = h f\left(t_n + c_i h, y_n + \sum_{j=1}^{i-1} a_{ij} K_j\right), \qquad\qquad y_{n+1} = y_n + \sum_{i=1}^{s} b_i K_i.
+\end{equation}
+
+Donde $h > 0$ es el paso del tiempo, $t_n = t_0 + nh$ son los tiempos discretos,
+$y_n = y(t_n)$ es la aproximación numérica de la solución para un tiempo $t_n$
+y $f$ es la función que define la ecuación diferencial $y'(t) = f(t, y)$ a aproximar. 
+Los términos $a_{ij}$, $b_{i}$ y $c_i$ corresponden a las componentes de la 
+matriz de Runge-Kutta, los pesos y nodos temporales, respectivamente. Estas 
+componentes pueden ser organizadas en una \textbf{Tabla de Butcher}, la cual 
+tiene la siguiente forma:
+
+\begin{equation}
+\begin{array}{c|cccc}
+c_1    & 0      &        &        & \\
+c_2    & a_{21} & 0      &        & \\
+c_3    & a_{31} & a_{32} & 0      & \\
+\vdots & \vdots & \vdots & \ddots & \\
+c_s    & a_{s1} & a_{s2} & \cdots & 0 \\
+\hline
+       & b_1 & b_2 & \cdots & b_s
+\end{array}
+\end{equation}
+
+En este caso, para el método de Shu y Osher \cite{shu1988}, la tabla de Butcher asociada es:
+
+\begin{equation}
+    \label{Butcher}
+\begin{array}{c|ccc}
+0   &     &     & \\
+1   & 1   &     & \\
+1/2 & 1/4 & 1/4 & \\
+\hline
+    & 1/6 & 1/6 & 2/3
+\end{array}
+\end{equation}
+
+A partir de las ecuaciones generales de los métodos explícitos de Runge-Kutta \eqref{eq:RungeKutta} 
+y considerando cada uno de los coeficientes correspondientes al método de Shu y Osher presentados 
+en la Tabla de Butcher \eqref{Butcher}. Se pueden obtener las expresiones que definen los incrementos
+$K_i$ y la aproximación numérica $y_{n+1}$.
+
+\paragraph{Cálculo de $K_1$}:
+
+Notemos que para $i = 1$ se tiene $c_1 = 0$ y no existen coeficientes $a_{1j}$ anteriores
+a la diagonal, por lo que el sumatorio de la ecuación \eqref{eq:RungeKutta} se anula.
+De esta manera, el primer término $K_{1}$ se define como:
+
+\begin{equation}
+    \label{eq:K1}
+    K_1 = h\, f(t_n,\, y_n).
+\end{equation}
+
+\paragraph{Cálculo de $K_2$}:
+
+De acuerdo con la Tabla de Butcher \eqref{Butcher}, para $i = 2$ se cumple que
+$c_2 = 1$ y $a_{21} = 1$. Sustituyendo cada uno de estos valores en la ecuación 
+general \eqref{eq:RungeKutta} se obtiene:
+
+\begin{align}
+    K_2 &= h\, f\!\left(t_n + c_2 h,\, y_n + a_{21} K_1 \right), \nonumber \\
+        &= h\, f\!\left(t_n + h,\, y_n + K_1 \right).
+    \label{eq:K2}
+\end{align}
+
+\paragraph{Cálculo de $K_3$}:
+
+Para $i = 3$, los coeficientes asociados son $c_3 = \frac{1}{2}$ y
+$a_{31} = a_{32} = \frac{1}{4}$. Aplicando nuevamente la relación \eqref{eq:RungeKutta}, obtenemos:
+
+\begin{align}
+    K_3 &= h\, f\!\left(t_n + c_3 h,\, y_n + a_{31} K_1 + a_{32} K_2 \right), \nonumber \\
+        &= h\, f\!\left(t_n + \frac{1}{2}h,\, y_n + \frac{1}{4} K_1 + \frac{1}{4} K_2 \right), \nonumber \\
+        &= h\, f\!\left(t_n + \frac{1}{2}h,\, y_n + \frac{1}{4}(K_1 + K_2) \right).
+    \label{eq:K3}
+\end{align}
+
+\paragraph{Aproximación de $y_{n+1}$}:
+
+Finalmente, empleando los términos $b_i$ indicados en la Tabla de Butcher \eqref{Butcher},
+se obtiene la siguiente aproximación numérica mediante la ecuación general \eqref{eq:RungeKutta}:
+
+\begin{align}
+    y_{n+1} &= y_n + b_1 K_1 + b_2 K_2 + b_3 K_3, \nonumber \\
+             &= y_n + \frac{1}{6}K_1 + \frac{1}{6}K_2 + \frac{2}{3}K_3, \nonumber \\
+             &= y_n + \frac{1}{6}(K_1 + K_2 + 4K_3).
+    \label{eq:yn+1}
+\end{align}
+
+De esta manera, las ecuaciones \eqref{eq:K1}, \eqref{eq:K2}, \eqref{eq:K3} y \eqref{eq:yn+1},
+constituyen la formula explícita del método de Shu y Osher. Luego, a partir de las
+expresiones obtenidas, se puede trasladar este procedimiento a una implementación
+computacional mediante el lenguaje de programación de Python. Así, trabajaremos sobre el siguiente código:
+\begin{lstlisting}[language=Python]
+def Shu_Osher(f, r0, t, *args, **kwargs):    
+    r0 = np.asarray(r0)  # Convertir condición inicial a array de NumPy
+    y = np.zeros((t.size, *r0.shape))   # Iniciar array de solución
+    y[0] = r0  # Asignar condición inicial
+    h = np.diff(t)     # Calcular pasos de tiempo
+    for n in range(t.size - 1): # Iteración principal del método
+        K1 = h[n] * f(t[n], y[n], **kwargs)
+        K2 = h[n] * f(t[n] + h[n], y[n] + K1, **kwargs)
+        K3 = h[n] * f(t[n] + 0.5 * h[n], y[n] + 0.25 * (K1 + K2), **kwargs)
+        y[n + 1] = y[n] + (K1 + K2 + 4 * K3) / 6.0
+    return y
+\end{lstlisting}
+
+Este algoritmo recibe como argumento la función $f(t, y)$ que define la ecuación
+diferencial a tratar, el vector de condiciones iniciales $r_0$ y el conjunto
+de tiempos discretos $t_i$. Este código inicializa un array muldimensional 
+encargado de almacenar la evolución temporal del sistema, calculando cada uno
+de los pasos temporales $h_{i} = t_{i+1} . t_{i}$ mediante diferencias finitas.
+En cada iteración se determinan de manera consecutiva los términos $k_1$, $k_2$ y 
+$k_3$, luego, el valor de $y_{i+1}$ se obtiene mediante la operación 
+señalada en \eqref{eq:yn+1}, garantizándose una aproximación de tercer orden 
+a la solución analítica de la ecuación diferencial. El código 
+implementa operaciones vectorizadas de NumPy y el manejo de parámetros mediante
+las entradas \lstinline|*args| y \lstinline|**kwargs|, permitiéndonos asegurar la robustez y eficiencia
+del código.
+
+\section{Movimiento de un Proyectil con Resistencia del Aire}
+
+Consideraremos el caso particular de un proyectil en presencia de roce 
+con el aire. El sistema físico a trabajar se describe mediante las
+siguiente ecuación con sus respectivas condiciones iniciales: 
+
+\begin{equation}
+\label{eq:movimiento-proyectil}
+\vec{v}' = \vec{g} - \mu |\vec{v}| \vec{v}, \quad \vec{r}(0) = \vec{r}_0, \quad \vec{v}(0) = \vec{v}_0,
+\end{equation}
+
+donde $\vec{r}(t)$ y $\vec{v}(t)$ representan la posición y velocidad del proyectil en cierto tiempo $t$, 
+$\vec{g}$ es la aceleración de gravedad y $\mu$ es una constante que indica la magnitud del roce. 
+El término $- \mu |\vec{v}| \vec{v}$ modela la fuerza de roce, la cual depende del cuadrado de la 
+rapidez y actúa en dirección opuesta al movimiento. 
+
+\subsection{Análisis Dimensional y Normalización}
+
+El teorema $\pi$ de Buckingham establece que cualquier relación física entre
+$n$ variables dimensionales que involucran $k$ dimensiones fundamentales, pueden
+reescribirse en términos de $n-k$ parámetros adimensionales independientes
+entre si. Este teorema nos permite reducir el número de parámetros presentes
+en un problema físico, facilitando significativamente el análisis de este.
+
+Para poder aplicar este teorema a la ecuación \eqref{eq:movimiento-proyectil}, 
+debemos determinar primero las dimensiones del coeficiente de roce $\mu$. 
+Partiremos de la ecuación de movimiento \eqref{eq:movimiento-proyectil} y 
+analizaremos dimensionamiento cada término. El lado izquierdo de la igualdad
+y el término de la aceleración de la gravedad, tienen dimensiones 
+de aceleración: 
+
+\begin{equation}
+\left[\frac{d\vec{v}}{dt}\right] = [\vec{g}] = LT^{-2}.
+\end{equation}
+
+Luego, el término en donde la constante $\mu$ esta involucrada,
+también debe poseer dimensiones de aceleración. Tenemos que:
+
+\begin{equation}
+    \label{mu-1}
+\left[- \mu \,||\vec{v}||\,\vec{v} \,\right] = LT^{-2}.
+\end{equation}
+
+Si desarrollamos el lado izquierdo de la igualdad anterior, obtenemos:
+
+\begin{equation}
+    \label{mu-2}
+\left[- \mu \,||\vec{v}||\,\vec{v} \,\right] = [\mu] \cdot [v]^2 = [\mu] \cdot (LT^{-1})^2 = [\mu] \cdot L^2 T^{-2}.
+\end{equation}
+
+Finalmente, si reemplazamos \eqref{mu-2} en \eqref{mu-1} podemos determinar las dimensiones
+para la constante $\mu$:
+
+\begin{align}
+[\mu] \cdot L^2 T^{-2} &= LT^{-2}, \\ \nonumber
+[\mu]                  &= L^{-1}.  
+\end{align}
+
+Continuando con la implementación del teorema $\pi$ de Buckingham para la
+ecuación \eqref{eq:movimiento-proyectil}, podemos identificar las 
+variables dimensionales relevantes, presentes en el sistema. Para ello,
+debemos desglosar la ecuación vectorial \eqref{eq:movimiento-proyectil} en 
+sus componentes cartesianas. Considerando un movimiento en el plano $xy$ 
+con $\vec{g} = -g\hat{y}$, obtenemos el siguiente sistema de ecuaciones diferenciales:
+
+\begin{equation}
+    \label{a:x}
+\frac{dv_x}{dt} = -\mu \sqrt{v_x^2 + v_y^2}  v_x.
+\end{equation}
+
+\begin{equation}
+    \label{a:y}
+\frac{dv_y}{dt} = -g - \mu \sqrt{v_x^2 + v_y^2}  v_y.
+\end{equation}
+
+\begin{equation}
+    \label{v:x}
+\frac{dx}{dt} = v_x.
+\end{equation}
+
+\begin{equation}
+    \label{v:y}
+\frac{dy}{dt} = v_y.
+\end{equation}
+
+Luego, podemos identificar cada una de 
+las variables dimensionales relevantes del sistema:
+
+\begin{itemize}
+\item Rapidez inicial: $v_0$ con $[v_0] = LT^{-1}$.
+\item Aceleración de gravedad: $g$ con $[g] = LT^{-2}$.
+\item Coeficiente de roce: $\mu$ con $[\mu] = L^{-1}$.
+\item Tiempo: $t$ con $[t] = T$.
+\item Posición horizontal: $x$ con $[x] = L$.
+\item Posición vertical: $y$ con $[y] = L$.
+\end{itemize}
+
+Obteniendo un total de $n = 6$ variables dimensionales que dependen de $k=2$
+dimensiones fundamentales (la longitud $L$ y el tiempo $T$). El teorema de 
+$\pi$ de Buckingham nos garantiza que el sistema puede describirse mediante
+$n - k = 4$ grupos adimensionales.
+
+Escogemos $v_0$ y $g$ como escalas base para normalizar la ecuación \eqref{eq:movimiento-proyectil},
+luego, notemos que a partir de estas 2 cantidades se pueden construir las
+escalas naturales para cada una de las variables planteadas:
+
+\paragraph{Escala de velocidad:} La velocidad posee una escala natural dada
+por su condición inicial $v_0$, por lo que podemos definir la velocidad en 
+unidades normalizadas como:
+
+\begin{equation}
+    \label{v_norm}
+\tilde{\vec{v}} = \frac{\vec{v}}{v_0}.
+\end{equation}
+
+Así, para cada una de sus componentes tenemos que:
+
+\begin{equation}
+    \label{vxy_norm}
+\tilde{v_x} = \frac{v_x}{v_0}, \qquad \qquad \tilde{v_y} = \frac{v_y}{v_0}.
+\end{equation}
+
+\paragraph{Escala de tiempo:} Buscamos una combinación de $v_0$ y $g$ con
+dimensiones de tiempo, tal que podamos normalizar la variable $t$ en función de esta. Notemos que:
+
+\begin{equation}
+[\frac{v_0}{g}] = (LT^{-1})/(LT^{-2}) = T,
+\end{equation}
+
+Así, podemos definir el tiempo en unidades normalizadas como: 
+
+\begin{equation}
+    \label{t_norm}
+\tilde{t} = \frac{t}{v_0/g} = \frac{gt}{v_0}.
+\end{equation}
+
+\paragraph{Escala de longitud:} Para adimensionalizar las posiciones, buscamos
+una combinación con dimensiones de longitud. Notar que:
+
+\begin{equation}
+[\frac{v_{0}^{2}}{g}] = (L^2T^{-2})/(LT^{-2}) = L,
+\end{equation}
+
+
+Así, podemos definir redefinir cada una de las posiciones de la siguiente forma:
+
+\begin{equation}
+    \label{r_norm}
+    \tilde{\vec{r}} = \frac{\vec{r}}{v_0^2/g} = \frac{g\vec{r}}{v_0^2}.
+\end{equation}
+
+Y para cada una de sus componentes:
+
+\begin{equation}
+    \label{xy_norm}
+\tilde{x} = \frac{gx}{v_0^{2}}, \qquad \qquad \tilde{y} = \frac{gy}{v_0^{2}}.
+\end{equation}
+
+
+\paragraph{Parámetro de roce adimensional:} Para adimensionalizar $\mu$ con
+$[\mu] = L^{-1}$, utilizamos la siguiente escala de longitud natural:
+
+\begin{equation}
+    \label{mu_norm}
+    \tilde{\mu} = \mu \cdot \frac{v_{0}^{2}}{g}.
+\end{equation}
+
+\subsection{Deducción de las Ecuaciones Adimensionales}
+
+Con cada una de las definiciones de normalización establecidas, procederemos
+a normalizar cada una de las ecuaciones del sistema. Comenzando con la 
+ecuación \eqref{a:x}:
+
+\begin{equation*}
+\frac{dv_x}{dt} = -\mu \sqrt{v_x^2 + v_y^2}  v_x,
+\end{equation*}
+
+Sustituyendo las variables dimensionales por sus expresiones adimensionales: 
+$v_x$ de \eqref{vxy_norm}, $t$ de \eqref{t_norm}, y 
+$\mu$ de \eqref{mu_norm}, obtenemos:
+
+\begin{equation}
+    \label{dif_vx}
+\frac{d(v_0\tilde{v}_x)}{d\left(\frac{v_0}{g}\tilde{t}\right)} = -\left(\frac{g}{v_0^2}\tilde{\mu}\right) \sqrt{(v_0\tilde{v}_x)^2 + (v_0\tilde{v}_y)^2}  (v_0\tilde{v}_x),
+\end{equation}
+
+Desarrollando algebraicamente \eqref{dif_vx}, obtenemos:
+\begin{equation}
+\frac{d\tilde{v}_x}{d\tilde{t}} = -\tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_x.
+\end{equation}
+
+Luego, consideraremos  la ecuación para la componente vertical \eqref{a:y}: 
+
+\begin{equation*}
+\frac{dv_y}{dt} = -g - \mu \sqrt{v_x^2 + v_y^2}  v_y,
+\end{equation*}
+
+Sustituyendo $v_y$ de \eqref{v_norm}, $t$ de 
+\eqref{t_norm}, y $\mu$ de \eqref{mu_norm}, obtenemos lo siguiente: 
+
+\begin{equation}
+    \label{dif_vy}
+\frac{d(v_0\tilde{v}_y)}{d\left(\frac{v_0}{g}\tilde{t}\right)} = -g - \left(\frac{g}{v_0^2}\tilde{\mu}\right) \sqrt{(v_0\tilde{v}_x)^2 + (v_0\tilde{v}_y)^2}  (v_0\tilde{v}_y),
+\end{equation}
+
+Desarrollando algebraicamente \eqref{dif_vy}, obtenemos:
+
+\begin{equation}
+\frac{d\tilde{v}_y}{d\tilde{t}} = -1 - \tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_y.
+\end{equation}
+
+
+Finalmente, normalizaremos las ecuaciones de posición. Para la componente horizontal \eqref{v:x}:
+
+\begin{equation*}
+\frac{dx}{dt} = v_x,
+\end{equation*}
+
+Sustituyendo $x$ de \eqref{r_norm}, $t $ de 
+\eqref{t_norm}, y $v_x$ de \eqref{v_norm}, tenemos que:
+
+\begin{equation}
+    \label{dif_x}
+\frac{d\left(\frac{v_0^2}{g}\tilde{x}\right)}{d\left(\frac{v_0}{g}\tilde{t}\right)} = v_0\tilde{v}_x,
+\end{equation}
+
+Desarrollando algebraicamente \eqref{dif_x}, obtenemos:
+
+\begin{equation}
+\frac{d\tilde{x}}{d\tilde{t}} = \tilde{v}_x.
+\end{equation}
+
+El mismo procedimiento para la componente vertical \eqref{v:y} nos da:
+
+\begin{equation}
+\frac{d\tilde{y}}{d\tilde{t}} = \tilde{v}_y.
+\end{equation}
+
+Obteniendo el siguiente conjunto de ecuaciones adimensionales que describen el movimiento del proyectil:
+
+\begin{equation}
+    \label{eq:ecuaciones_normalizadas}
+\frac{d\tilde{v}_x}{d\tilde{t}} = -\tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_x, \quad \frac{d\tilde{v}_y}{d\tilde{t}} = -1 - \tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_y,\quad \frac{d\tilde{x}}{d\tilde{t}} = \tilde{v}_x,\quad \frac{d\tilde{y}}{d\tilde{t}} = \tilde{v}_y.
+\end{equation}
+
+\section{Resolución Numérica del Problema del Proyectil con Roce}
+
+Manteniendo en consideración la bidimensionalidad del sistema trabajado, 
+consideraremos las siguientes condiciones iniciales para la posición y la velocidad del proyectil:
+
+\begin{equation}
+    \label{eq:condición_protectil}
+    \vec{r}(0) = \vec{0}, \qquad \qquad\vec{v}(0) = v_{0}(\cos \alpha\hat{x} + \sin \alpha\hat{y}).
+\end{equation}
+
+Donde $\alpha$ es el ángulo de elevación del proyectil. Notemos que, 
+en \eqref{v_norm} definimos una velocidad $\tilde{\vec{v}}$ con unidades
+normalizadas, luego, si evaluamos $t = 0$ en \eqref{v_norm}, tenemos que:
+
+\begin{equation}
+    \label{eq:velocidad_normalizada_inicial}
+    \tilde{\vec{v}}(0) = \frac{\vec{v}(0)}{v_0},
+\end{equation}
+
+Reemplazando la condición inicial para la velocidad \eqref{eq:condición_protectil} en 
+\eqref{eq:velocidad_normalizada_inicial}, obtenemos:
+
+\begin{equation}
+    \tilde{\vec{v}}(0) = \cos \alpha\hat{x} + \sin \alpha\hat{y}. 
+\end{equation}
+
+Siendo $\tilde{v_x}(0) = \cos\alpha$ la condición inicial para la componente horizontal
+de la velocidad \eqref{v_norm} y $\tilde{v_y}(0) = \sin\alpha$ la condición inicial 
+para la componente vertical, respectivamente.
+
+Nótese, que como se indica en la ecuación \eqref{eq:condición_protectil}, el proyectil
+tiene como posición inicial $\vec{r}(0) = \vec{0}$, por lo que podemos deducir directamente
+que para las componentes \eqref{xy_norm} de la posición normalizada, se tienen las siguientes 
+condiciones iniciales:
+
+\begin{equation}
+    \tilde{x} = 0, \qquad \qquad \tilde{y} =  0.
+\end{equation}
+
+El sistema de ecuaciones diferenciales adimensionales que gobierna el movimiento del proyectil 
+con resistencia del aire, puede expresarse de forma matricial considerando un vector que tenga 
+como componentes cada una de las ecuaciones normalizadas \eqref{eq:ecuaciones_normalizadas}:
+
+\begin{equation}
+    \label{eq:sistema_EDO}
+\frac{d}{d\tilde{t}}
+\begin{pmatrix}
+\tilde{x} \\
+\tilde{y} \\
+\tilde{v}_x \\
+\tilde{v}_y
+\end{pmatrix}
+=
+\begin{pmatrix}
+\tilde{v}_x \\
+\tilde{v}_y \\
+-\tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_x \\
+-1 - \tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_y
+\end{pmatrix},
+\end{equation}
+
+Junto con el siguiente vector de condiciones iniciales:
+
+\begin{equation}
+    \label{eq:iniciales}
+\tilde{\vec{X}}(0) =
+\begin{pmatrix}
+0 \\
+0 \\
+\cos\alpha \\
+\sin\alpha
+\end{pmatrix}.
+\end{equation}
+
+Este sistema de cuatro ecuaciones diferenciales ordinarias,
+será resuelto mediante una implementación en Python que hace uso
+del método de Shu y Osher ya propuesto. Esta implementación
+considerará solo el comportamiento del proyectil cuando $y \geq 0$,
+garantizando la consistencia del comportamiento del proyectil. Primero definimos 
+la función \eqref{eq:sistema_EDO} mediante el siguiente código.
+
+\begin{lstlisting}[language=Python]
+# Función que caracteriza la ecuación diferencial normalizada
+def X(t, movimiento, mu):
+    x, y, vx, vy = movimiento
+    v = np.array([vx,vy])
+    return np.array([vx, vy, -mu * np.linalg.norm(v) * vx, -1 - mu * np.linalg.norm(v) * vy])
+\end{lstlisting}
+
+La función \lstinline|X(t, movimiento, mu)| implementa el sistema de 
+ecuaciones diferenciales adimensionales \eqref{eq:sistema_EDO}. Podemos 
+observar las siguientes características:
+
+\begin{itemize}
+\item \textbf{Vector de estado:} El parámetro \lstinline|movimiento| contiene 
+el vector de estado que contiene las cantidades normalizadas $\tilde{x}$, $\tilde{y}$, 
+$\tilde{v_x}$, y $\tilde{v_y}$, respectivamente.   
+
+\item \textbf{Parámetro temporal:} Recibe \lstinline|t| por compatibilidad con el
+método numérico que utilizaremos próximamente.
+
+\item \textbf{Parámetro de roce:} El argumento \lstinline|mu| corresponde al 
+parámetro de roce adimensional $\tilde{\mu}$, el cual cuantifica la intensidad 
+de la resistencia del aire sobre el proyectil.
+
+\item \textbf{Operaciones vectoriales:} Esta función usa el comando \lstinline|np.linalg.norm()|  
+para calcular $|\tilde{\vec{v}}|$ y retorna un arreglo con las derivadas en el orden correcto 
+indicado en \eqref{eq:sistema_EDO}.
+\end{itemize}
+
+Para la resolución numérica del sistema se
+definirán los siguientes parámetros computacionales:
+
+\begin{lstlisting}[language=Python]
+t_max = 10 # Tiempo máximo de integración adimensional
+dt = 0.001 # Paso temporal adimensional
+N = int(t_max / dt) # Número de pasos
+t = np.linspace(0, t_max, N) # Vector de tiempos
+mu = 2.0 # Parámetro de roce adimensional
+\end{lstlisting}
+
+Donde:
+
+\begin{itemize}
+\item El parámetro \lstinline|t_max| nos garantiza capturar 
+la trayectoria completa del proyectil hasta su impacto en $y = 0$.
+
+\item El paso temporal \lstinline|dt| asegura una precisión adecuada 
+para la integración del método de Shu y Osher.
+
+\item \lstinline|N = int(t_max / dt)| define la cantidad 
+de iteraciones temporales para la solución numérica.
+
+\item \lstinline|t = np.linspace(0, t_max, N)| crea 
+un arreglo de tiempos que se evaluaran el la función.
+
+\item \lstinline|mu = 2.0| representa el coeficiente 
+de resistencia con el aire con el que trabajaremos principalmente. Nótese que 
+la modificación de este valor es libre, y nos permitirá visualizar el como
+se comporta la trayectoria del proyectil para distintos valores de este.
+\end{itemize}
+
+
+Se analizarán las gráficas de la trayectoria del proyectil para 
+distintos valores de $0 < \alpha < \pi/2$, cubriendo tanto ángulos bajos
+como medios para poder estudiar el efecto de estos en las trayectorias 
+del proyectil.
+
+El siguiente código tiene como objetivo calcular y visualizar comparativamente
+las distintas trayectorias del proyectil, haciendo uso del método
+de Shu y Osher previamente definido:
+
+\begin{lstlisting}[language=Python, escapeinside={@}{@}]
+for angulo in [10, 15, 30, 35]: # Iteración en lista de ángulos 
+    alpha = np.radians(angulo)
+    movimiento = Shu_Osher(X, [0, 0, np.cos(alpha), np.sin(alpha)], t, mu=mu)
+# Aquí se filtran todos los puntos donde y es mayor o igual que 0.
+    filtro = movimiento[:,1] >= 0    
+# Valores de x e y que cumplen la condición anteriormente mencionada
+    x_f = movimiento[filtro, 0]
+    y_f = movimiento[filtro, 1]
+# Gráfica de la trayectoria para distintos ángulos    
+    plt.plot(x_f, y_f)
+\end{lstlisting}
+
+De este, podemos observar lo siguiente:
+
+\begin{itemize}
+\item La función \lstinline|np.radians(angulo)| convierte 
+el ángulo de grados a radianes para que estos sean compatibles con las funciones trigonométricas de NumPy.
+
+\item La función \lstinline|Shu_Osher| resuelve el sistema de 
+ecuaciones diferenciales con las condiciones iniciales definidas en \eqref{eq:iniciales}.
+
+\item La condición \lstinline|movimiento[:,1] >= 0| identifica los puntos 
+donde la altura y no es negativa, eliminando la trayectoria posterior al impacto con el suelo.
+
+\item Los arrays \lstinline|x_f| e \lstinline|y_f| contienen 
+exclusivamente las coordenadas válidas de la trayectoria hasta el momento de impacto.
+
+\item La función \lstinline|plt.plot| grafica cada trayectoria del proyectil. 
+\end{itemize}
+
+El resultado obtenido puede visualizarse en la figura \ref{mu=2.0}, luego, si efectuamos un análisis
+de las trayectorias modeladas por esta, podemos notar que para ángulos bajos ($10^{\circ}$ y $15^{\circ}$) como para ángulos
+medios ($30^{\circ}$ y $35^{\circ}$) las trayectorias son ligeramente asimétricas. También, notemos que los proyectiles con más ángulo
+de lanzamiento ($30^{\circ}$ y $35^{\circ}$), alcanzan una mayor altura máxima y alcance en $\tilde{x}$ en relación con ángulos de lanzamiento
+menores ($10^{\circ}$ y $15^{\circ}$).
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/Tarea_2_p3/mu=2.0.png}
+    \caption{Trayectorias de proyectiles con fricción aerodinámica ($\tilde{\mu} = 2.0$). Se muestran 
+    las trayectorias parabólicas modificadas para cuatro ángulos de lanzamiento distintos: $10^\circ$, $15^\circ$, $30^\circ$ y $35^\circ$, respectivamente.}
+    \label{mu=2.0}
+\end{figure}
+
+Se realizaron distintas gráficas para distintos valores de $\tilde{\mu}$, con el fin de poder estudiar
+el efecto del roce con el aire en el proyectil. La Figura \ref{exactass} muestra el caso ideal 
+sin fricción ($\tilde{\mu} = 0$), mientras que la Figura \ref{mu} presenta el comportamiento bajo 
+distintos valores de la fricción. De la comparación entre modelos, podemos observar lo siguiente:
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{img/Tarea_2_p3/Exacta}
+    \caption{Trayectoria de proyectiles en caso ideal $\tilde{\mu} = 0$. Se muestran
+    las soluciones exactas para ángulos de $10^\circ$, $15^\circ$, $30^\circ$ y $35^\circ$,
+    mostrando el comportamiento parabólico característico en las trayectorias de proyectiles
+    sin resistencia del aire.}
+    \label{exactass}
+\end{figure}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{img/Tarea_2_p3/mu}
+    \caption{Influencia del parámetro $\tilde{\mu}$ en las trayectorias de proyectiles.
+    Para cada ángulo de lanzamiento $10^\circ$, $15^\circ$, $30^\circ$ y $35^\circ$, se 
+    modelan trayectorias correspondientes a valores crecientes de $\tilde{\mu}$: $5$, $10$, 
+    $15$ y $20$, respectivamente.}
+    \label{mu}
+\end{figure}
+
+
+\begin{itemize}
+    \item En la figura \ref{exactass} se muestran trayectorias simétricas (parabólicas), mientras 
+    que en la figura \ref{mu} se logra visualizar una clara asimetría para todas las trayectorias:
+    el tramo en el que asciende el proyectil es mucho más pronunciado que el de descenso, efecto
+    que se acentúa cuando $\tilde{\mu}$ es mayor.
+
+    \item El alcance horizontal de cada uno de los proyectiles, disminuye de manera drástica con
+    el incremento de $\tilde{\mu}$.
+    
+    \item En la figura \ref{mu} se puede apreciar que para ángulos cercanos a $30^\circ-35^\circ$,
+    que maximizan el alcance ideal indicado en la figura \eqref{exactass}, pierden esta característica
+    conforme aumenta el valor de $\tilde{\mu}$, tendiendo todas las trayectorias a colapsar de 
+    forma similar.
+
+    \item La altura máxima alcanzada por el proyectil se ve significativamente reducida
+    al aumentar el valor de $\tilde{\mu}$. Esta disminución es notoria durante la fase ascendente, 
+    en cada una de las trayectorias de la figura \eqref{mu}
+\end{itemize}
+
+Los efectos anteriormente descritos demuestran que el roce con el aire altera de manera sustancial la 
+dinámica del proyectil. La aplicación del método de Shu y Osher, resultó fundamental para mostrar 
+los efectos que provoca la fricción aerodinámica en el sistema, introduciéndose: trayectorias 
+asimétricas, reducción del alcance horizontal y disminución en la altura máxima que puede llegar a 
+alcanzar el proyectil. Los resultados evidencian que, incluso para valores moderados de $\tilde{\mu}$,
+el movimiento del proyectil se aleja significativamente del modelo ideal \eqref{exactass}.
+
+
+\section{Conclusiones}
+
+El método de Shu y Osher fue una herramienta computacional sumamente eficaz para
+resolver sistema de ecuaciones diferenciales no lineales que describen el movimiento de
+un proyectil. La implementación vectorizada en Python nos permitió resolver de manera eficiente
+el sistema de cuatro ecuaciones diferenciales \eqref{eq:sistema_EDO}.
+
+El análisis dimensional mediante el teorema $\pi$ de Buckingham nos permitió reducir el número de
+parámetros del problema de seis a cuatro grupos adimensionales, simplificando de manera significativa
+el estudio y el análisis de resultado.
+
+Los resultados numéricos confirmaron que el roce con el aire produce efectos significativos en el
+movimiento de un proyectil, generando asimetrías en sus trayectorias, reducción drástica del
+alcance horizontal y vertical del proyectil; y pérdida de optimalidad de ángulos de lanzamiento 
+que maximizan el alcance en condiciones ideales \eqref{exactass}.
+
+La metodología empleada constituyó un marco general aplicable a otros problemas físicos que involucren 
+fuerzas de carácter no lineal y sistemas de ecuaciones diferenciales. En síntesis, este trabajo no 
+solo nos permitió caracterizar los efectos de la resistencia con el aire en proyectiles, sino que 
+también ha validado la utilidad del método de Shu y Osher como una herramienta matemática confiable.
+
+\section{Agradecimientos}
+
+Este capítulo fue un trabajo colaborativo en el que la autoría principal de la redacción estuvo 
+a cargo de Manuel Ancao, mientras que Rodrigo Romero se encargo de revisar y  de optimizar el código 
+empleado en este capítulo. Como herramienta de asistencia para agilizar procesos, se utilizó 
+la inteligencia artificial de DeepSeek, que apoyó en la escritura de las ecuaciones, en la redacción
+final del análisis del movimiento del proyectil y como corrector para garantizar la correcta estructuración
+de este capítulo.
+
+
+
+\end{document}
