@@ -58,8 +58,9 @@ Con el orden de error :
     O(h_kh_{k+1})=-\frac{f'''(\xi)h_kh_{k+1}}{3!}
 \end{equation}
 Así, se demuestra de dónde proviene la aproximación de 3 puntos como también su orden de error de $O(h_k h_{k+1})$.
-\section{Aplicación en $\cos (\pi x)$}
-Para calcular la derivada de $cos(\pi x)$ con la aproximación, se aplicará en la ecuación, los nodos de Gauss-Chebyshev para obtener un arreglo de puntos $x_k$ de la función, su fórmula para este caso es:
+\section{Aplicación del modelo de derivación numérica}
+
+A continuación, derivaremos la función $cos(\pi x)$ con la aproximación obtenida, se aplicará en la ecuación, los nodos de Gauss-Chebyshev para obtener un arreglo de puntos $x_k$ de la función, su fórmula para este caso es:
 \begin{equation}
 x_k=\cos (\frac{2k-1}{2N} \pi)
 \end{equation}
@@ -119,4 +120,9 @@ Así se obtiene como resultado el gráfico \ref{fig:dcos1}. En este gráfico, se
 \end{figure}
 \section{Conclusión}
 La aproximación de 3 puntos logra ser un método eficaz y versátil, debido principalmente al no depender de que los puntos de la función sean equidistantes. Sin embargo es muy dependiente de la cantidad de puntos a evaluar. Como se observo en el gráfico \ref{fig:dcos1} con $N=10$, se vuelve notorio el error de la aproximación a menor cantidad de puntos, lo que puede volver más complicado el proceso de cálculo para funciones más complejas o no ser tan viable como aproximación con pocos puntos. Además, no se puede utilizar para calcular las derivadas en los puntos frontera de nuestra función. Aun así, llega a ser una herramienta muy útil para análisis de derivadas de forma discreta, ante una gran cantidad de datos.
+\section{Agradecimientos}
+Este capítulo fue en colaboración con Rodrigo Romero como encargado principal en el análisis y escritura, junto con Manuel Ancao 
+como responsable en la optimización del código utilizado. Se utilizo Gemini AI como herramienta para analizar fallos de ortografía y punteo, para agilizar el proceso de corrección. 
+
+Extendemos nuestros agradecimientos al profesor Roberto Navarro Maldonado, por su valioso apoyo y disposición en resolver nuestras dudas durante el proceso de creación de este capítulo y por la extensión otorgada al plazo de entrega.
 \end{document}
