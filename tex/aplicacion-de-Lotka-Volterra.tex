@@ -1,200 +1,781 @@
 \documentclass[../portafolio.tex]{subfiles}
+
+\usepackage{fancyhdr}
+\setlength{\headheight}{24.1638pt}                   
+
 \begin{document}
 
-\chapter{aplicacion-de-Lotka-Volterra.py}
+\chapter{Análisis Numérico del Modelo Depredador-Presa de Lotka-Volterra}
+\label{ch:Análisis Numérico del Modelo Depredador-Presa de Lotka-Volterra}
 
 \chapterauthor{Manuel Ancao, Rodrigo Romero}
 
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\addcontentsline{toc}{chapter}{aplicacion-de-Lotka-Volterra.py}
+\hfill \textbf{Fecha de la actividad:} 9 de noviembre de 2025
 
 
-\markboth{Búsqueda y análisis de this.py}{aplicacion-de-Lotka-Volterra.py}
 
-\hfill \textbf{Fecha de la actividad:} 3 de noviembre de 2025
+\section{Introducción}
 
-\section{Introduction}
-\begin{align}
-    P'(t)&=\alpha P -\beta P D\\
-    D'(t)&=-\gamma D + \delta P D
-\end{align}
-\section{normalizacion del sistema}
-\begin{align}
-    \tau=\alpha t\\
-    \mu=\frac{\gamma}{\alpha}\\
-    d=(\frac{\beta}{\alpha})D\\
-    p=(\frac{\delta}{\gamma})P
-\end{align}
-primero podemos notar de la primera ecuacion que para una funcion cualquiera dependiente de $t$:
+El modelo de Lotka-Volterra describe la dinámica temporal de dos poblaciones biológicas 
+entre depredadores y presas. Este modelo captura la esencia de las interacciones tróficas 
+mediante el siguiente sistema de ecuaciones diferenciales no lineales:
+
 \begin{equation}
-    f(t)=f(\frac{\tau}{\alpha})
-\end{equation}
-y ya que $\alpha$ es una constante entonces se puede como solo depnediente de $\tau$. entonces al derivar $f $por $t$:
-\begin{align}
-    \frac{df(t)}{dt}=\frac{df(\tau)}{d\tau}\frac{d\tau}{dt}\\
-    f'(t)=f'(\tau)\alpha\\
-    f'(\tau)=\frac{f'(t)}{\alpha}
-\end{align}
-entonces podemos definir las funciones $p$ y$d$ como $p(\tau)$ $d(\tau)$ ya que la variable principal en ambas son $P$ y $D$ son en funcion de t y pueden ser reescrito por funcion de $\tau$. ahora si derivamos p con respecto a $\tau$:
-\begin{align}
-    p'(\tau)&=\frac{p'(t)}{\alpha}\\
-    &= \frac{1}{\alpha}(\frac{\delta}{\gamma}P'(t))\\
-    &=\frac{1}{\alpha}(\frac{\delta}{\gamma}(\alpha P - \beta P D))\\
-    &=\frac{1}{\alpha}(\frac{\delta}{\gamma}(\alpha \frac{\gamma}{\delta}p-\beta\frac{\gamma}{\delta}p \frac{\alpha}{\beta}d)\\
-    &=p-pd\\
-\end{align}
-y para el caso de $d$ :
-\begin{align}
-    d'(\tau)&=\frac{d'(t)}{\alpha}\\
-    &=\frac{1}{\alpha}(\frac{\beta}{\alpha}D'(t))\\
-    &=\frac{\beta}{\alpha^2}(-\gamma D + \delta P D)\\
-    &=\frac{\beta}{\alpha^2}(-\gamma \frac{\alpha}{\beta}d + \delta \frac{\gamma}{\delta}p \frac{\alpha}{\beta}d)\\
-    &=-\frac{\gamma}{\alpha}d +\frac{\gamma}{\alpha}pd\\
-    &=-\mu d + \mu p d
-\end{align}
-y asi obtenemos lo que seria un sistema de ecuaciones diferenciales de la siguiente forma:
-\begin{align}
-    p'(\tau)=p-pd\\
-    d'(\tau)=\mu d+\mu pd
-\end{align}
-y en el podemos analizar que la variables libres que influyen a la solucion seria $\mu$ debido a que es una constante que afectaria por el lado del valor de $d'(\tau)$ y los valores iniciales de $p $y $d$.
-Esto tambien lo podemos ver gracias al teorema de $\pi$ de Buckinham, en el cual si miramos todas las variables que tendriamos las principales son $P,D,\alpha,\beta,\gamma,\delta $, $t$ y finalmente los valores inicales $P_0$ $D_0$.Si analisamos su unidades o dimensiones podemos definirlas como:
-\begin{table}
-	\centering
-	\begin{tabular}{|c|c|c|c|c|c|c|c|c|c|}
-		\hline
-		variables & $P$ & $D$ & $\alpha$ & $\beta$ & $\gamma$ & $\delta$ & $t$ & $P_0$ & $D_0$ \\
-		\hline	
-		unidad de variables & $k_1$ & $k_2$ & $\frac{1}{t} $ & $\frac{k_1^{-1}}{t}$ & $\frac{1}{t}$ & $\frac{k_2^{-1}}{t}$ & $s$ & $k_1$ & $k_2$ \\
-	\hline      				
-	\end{tabular}
-	\caption{tabla variables unidades}
-	\label{tab:1}
-\end{table}
-
-en ellas podemos notar 3 dimensiones o unidades fundamentales, que son el del tiempo y las densidades de $P$y de $D$, entonces siguiendo con el teorema, al restar la cantidad de variable por la cantidad de dimensiones fundamentales, obtenemos por el teorema que de podemos reducir en la nueva funcion a 6 variables adimensionales, las cuales podemos definir a que sean $\mu$, $\tau$,$p$,$d$, $p_0$ y $d_0$,que son las variables normalizadas del enunciado,esto debido a que :
-\begin{align}
-	dim(\tau)=dim(\alpha t) =\frac{1}{t} t=1\\
-	dim(\mu)=dim(\frac{\gamma}{\alpha})=\frac{\frac{1}{t}}{\frac{1}{t}}=1\\
-	dim(p)=dim(\frac{\delta}{\gamma}P)=\frac{\frac{k_1 ^{-1}}{t}}{\frac{1}{t}} k_1=1 \\
-	dim(d)=dim(\frac{\beta}{\alpha}D)= \frac{\frac{k_2 ^{-1}}{t}}{\frac{1}{t}} k_2=1 \\
-	dim(p_0)=dim(\frac{\delta}{\gamma}d_0)= \frac{\frac{k_1 ^{-1}}{t}}{\frac{1}{t}} k_1=1\\
-	dim(d_0)=dim(\frac{\beta}{\alpha}d_0)= \frac{\frac{k_2 ^{-1}}{t}}{\frac{1}{t}} k_2=1\\
-\end{align}
-
-entonces el proceso anterior para definir las derivadas de $p$ y $d$ se puede justificar como un proceso de reduccion de variables del sistema de ecuaciones diferenciales original, a variables adimensionales a traves del teorema de $\pi$ de Buckingham.
-\subsection{comparacion de sistemas}
-Notemos que en ambos sistemas del enunciado, se fijan las variables $\beta$ y $\delta$,y que por otro lado, el primer sistema esta descrito por ($\alpha,\gamma, P_0, D_0$) y el segundo por  ($2\alpha,2\gamma, 2P_0,2 D_0$).Sin embargo si vemos como serian  las sustituciones normalizadas en ambos notaremos lo siguiente:
-\begin{align}
-	\mu_2=\frac{2\gamma}{2\alpha}=\frac{\gamma}{\alpha}=\mu_1 \\
-	p_{0,2}=\frac{\delta}{2\gamma}2P_0=\frac{\delta}{\gamma}P_0=p_{0,1} \\
-	d_{0,2}=\frac{\beta}{2\alpha}2D_0=\frac{\beta}{\alpha}D_0=d_{0,1}
-\end{align}
-Ahora como podemos ver, las variables adimensiables de los 2 sistemas serian equivalentes bajo sus distintivos $\tau$ ya que por la definicion de esta variable adimensional, varia los valores por sus respectivos $\alpha$, y esto lo podemos relaciona algebraicamente como:
-\begin{align}
-	p_{1}(\tau _{1})=p_{1}(\alpha t)=p_{2}(2\alpha t)=p_{2}(\tau_2)\\
-	d_{1}(\tau _{1})=d_{1}(\alpha t)=d_{2}(2\alpha t)=d_{2}(\tau_2)
-\end{align}
-\section{cambio de variable para aplicacion de salto de rana}
-Segun el enunciado se debe considerar los siguientes cambios de varaibles:
-\begin{align}
-    x&=\ln p\\
-    y&=\ln d
-\end{align}
-\subsection{definicion de $f_x(y)$ y $f_y(x)$}
-ahora bien si recordamos por parte del item anterior, se toman $p$ y $d$ como funcion de $\tau$, entonces podemos definir $x$ e $y$ como funciondes de $\tau$, asi que si derivamos estas ultimas funciones en bas a $\tau$:
-\begin{align}
-    \frac{dx(\tau)}{d\tau}&=\frac{d(\ln p)}{d \tau}\\
-    &=\frac{1}{p}p'(\tau)\\
-    &=\frac{p-pd}{p}\\
-    &=1-d\\
-    \frac{dy(\tau)}{d\tau}&=\frac{d(\ln d)}{d \tau}\\
-    &=\frac{1}{d}d'(\tau)\\
-    &=\frac{\mu d +\mu pd}{d}\\
-    &=\mu (1+p)
-\end{align}
-y de aqui podemos tomar en cuenta de los cambios de variables:
-\begin{align}
-    p=e^x\\
-    d=e^y
-\end{align}
-entonces se pueden definir las derivasdas como:
-\begin{align}
-    x'(\tau)=1-e^y=f_x (y)\\
-    y'(\tau)=\mu(1+e^x)=f_y (x)
-\end{align}
-%\subsection{SOLUCION DISCRETA DERIVADA CENTRADA}
-%\begin{align}
-%	x'(\tau)& \approx \frac{x(\tau+h)-x(\tau-h)}{2h}\\
- %   & \approx \frac{\ln(p(\tau+h))-\ln(p(\tau-h)}{2h}\\
-  %  & \approx \frac{\ln((\frac{\delta}{\gamma})P(\tau+h))-\ln(\frac{\delta}{\gamma} P(\tau-h)}{2h}\\
-     % y'(\tau)& \approx \frac{y(\tau+h)-y(\tau-h)}{2h}\\
-   % & \approx \frac{\ln(d(\tau+h))-\ln(d(\tau-h)}{2h}\\
-   % & \approx \frac{\ln((\frac{\beta}{\alpha})D(\tau+h))-\ln(\frac{\beta}{\alpha} D(\tau-h)}{2h}\\
-%\end{align}
-%ahora bien si tomamos en cuenta la forma de derivada central y cambiamos $h$ por $h/2$ , se puede seguir con los siguientes pasos:
-%\begin{align}
-%    x'(\tau)=\frac{x(\tau+\frac{h}{2}) - x(\tau - \frac{h}{2})}{h}\\
- %   x'( \tau+\frac{h}{2})=\frac{x(\tau+h)-x(\tau)}{h}\\
-  %  x(\tau+h)=x(\tau)+hx'( \tau+\frac{h}{2}) \\
-%\end{align}
-\subsection{demostracion de ecuaciones}
-El enunciado nos pide utilizar la aproximacion centrada para este proceso,sin embargo no es la unica aproximacion necesaria para resolver la demostracion, necesitaremos tambien las derivadas atrasadas y adelantadas.
-
-primera ecuacion: la primera podemos notar que su forma es muy parecida la forma en serie de taylor general de una funcion $f(x+h)$ pero con la diferencia clave que en ves de $h$ como paso, es con $\frac{h}{2}$. una forma de verlo mejor es con la aproximacion de derivada adelantada :
-\begin{equation}
-	y'(\tau)=\frac{y(\tau+h)-y(\tau)}{h}
-\end{equation}
-y ahora cambiamos el paso de $h$ a $\frac{h}{2}$:
-\begin{equation}
-	y'(\tau)=\frac{y(\tau+\frac{h}{2})-y(\tau)}{\frac{h}{2}}
-\end{equation}
-entonces con esta ecuacion llegamos a los siguiente:
-\begin{align}
-	y(\tau+h)-y(\tau)=\frac{h}{2}y'(\tau)\\
-	y(\tau+h)=y(\tau)+\frac{h}{2}y'(\tau)\\
-	y(\tau+h)=y(\tau)+\frac{h}{2}f_y(x(\tau))
-\end{align}
-
-segunda ecuacion:en este caso podemos utilizar la aproximacion de derivada centrada:
-\begin{equation}
-	x'(\tau)=\frac{x(\tau+h)-x(\tau-h)}{2h}
-\end{equation}
-para ello cambiamos el paso de $h$ a $\frac{h}{2}$:
-\begin{equation}
-	x'(\tau)=\frac{x(\tau+\frac{h}{2})-x(\tau-\frac{h}{2})}{2\frac{h}{2}}
-\end{equation}
-y ahora en ves de buscar la derivada en el punto $\tau$ veremos el caso en el punto medio entre $\tau$ y $\tau+h$, osea en $\tau+\frac{h}{2}$:
-\begin{equation}
-	x'(\tau+\frac{h}{2})=\frac{x((\tau+\frac{h}{2})+\frac{h}{2})-x((\tau+\frac{h}{2})-\frac{h}{2})}{h}
-\end{equation}
-y con esta ecuacion se avanza con lo siguiente:
-\begin{align}
-	x'(\tau+\frac{h}{2})=\frac{x(\tau+h)-x((\tau)}{h} \\
-	x(\tau+h)-x(\tau)=h x'(\tau+\frac{h}{2}) \\
-	x(\tau+h)=x(\tau)+h x'(\tau+\frac{h}{2}) \\
-	x(\tau+h)=x(\tau)+h f_x(y(\tau+\frac{h}{2})) 
-\end{align}
-tercera ecuacion:finalmente para el ultimo caso utilizaremos la derivada atrasada:
-\begin{equation}
-	y'(\tau)=\frac{y(\tau)-y(\tau-h)}{h}
-\end{equation}
-y lo aplicaremos en el punto $\tau+h$ con el paso en $\frac{h}{2}$
-\begin{equation}
-	y'((\tau+h)=\frac{(y(\tau+h)-y((\tau+h)-\frac{h}{2})}{\frac{h}{2}}
+    \label{eq:depredador_presa}
+P'(t) = \alpha P - \beta P D, \qquad \qquad D'(t) = -\gamma D + \delta P D.
 \end{equation}
 
-y con esta forma de la ecuacion se sigue con estos pasos:
+Donde $P(t)$ y $D(t)$ representan las densidades poblacionales de presas y depredadoras respectivamente.
+Los parámetros $\alpha$, $\beta$, $\gamma$ y $\delta$ son constantes positivas que indican las tasas de
+crecimiento natural, depredación, mortalidad y conversión alimenticia, generando un sistema que es 
+caracterizado por ciclos periódicos donde el aumento de presas precede al crecimiento de depredadores, seguido
+por el colapso de ambas poblaciones hasta su posterior recuperación.
+
+Este sistema presenta considerables desafíos que complican la resolución analítica de este, debido a su
+no-linealidad intrínseca, lo que motiva el uso de métodos numéricos para obtener soluciones aproximadas.
+En este capítulo implementaremos el uso del método del salto de rana, un esquema de integración numérica adecuado 
+para preservar propiedades geométricas fundamentales. Este método ofrece ventajas significativas para simulaciones
+de largo plazo al minimizar acumulaciones de error numérico.
+
+Nuestros objetivos son: realizar un análisis dimensional exhaustivo para poder reducir las variables involucradas
+en el sistema, implementar computacionalmente el esquema del salto de rana adaptado al modelo Lotka-Volterra y 
+validar numéricamente la estructura conservativa del sistema en el espacio de fases de este mismo. 
+
+\section{Análisis Dimensional y Normalización del Sistema}
+
+Se proponen las siguientes variables normalizadas:
+
 \begin{align}
-	y(\tau+h)-y(\tau+\frac{h}{2})=\frac{h}{2}y'(\tau+h)\\
-	y(\tau+h)=y(\tau+\frac{h}{2})+\frac{h}{2}y'(\tau+h)\\
-	y(\tau+h)=y(\tau+\frac{h}{2})+\frac{h}{2}f_y(x(\tau+h))\\
+    \label{ec:adimensionales}
+    \tau &= \alpha t, & \mu &= \frac{\gamma}{\alpha}, \\
+    p &= \frac{\delta}{\gamma} P, & d &= \frac{\beta}{\alpha} D.
 \end{align}
-asi llegamos a la ultima ecuacion necesaria para construir el codigo de salto de rana.
-\section{aplicacion de salto de rana a modelo de Lotka-Volterra}
-Ahora con lo anterior mencionado se genera el codigo de la siguiente manera:
+
+Comenzamos con la definición de $p(\tau)$:
+
+\begin{align}
+    p(\tau) &= \frac{\delta}{\gamma} P(t). \label{ec:p_def}
+\end{align}
+
+Derivamos $p$ con respecto a $\tau$:
+
+\begin{align}
+    \frac{dp}{d\tau} &= \frac{d}{d\tau} \left( \frac{\delta}{\gamma} P \right) = \frac{\delta}{\gamma} \frac{dP}{d\tau}. \label{ec:dp_dtau_inicio}
+\end{align}
+
+Aplicamos la regla de la cadena para relacionar $\frac{dP}{d\tau}$ con $\frac{dP}{dt}$:
+
+\begin{align}
+    \frac{dP}{d\tau} &= \frac{dP}{dt} \cdot \frac{dt}{d\tau} = P'(t) \cdot \frac{1}{\alpha}. \label{ec:regla_cadena_P}
+\end{align}
+
+Sustituyendo \eqref{ec:regla_cadena_P} en \eqref{ec:dp_dtau_inicio}:
+
+\begin{align}
+    \frac{dp}{d\tau} &= \frac{\delta}{\gamma} \cdot \frac{P'(t)}{\alpha} = \frac{\delta}{\gamma \alpha} P'(t). \label{ec:dp_dtau_intermedia}
+\end{align}
+
+Reemplazamos $P'(t)$ por la ecuación original del sistema:
+
+\begin{align}
+    \frac{dp}{d\tau} &= \frac{\delta}{\gamma \alpha} \left[ \alpha P - \beta P D \right]. \label{ec:antes_sustitucion}
+\end{align}
+
+Expresamos $P$ y $D$ en términos de las variables adimensionales usando \eqref{ec:p_def} y la definición de $d$:
+
+\begin{align}
+    P &= \frac{\gamma}{\delta} p, & D &= \frac{\alpha}{\beta} d. \label{ec:sustituciones_inversas}
+\end{align}
+
+Sustituyendo \eqref{ec:sustituciones_inversas} en \eqref{ec:antes_sustitucion}:
+
+\begin{align}
+    \frac{dp}{d\tau} &= \frac{\delta}{\gamma \alpha} \left[ \alpha \cdot \frac{\gamma}{\delta} p - \beta \cdot \frac{\gamma}{\delta} p \cdot \frac{\alpha}{\beta} d \right]. \label{ec:sustitucion_completa}
+\end{align}
+
+Simplificamos los términos en \eqref{ec:sustitucion_completa}:
+
+\begin{align}
+    \frac{dp}{d\tau} &= \frac{\delta}{\gamma \alpha} \left[ \alpha \frac{\gamma}{\delta} p - \alpha \frac{\gamma}{\delta} p d \right] = p - p d. \label{ec:antes_final_p}
+\end{align}
+
+Obtenemos la ecuación adimensional para las presas:
+
+\begin{equation}
+    \frac{dp}{d\tau} = p(1 - d). \label{ec:p_adim_final}
+\end{equation}
+
+
+Partimos de la definición de $d(\tau)$:
+
+\begin{align}
+    d(\tau) &= \frac{\beta}{\alpha} D(t). \label{ec:d_def}
+\end{align}
+
+Luego, seguiremos con el análisis de $d$, derivamos este con respecto a $\tau$:
+
+\begin{align}
+    \frac{dd}{d\tau} &= \frac{d}{d\tau} \left( \frac{\beta}{\alpha} D \right) = \frac{\beta}{\alpha} \frac{dD}{d\tau}. \label{ec:dd_dtau_inicio}
+\end{align}
+
+Aplicamos la regla de la cadena:
+
+\begin{align}
+    \frac{dD}{d\tau} &= \frac{dD}{dt} \cdot \frac{dt}{d\tau} = D'(t) \cdot \frac{1}{\alpha}. \label{ec:regla_cadena_D}
+\end{align}
+
+Sustituyendo \eqref{ec:regla_cadena_D} en \eqref{ec:dd_dtau_inicio}:
+
+\begin{align}
+    \frac{dd}{d\tau} &= \frac{\beta}{\alpha} \cdot \frac{D'(t)}{\alpha} = \frac{\beta}{\alpha^2} D'(t). \label{ec:dd_dtau_intermedia}
+\end{align}
+
+Reemplazamos $D'(t)$ por la ecuación original:
+
+\begin{align}
+    \frac{dd}{d\tau} &= \frac{\beta}{\alpha^2} \left[ -\gamma D + \delta P D \right]. \label{ec:antes_sustitucion_d}
+\end{align}
+
+Expresamos $P$ y $D$ en términos de las variables adimensionales usando \eqref{ec:p_def} y \eqref{ec:d_def}:
+
+\begin{align}
+    P &= \frac{\gamma}{\delta} p, & D &= \frac{\alpha}{\beta} d.
+\end{align}
+
+Sustituyendo en \eqref{ec:antes_sustitucion_d}:
+
+\begin{align}
+    \frac{dd}{d\tau} &= \frac{\beta}{\alpha^2} \left[ -\gamma \cdot \frac{\alpha}{\beta} d + \delta \cdot \frac{\gamma}{\delta} p \cdot \frac{\alpha}{\beta} d \right]. \label{ec:sustitucion_completa_d}
+\end{align}
+
+Simplificamos los términos en \eqref{ec:sustitucion_completa_d}:
+
+\begin{align}
+    \frac{dd}{d\tau} &= \frac{\beta}{\alpha^2} \left[ -\frac{\gamma \alpha}{\beta} d + \frac{\gamma \alpha}{\beta} p d \right] = \frac{1}{\alpha} \left[ -\gamma d + \gamma p d \right]. \label{ec:antes_mu}
+\end{align}
+
+Introducimos el parámetro $\mu = \frac{\gamma}{\alpha}$ definido en \eqref{ec:adimensionales}:
+
+\begin{align}
+    \frac{dd}{d\tau} &= -\mu d + \mu p d = \mu d(p - 1). \label{ec:antes_final_d}
+\end{align}
+
+Obtenemos la ecuación adimensional para los depredadores:
+
+\begin{equation}
+    d'(\tau) = \mu d(p - 1). \label{ec:d_adim_final}
+\end{equation}
+
+
+El sistema de ecuaciones diferenciales completamente normalizado es:
+
+\begin{equation}
+    \label{eq:sistema_adimensional}
+    p'(\tau) = p(1 - d), \qquad \, d'(\tau) = \mu d(p - 1).
+\end{equation}
+
+Con condiciones iniciales $p(0) = p_0 = \frac{\delta}{\gamma} P_0  y  d(0) = d_0 = \frac{\beta}{\alpha} D_0$.
+
+\section{Análisis Dimensional mediante el Teorema pi de Buckingham}
+
+Podemos fundamentar el proceso de adimensionalización que realizamos anteriormente mediante el teorema $\pi$ de Buckingham. Este 
+teorema establece que cualquier relación física entre $n$ variables dimensionales expresable en términos de $k$ dimensiones fundamentales
+puede reducirse a una relación de $n - k$ grupos adimensionales.
+
+En nuestro caso, el sistema depredador-presa original \eqref{eq:depredador_presa}, involucra 7 variables 
+dimensionales: $P$, $D$, $t$, $\alpha$, $\beta$, $\gamma$, $\delta$. Las dimensiones fundamentales son $[P]$ (densidad de presas), 
+$[D]$ (densidad de depredadores) y $[T]$ (tiempo). Las dimensiones de cada uno de los parámetros involucrados se presentan en la siguiente tabla:
+
+\begin{equation}
+    \label{eq:tabla_adimensional}
+\begin{matrix}
+\text{Dimensión} & P & D & t & \alpha & \beta & \delta & \gamma \\
+\hline
+[P]: & 1 & 0 & 0 & 0 & 0 & -1 & 0 \\
+[D]: & 0 & 1 & 0 & 0 & -1 & 0 & 0 \\
+[T]: & 0 & 0 & 1 & -1 & -1 & -1 & -1
+\end{matrix}
+\end{equation}
+
+Seleccionamos como variables repetidas a $P$, $D$ y $t$, que contienen las tres dimensiones fundamentales presentes en el sistema. 
+Construimos los grupos $\pi$ para las cuatro variables restantes:
+
+\subsubsection{Grupo $\pi_1$ para la variable $\alpha$}
+
+Buscamos $\pi_1 = P^{a} D^{b} t^{c} \alpha$ tal que $[\pi_1] = 1$.
+
+De la tabla dimensional \eqref{eq:tabla_adimensional}, obtenemos el siguiente sistema:
+\begin{align}
+    \begin{cases}
+    [P]: &\quad 1\cdot a + 0\cdot b + 0\cdot c + 0 = 0 \\
+    [D]: &\quad 0\cdot a + 1\cdot b + 0\cdot c + 0 = 0 \\
+    [T]: &\quad 0\cdot a + 0\cdot b + 1\cdot c - 1 = 0
+    \end{cases}
+\end{align}
+
+Solución: $a = 0$, $b = 0$, $c = 1$.
+
+\textbf{Resultado:} $\pi_1 = \alpha t$. \\
+Definimos: $\tau = \alpha t$ (tiempo adimensional)
+
+\subsubsection{Grupo $\pi_2$ para la variable $\beta$}
+
+Buscamos $\pi_2 = P^{a} D^{b} t^{c} \beta$ tal que $[\pi_2] = 1$.
+
+De la tabla dimensional \eqref{eq:tabla_adimensional}, desarrollamos el siguiente sistema:
+\begin{align}
+    \begin{cases}
+    [P]: &\quad 1\cdot a + 0\cdot b + 0\cdot c + 0 = 0 \\
+    [D]: &\quad 0\cdot a + 1\cdot b + 0\cdot c - 1 = 0 \\
+    [T]: &\quad 0\cdot a + 0\cdot b + 1\cdot c - 1 = 0
+    \end{cases}
+\end{align}
+
+Solución: $a = 0$, $b = 1$, $c = 1$.
+
+\textbf{Resultado:} $\pi_2 = D t \beta$.
+
+\subsubsection{Grupo $\pi_3$ para la variable $\delta$}
+
+Buscamos $\pi_3 = P^{a} D^{b} t^{c} \delta$ tal que $[\pi_3] = 1$.
+
+De la tabla \eqref{eq:tabla_adimensional}, podemos trabajar el siguiente sistema de ecuaciones:
+\begin{align}
+    \begin{cases}
+    [P]: &\quad 1\cdot a + 0\cdot b + 0\cdot c - 1 = 0 \\
+    [D]: &\quad 0\cdot a + 1\cdot b + 0\cdot c + 0 = 0 \\
+    [T]: &\quad 0\cdot a + 0\cdot b + 1\cdot c - 1 = 0
+    \end{cases}
+\end{align}
+
+Solución: $a = 1$, $b = 0$, $c = 1$.
+
+\textbf{Resultado:} $\pi_3 = P t \delta$.
+
+\subsubsection{Grupo $\pi_4$ para la variable $\gamma$}
+
+Buscamos $\pi_4 = P^{a} D^{b} t^{c} \gamma$ tal que $[\pi_4] = 1$.
+
+De la tabla dimensional \eqref{eq:tabla_adimensional}, obtenemos:
+\begin{align}
+    \begin{cases}
+    [P]: &\quad 1\cdot a + 0\cdot b + 0\cdot c + 0 = 0 \\
+    [D]: &\quad 0\cdot a + 1\cdot b + 0\cdot c + 0 = 0 \\
+    [T]: &\quad 0\cdot a + 0\cdot b + 1\cdot c - 1 = 0
+    \end{cases}
+\end{align}
+
+Solución: $a = 0$, $b = 0$, $c = 1$.
+
+\textbf{Resultado:} $\pi_4 = t \gamma.$
+
+De los cuatro grupos $\pi$ obtenidos, obtuvimos los siguientes parametros adimensionales 
+acordes a los propuestos anteriormente:
+
+\begin{itemize}
+    \item \textbf{Tiempo adimensional:} $\tau = \pi_1 = \alpha t$
+    \item \textbf{Parámetro del sistema:} $\mu = \dfrac{\pi_4}{\pi_1} = \dfrac{t\gamma}{t\alpha} = \dfrac{\gamma}{\alpha}$
+    \item \textbf{Presas adimensionales:} $p = \dfrac{\pi_3}{\pi_4} = \dfrac{P t \delta}{t \gamma} = \dfrac{\delta}{\gamma}P$
+    \item \textbf{Depredadores adimensionales:} $d = \dfrac{\pi_2}{\pi_1} = \dfrac{D t \beta}{t \alpha} = \dfrac{\beta}{\alpha}D$
+\end{itemize}
+
+Los parámetros adimensionales planteados en la primera normalización realizada,
+coincidieron exactamente con las obtenidos mediante el teorema $\pi$ de Buckingham,
+validando matemáticamente el proceso de adimensionalización empleado y demostrando
+que la dinámica esencial del sistema Lotka-Volterra depende únicamente del parámetro 
+$\mu$ y de las condiciones iniciales adimensionales $p_0$ y $d_0$.
+
+
+\section{Cambios de Variable y su Aplicación al Método del Salto de Rana}
+
+Para poder emplear el método del salto de rana al sistema adimensional trabajado, propondremos el siguiente 
+cambio de variable con el fin de simplificar la estructura del sistema:
+
+\begin{equation}
+    \label{eq:cambios_de_variable}
+    x = \ln p, \quad \,  y = \ln d. 
+\end{equation}
+
+Derivamos $x(\tau)$ aplicando la regla de la cadena:
+
+\begin{align}
+    \frac{dx}{d\tau} &= \frac{d}{d\tau}(\ln p) = \frac{1}{p} p'(\tau).
+\end{align}
+
+Partiendo de las ecuaciones \eqref{eq:sistema_adimensional} Reemplazamos $p'(\tau)$:
+
+\begin{align}
+    \label{eq:relación_x}
+    \frac{dx}{d\tau} &= \frac{1}{p} \left[ p(1 - d) \right] = 1 - d.
+\end{align}
+
+Podemos expresar la relación obtenida en \eqref{eq:relación_x} en términos de $y$.
+Reemplazando de \eqref{eq:cambios_de_variable} $d = e^{y}$, obtenemos:
+
+\begin{align}
+    \frac{dx}{d\tau} &= 1 - e^y.
+\end{align}
+
+Donde consideraremos:
+\begin{equation}
+    f_x(y) = \frac{dx}{d\tau}  = 1 - e^y. \label{eq:fx_final}
+\end{equation}
+
+Derivando $y(\tau)$ con respecto a $\tau$ de manera análoga al procedimiento anterior:
+
+\begin{align}
+    \frac{dy}{d\tau} &= \frac{d}{d\tau}(\ln d) = \frac{1}{d} d'(\tau).
+\end{align}
+
+Sustituyendo $d'(\tau)$ de las ecuaciones \eqref{eq:sistema_adimensional}, tenemos:
+
+\begin{align}
+    \label{eq:relación_y}
+    \frac{dy}{d\tau} &= \frac{1}{d} \left[ \mu d(p - 1) \right] = \mu(p - 1).
+\end{align}
+
+Podemos expresar la relación obtenida en \eqref{eq:relación_y} en términos de $x$.
+Reemplazando de \eqref{eq:cambios_de_variable} $p = e^{x}$, obtenemos:
+
+\begin{align}
+    \frac{dy}{d\tau} &= \mu(e^x - 1).
+\end{align}
+
+Donde consideraremos:
+
+\begin{equation}
+     f_y(x) = \frac{dy}{d\tau} = \mu(e^x - 1). \label{eq:fy_final}
+\end{equation}
+
+El sistema en las nuevas variables adopta la siguiente forma:
+
+\begin{equation}
+    f_x(y(\tau)) = 1 - e^y, \qquad \, f_y(\tau) = \mu(e^x - 1).
+\end{equation}
+
+Con condiciones iniciales $x(0) = \ln p_0$ e $y(0) = \ln d_0$.
+\\
+Esta formulación es particularmente adecuada para el método del salto de la rana, ya que cada derivada depende 
+exclusivamente de la variable opuesta, facilitando enormemente la implementación del método numérico propuesto.
+
+
+\subsection{Deducción del Esquema de Salto de la Rana}
+
+Para la integración numérica empleamos un esquema explícito de salto de la rana, definido por las siguientes ecuaciones:
+
+\begin{align}
+y\left(\tau + \frac{h}{2}\right) &= y(\tau) + \frac{h}{2} f_y(x(\tau)), \label{eq:leap1} \\
+x(\tau + h) &= x(\tau) + h f_x\left(y\left(\tau + \frac{h}{2}\right)\right), \label{eq:leap2} \\
+y(\tau + h) &= y\left(\tau + \frac{h}{2}\right) + \frac{h}{2} f_y(x(\tau + h)). \label{eq:leap3}
+\end{align}
+
+Estas ecuaciones deben aplicarse en el orden indicado para obtener de manera consistente la solución numérica al modelo normalizado de Lotka-Volterra. 
+A continuación, se demostrará su derivación a partir de aproximaciones discretas usando derivas atrasadas, centradas y adelantadas.
+
+\subsubsection*{Deducción de la primera ecuación (\ref{eq:leap1})}
+
+Partimos planteando una derivada adelantada evaluada en el punto $\tau$ para $y(\tau)$:
+
+\begin{equation}
+y'(\tau) \approx \frac{y(\tau + h) - y(\tau)}{h}. \label{eq:forward_diff}
+\end{equation}
+
+Modificamos el paso temporal a $h/2$:
+
+\begin{equation}
+y'(\tau) \approx \frac{y\left(\tau + \frac{h}{2}\right) - y(\tau)}{h/2}. \label{eq:forward_half_step}
+\end{equation}
+
+Despejando $y\left(\tau + \frac{h}{2}\right)$ de la ecuación (\ref{eq:forward_half_step}) y sustituyendo $y'(\tau) = f_y(x(\tau))$, obtenemos:
+
+\begin{equation}
+y\left(\tau + \frac{h}{2}\right) = y(\tau) + \frac{h}{2} f_y(x(\tau)),
+\end{equation}
+
+Que corresponde exactamente a la ecuación (\ref{eq:leap1}).
+
+\subsubsection*{Deducción de la segunda ecuación (\ref{eq:leap2})}
+
+Utilizamos una aproximación centrada para la derivada de $x$, evaluada en el punto medio $\tau + h/2$:
+\begin{equation}
+x'\left(\tau + \frac{h}{2}\right) \approx \frac{x(\tau + h) - x(\tau)}{h}. \label{eq:centered_diff}
+\end{equation}
+
+Sustituyendo $x'\left(\tau + \frac{h}{2}\right) = f_x\left(y\left(\tau + \frac{h}{2}\right)\right)$ en la 
+ecuación (\ref{eq:centered_diff}) y despejando $x(\tau + \frac{h}{2})$:
+
+\begin{equation}
+x(\tau + h) = x(\tau) + h f_x\left(y\left(\tau + \frac{h}{2}\right)\right),
+\end{equation}
+
+Obteniendo así la ecuación (\ref{eq:leap2}).
+
+\subsubsection*{Deducción de la tercera ecuación (\ref{eq:leap3})}
+
+Planteamos una derivada atrasada de $y$, evaluada en $\tau + h$:
+
+\begin{equation}
+y'(\tau + h) \approx \frac{y(\tau + h) - y(\tau)}{h}. \label{eq:backward_diff}
+\end{equation}
+
+Modificamos el paso a $h/2$ y evaluamos en $\tau + h$:
+
+\begin{equation}
+y'(\tau + h) \approx \frac{y(\tau + h) - y\left(\tau + \frac{h}{2}\right)}{h/2}. \label{eq:backward_half_step}
+\end{equation}
+
+Despejando $y(\tau + h)$ de la ecuación (\ref{eq:backward_half_step}) y sustituyendo $y'(\tau + h) = f_y(x(\tau + h))$:
+
+\begin{equation}
+y(\tau + h) = y\left(\tau + \frac{h}{2}\right) + \frac{h}{2} f_y(x(\tau + h)),
+\end{equation}
+
+Que corresponde a la ecuación (\ref{eq:leap3}).
+
+\subsection{Implementación en Python del Esquema de Salto de la Rana}
+
+La implementación numérica del esquema de salto de la rana propuesto,
+requiere primero definir algunas funciones auxiliares derivadas de la 
+transformación logarítmica:
+
+
 \begin{lstlisting}[language=Python]
-sadsadad
+def x(p):   # Transforma p a coordenada logarítmica
+    return np.log(p)
+def y(d):   # Transforma d a coordenada logarítmica
+    return np.log(d)
+def fx(y_val):  # Función f_x(y)
+    return 1 - np.exp(y_val)
+
+def fy(x_val, mu):  # Función f_y(x)
+    return mu * (np.exp(x_val) - 1)
 \end{lstlisting}
-\section{item d}
+
+Luego, implementaremos el algoritmo principal que integra el 
+método de salto de la rana:
+
+\begin{lstlisting}[language=Python]
+def saltorana(p0, d0, mu, taumax, h):
+    # Inicialización de variables
+    x_actual = x(p0)
+    y_actual = y(d0)
+    # Arrays de solución
+    n_puntos = int(taumax/h) + 1
+    t_adim = np.arange(0, taumax + h, h)
+    p_adim = np.zeros(n_puntos)
+    d_adim = np.zeros(n_puntos)
+    # Condiciones iniciales
+    p_adim[0] = p0
+    d_adim[0] = d0
+    # Integración temporal
+    for n in range(n_puntos - 1):
+        # Primera etapa: y en punto medio
+        y_medio = y_actual + (h/2) * fy(x_actual, mu)
+        # Segunda etapa: x en siguiente paso
+        x_siguiente = x_actual + h * fx(y_medio)
+        # Tercera etapa: y en siguiente paso  
+        y_siguiente = y_medio + (h/2) * fy(x_siguiente, mu)
+        # Actualización de variables
+        x_actual = x_siguiente
+        y_actual = y_siguiente
+        # Transformación inversa a variables originales
+        p_adim[n+1] = np.exp(x_actual)
+        d_adim[n+1] = np.exp(y_actual)
+    return t_adim, p_adim, d_adim
+\end{lstlisting}
+
+La implementación sigue de manera fiel el esquema numérico 
+planteado. Notemos que:
+
+\begin{itemize}
+    \item El código transforma las condiciones iniciales $p_0$ y $d_0$
+    a coordenadas logarítmicas $x_0$ $y_0$ y se inicializar los arreglos
+    correspondientes para almacenar la solución numérica.
+
+    \item Para cada iteración de $n$ desde $0$ hasta $N-1$ (donde $N$ es el número 
+    total de puntos), se ejecutan cada una de las tres etapas del método del salto de rana:
+    \begin{itemize}
+        \item Cálculo de $y$ en:  $y_{n+1/2} = y_n + \frac{h}{2} f_y(x_n)$.
+        
+        \item Cálculo de $x$ en: $x_{n+1} = x_n + h f_x(y_{n+1/2})$.
+        
+        \item Cálculo de $y$ en el siguiente paso: $y_{n+1} = y_{n+1/2} + \frac{h}{2} f_y(x_{n+1})$.
+    \end{itemize}
+
+    \item La función retorna los arreglos temporales y la evolución de la densidad de presas y 
+    depredadores respectivamente.
+\end{itemize}
+
+\subsection{Modelado con el Método de Salto de la Rana}
+
+Se implemento el esquema numérico para tres casos del modelo de Lotka-Volterra, 
+manteniendo constantes cada una de las condiciones iniciales $p_0 = 1.0$, $d_0 = 5.0$ y 
+el tiempo máximo trabajado $\tau_{\text{max}} = 40$, mientras que se varió el parámetro 
+$\mu$ con los siguientes valores: $0.5$, $1.0$ y $5.0$. Se fijó el paso temporal en $h = 0.001$
+para poder asegurar la presición numérica y disminuir limitaciones computacionales.
+
+Los resultados de dicha integración numérica se presentan en la Figura \ref{fig:3paneles},
+donde se puede observar la evolución temporal de las poblaciones de presas y depredadores para
+distintos valores del parámetro $\mu$.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=1\linewidth]{img/3paneles2.jpeg}
+    \caption{Evolución temporal de las poblaciones de presas ($p$) y depredadores ($d$) para 
+    diferentes valores del parámetro $\mu$ ($0.5$, $1.0$ y $5.0$, respectivamente).}
+    \label{fig:3paneles}
+\end{figure}
+
+
+\subsection{Análisis de los resultados}
+
+
+En cada uno de los casos estudiados, se puede observar el comportamiento oscilatorio característico del 
+modelo Lotka-Volterra, donde las poblaciones de presas y depredadores muestras variaciones oscilatorias.
+Cuando la población de presas logra alcanzar valores altos, estas proporcionan los suficientes recursos
+como para aumentar el crecimiento de la población de depredadores, cuyo aumento provoca posteriormente
+la disminución de la población de presas, iniciando un ciclo nuevo.
+
+Al variar los valores del parámetro $\mu$, Se observaron los siguientes efectos significativos en el sistema:
+
+\begin{itemize}
+    \item Al aumentar $\mu$ se observa un notorio aumento en la frecuencia de las oscilaciones, 
+    observándose un mayor numero de ciclos en el intervalo temporal trabajado.
+    
+    \item Para $\mu = 0.1$, las curvas de presas y depredadores presentan una amplitud similar pero
+    desfasada temporalmente. Cuando $\mu = 5.0$, la amplitud de las oscilaciones relacionadas a los depredadores
+    aumentan considerablemente, mientras que el de las presas disminuye.
+    
+    \item Para valores mayores de $\mu$, se observan transiciones más abruptas entre los máximos y mínimos 
+    de las 2 poblaciones.
+\end{itemize}
+
+La sensibilidad del parámetro $\mu$ cumple un papel crucial en la determinación de las diversas características
+temporales y amplitudes de las oscilaciones del modelo Lotka-Volterra.
+
+\section{Invariante del Modelo de Lotka-Volterra}
+
+El modelo de Lotka-Volterra admite un invariante que se conserva a lo
+largo de cada una de las trayectorias del sistema. Esta cantidad conservada,
+se denota como $C(p, d)$ y proporciona información valiosa sobre la dinámica
+del sistema y nos permite caracterizar las órbitas modeladas en el espacio de
+fases. Este invariante viene dado por: 
+
+\begin{equation}
+    C(p,d) = \ln d - d + \mu(\ln p - p),
+    \label{eq:invariante}
+\end{equation}
+
+Donde $p$ y $d$ representan las poblaciones adimensionales de presas
+y depredadores, respectivamente; y $\mu$ es el parámetro del sistema.
+
+
+Para poder verificar que efectivamente $C(p,d)$ es un invariante del
+sistema, debemos verificar que su derivada temporal a lo largo de las 
+trayectorias se anula. Consideraremos que $p = p(\tau)$ y $d = d(\tau)$ son 
+soluciones del sistema de Lotka-Volterra adimensional \eqref{eq:sistema_adimensional},
+luego, aplicando regla de la cadena para la derivada temporal de  $C(\tau) = C(p(\tau), d(\tau))$, obtenemos:
+
+\begin{equation}
+    \frac{dC}{d\tau} = \frac{\partial C}{\partial p}p'(\tau) + \frac{\partial C}{\partial d} d'(\tau).
+    \label{eq:Cadena}
+\end{equation}
+
+
+Calculamos primero las derivadas parciales de $C$ con respecto a $p$ y $d$:
+
+\begin{align}
+    \frac{\partial C}{\partial p} &= \mu\left(\frac{1}{p} - 1\right) = \mu\frac{1 - p}{p}, \label{eq:partial_p} \\
+    \frac{\partial C}{\partial d} &= \frac{1}{d} - 1 = \frac{1 - d}{d}. \label{eq:partial_d}
+\end{align}
+
+Sustituyendo las ecuaciones (\ref{eq:partial_p}), (\ref{eq:partial_d}), $p'(\tau)$ y $d'(\tau)$ de \eqref{eq:sistema_adimensional} en (\ref{eq:Cadena}):
+
+\begin{align}
+    \frac{dC}{d\tau} &= \left(\mu\frac{1 - p}{p}\right)\left[p(1 - d)\right] + \left(\frac{1 - d}{d}\right)\left[\mu d(p - 1)\right] \nonumber \\
+    &= \mu(1 - p)(1 - d) + \mu(1 - d)(p - 1) \nonumber \\
+    &= \mu(1 - p)(1 - d) - \mu(1 - p)(1 - d) \nonumber \\
+    &= 0. 
+\end{align}
+
+Las trayectorias del sistema se encuentran caracterizadas en curvas de nivel de $C(p,d)$,
+lo que implica que el movimiento dentro del espacio de fases $(p,d)$ es periódico. La invarianza
+de $C(p,d)$ será verificada de manera numérica en la siguiente sección mediante una comparación 
+de curvas de nivel en el espacio de fases con las trayectorias obtenidas mediante el método del
+salto de la rana. 
+
+
+
+\section{Análisis del Espacio de Fases del Modelo de Lotka-Volterra}
+
+
+
+
+Para lograr visualizar la estructura del espacio de fases del sistema de Lotka-Volterra,
+se graficaron las curvas de nivel del invariante $C(p,d)$ definido en \eqref{eq:invariante}.
+La implementación computacional de este se realizo mediante la siguiente función:
+
+\begin{lstlisting}[language=Python]
+def C(p, d, mu):
+    return np.log(d) - d + mu * (np.log(p) - p)
+\end{lstlisting}
+
+Se abordó el análisis para los tres valores característicos de $\mu$ (0.5, 1.0, 5.0),
+en el dominio $0 < p \leq 5$ y $0 < d \leq 5$. El código para generar dichas 
+curvas de nivel es el siguiente: 
+
+\begin{lstlisting}[language=Python]
+# Configuración de la malla computacional
+p_grid = np.linspace(0.0001, 5.0, 1000)
+d_grid = np.linspace(0.0001, 5.0, 1000)
+p, d = np.meshgrid(p_grid, d_grid)
+# Valores de mu para análisis
+mulist = [0.5, 1.0, 5.0]
+# Configuración de la figura
+fig, axes = plt.subplots(1, 3, figsize=(15, 5), sharex=True, sharey=True)
+for i, mu_val in enumerate(mulist):
+    ax = axes[i]
+    # Curvas de nivel del invariante
+    contour = ax.contour(p, d, C(p, d, mu_val), levels=10)
+    ax.set_title(f'Curvas de nivel para $\\mu = {mu_val}$')
+    ax.set_xlabel('Población de presas $(p)$')
+    ax.set_xlim(0, 5)
+    ax.set_ylim(0, 5)
+    ax.grid(True, linestyle=':', alpha=0.6)
+    # Puntos de equilibrio
+    ax.plot(1, 1, 'ro', markersize=8, label='$(1,1)$')
+    ax.plot(0, 0, 'bo', markersize=8, label='$(0,0)$')
+    ax.legend()
+axes[0].set_ylabel('Población de depredadores $(d)$')
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+Los resultados pueden visualizarse en la figura \ref{fig:espacio_fases}, donde 
+se puede observar la estructura de las curvas de nivel de $C(p,d)$
+
+\begin{figure}
+   \centering
+    \includegraphics[width=1\linewidth]{img/ESPACIO3PANELEScambiar.jpeg}
+    \caption{grafico de espacio de curvas de $C$ con respecto a $p$ y $d$, con tres casos de $\mu$}
+    \label{fig:espacio_fases}
+\end{figure} 
+
+El análisis de estas curvas de nivel revela la presencia de dos puntos de 
+equilibrio visibles:
+
+\begin{itemize}
+    \item Las curvas de nivel en la vecindad de $(1,1)$ muestran una estructura
+    de curvas cerradas concéntricas, característica de un punto de equilibrio.
+    Este comportamiento nos indica que las trayectorias de su vecindad son periódicas,
+    y excluidas a ser curvas de nivel constantes de $C(p,d)$.
+
+    \item La forma de las curvas de nivel cerca de $(0,0)$ sugiere que este es un
+    punto de equilibrio inestable, dado que se presenta una singularidad en $C(0,0)$ \eqref{eq:invariante}
+    cuando $p \to 0$ o $d \to 0$, límitando el análisis con respecto al origen.
+\end{itemize}
+
+
+La dependencia con el parámetro $\mu$ se muestra en la deformación de las distintas curvas de \ref{fig:espacio_fases}.
+Para valores menores de $\mu$ comprimen de manera significativa las curvas en dirección de las presas, 
+mientras que valores mayores expanden la región.
+
+\subsection{Validación Numérica con el Método del Salto de la Rana}
+
+Para poder verificar el como se correspondes las curvas de nivel de $C(p,d)$ y las trayectorias numéricas,
+se implemento el sistema para multiples condiciones iniciales haciendo uso del método ded salto de 
+rana:
+
+\begin{lstlisting}[language=Python]
+# Condiciones iniciales para validación
+condiciones_iniciales = [
+    (0.5, 1.0), (3.2, 4.0), (0.1, 3.0), (2.7, 2.2), 
+    (1.0, 1.0), (4.2, 2.3), (0.7, 0.3), (2.8, 4.8), 
+    (1.5, 4.1), (3.0, 3.0), (2.0, 2.0)
+                        ]
+fig, axes = plt.subplots(1, 3, figsize=(15, 5), sharex=True, sharey=True)
+for i, mu_val in enumerate(mulist):
+    ax = axes[i]
+    # Curvas de nivel (líneas discontinuas)
+    contour = ax.contour(p, d, C(p, d, mu_val), levels=8, linestyles='dashed')
+    # Trayectorias numéricas
+    for p0, d0 in condiciones_iniciales:
+        tau, p_tray, d_tray = saltorana(p0, d0, mu_val, 40, 0.001)
+        ax.plot(p_tray, d_tray, linewidth=1.5)
+    ax.set_title(f'$\\mu = {mu_val}$')
+    ax.set_xlabel('$p$')
+    ax.set_xlim(0, 5)
+    ax.set_ylim(0, 5)
+axes[0].set_ylabel('$d$')
+plt.tight_layout()
+plt.show()
+\end{lstlisting}
+
+Los resultados de este código pueden visualizarse en la figura \ref{fig:espacio_fases_n}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{img/Figuraplace1.jpeg}
+    \caption{Comparación entre curvas de nivel analíticas (líneas discontinuas) y trayectorias 
+            numéricas (líneas continuas) en el espacio de fases.}
+    \label{fig:espacio_fases_n}
+\end{figure} 
+
+La concordancia observada entre las curvas de nivel del invariante $C(p,d)$ y las trayectorias
+trabajadas mediante el método del salto de rana nos afirma lo siguiente:
+
+\begin{itemize}
+    \item Se implementó de manera correcta el esquema numérico y conservación del invariante.
+
+    \item El modelo de Lotka-Volterra poseen cierta naturaleza conservativa mostrada 
+    por su espacio de faseS.
+\end{itemize}
+
+Las pequeñas discrepancias que se pueden llegar a observar son atribuibles a errores de truncamiento numérico 
+y no afectan de manera significativa las características cualitativas de la dinámica del sistema.
+
+\section{Conclusión}
+
+El análisis numérico empleado en el modelo depredador-presa de Lotka-Volterra, 
+nos permitió poder validar la aplicación del teorema $\pi$ de Buckingham mostró que 
+el modelo de Lotka-Volterra puede ser simplificado al punto de solo depender de 
+un parámetro adimensionales $\mu$, junto con sus respectivas condiciones iniciales 
+normalizadas $p_0$ y $d_0$. Esta reducción de parámetros constituye una simplificación
+significativa que facilita enormemente el análisis del sistema.
+
+La implementación del esquema de salto de la rana logró demostrar ser adecuado para
+la integración numérica del modelo de Lotka-Volterra. La transformación logarítmica
+$x = \ln p$ y $y=lnd$ nos facilito crear una estructura donde cada derivada depende exclusivamente
+de la variable opuesta. La formulación anterior, combinada con la implementación escalonada
+del método del salto de rana, consiguió preservar las propiedades cualitativas del sistema trabajado.
+
+El análisis numérico pudo revelar que el parámetro $\mu$ controla de manera crítica las características
+temporales del sistema mostrando que para valores mayores de $\mu$, la frecuencia de las oscilaciones
+poblacionales aumentaba significativa y provocaban transiciones mas abruptas entre los distintos 
+máximos y mínimos poblacionales.
+
+Se pudo demostrar de forma analítica y numérica que la función $C(p,d)$ representa un invariante del sistema.
+La concordancia entre las curvas de nivel analíticas de $C(p,d)$ y las trayectorias numéricas calculadas
+mediante el método numérico utilizado, valido la implementación computacional como la naturaleza conservativa 
+del sistema.
+
+Los resultados que obtuvimos demuestran que el método del salto de la rana representa una herramienta 
+numérica sumamente efectiva para estudiar diversos sistemas biológicos como el modelo de Lotka-Volterra, 
+particularmente cuando se necesita preservar invariantes y diversas propiedades geométricas en tiempos 
+prolongados.
+
+\section{Agradecimientos}
+
+Este capítulo fue desarrollado y escrito originalmente, tanto en el código empleado 
+como en su primera versión, por Rodrigo Romero. Posteriormente, Manuel Ancao trabajó
+en la mejora del formato, la redacción y coherencia general del capítulo. Manuel Ancao
+agradece a Rodrigo Romero por el valioso aporte en la elaboración de este capítulo, y 
+Rodrigo Romero, a su vez, agradece a Manuel Ancao por su dedicación en mejorar este trabajo, 
+a pesar de su delicado estado de salud. Solo se utilizó DeepSeek para agilizar la
+escritura de las ecuaciones y como corrector para garantizar la correcta estructura del texto.
+
+
 \end{document}
+
