@@ -1,0 +1,393 @@
+\documentclass[../portafolio.tex]{subfiles}
+\begin{document}
+\chapter{Método de la secante}
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+\addcontentsline{toc}{chapter}{Método de la secante}
+\markboth{secante.py}{secante.py}%para que era este código
+\hfill \textbf{Fecha de la actividad:} 20 de noviembre de 2025
+\section{Introducción}
+
+
+
+%-------------------------- Lenguaje mas formal --------------------------% 
+
+
+El cálculo de las raíces de una función es un aspecto crucial para el análisis matemático y la resolución de problemas como la optimización y el modelado. Sin embargo, hallar una solución analítica para estas raíces es frecuentemente inviable o algebraicamente compleja. Por ello, en estos casos se utilizan métodos numéricos, como el método de la bisección o el 
+método de Newton-Raphson. Entre ellos destaca el método de la secante, el cual estima la raíz al trazar la línea secante entre dos puntos iniciales de la función e itera este proceso hasta que la aproximación converja a la solución o cumpla un criterio de tolerancia predefinido. En este capítulo se presentará una aplicación en Python de este método, discutiendo su viabilidad computacional, el análisis de su convergencia y el error asociado a la aproximación, incluyendo el tratamiento de casos especiales.
+
+
+%-------------------------------------------------------------------------%
+
+\section{Implementación del Método de la Secante en Python}
+
+En primer lugar, se debe conocer la definición del término $x_{n+1}$ dada por el método de la secante que sería la siguiente ecuación:
+
+\begin{equation}\label{apsec}
+x_{n+1}=x_n - \frac{x_n - x_{n-1}}{f(x_n)-f(x_{n-1})}f(x_n).
+\end{equation}
+
+para aproximarse al término:
+
+\begin{equation}\label{ec:fx*}
+f(x^*)=0.
+\end{equation}
+
+Para implementar el método de la secante a código, primero se define una función en 
+Python \lstinline{secante(f,x,minx=1e-5)}, la cual tiene como variables de entrada, una 
+función $f$ que es la que se quiere conocer sus raíces, un arreglo de puntos $x$ que son 
+los utilizados para conocer los intervalos y los puntos en los cuales se pueda aplicar el 
+método de la secante; y finalmente un valor \lstinline{minx} el cual es el valor mínimo del 
+valor absoluto de la diferencia entre los 2 puntos $x_n$ y $x_{n-1}$ para que se detenga el 
+proceso del método de la secante y obtener la raíz aproximada en cada caso. Dentro de la
+definición de esta función, se genera el siguiente código:
+
+\begin{lstlisting}
+    fx=f(x)
+    solus=[]
+    for n in np.arange(0,len(x)-1):
+\end{lstlisting}
+
+En el cual, se define el arreglo \lstinline{fx} de $x$ evaluado en la función \lstinline{f}, también, 
+se define la lista vacía \lstinline{solus} para guardar todos los intervalos que puedan tener raíz, 
+las propias raíces obtenidas con el método de la secante, con sus valores evaluados en la función de cada 
+intervalo y sus cantidades de iteraciones. Se ejecuta un ciclo \lstinline{for}, que va desde 0 hasta la 
+cantidad de elementos de $x$, menos un elemento, debido a que el método se trabaja dentro de cada intervalo 
+por ende si todos los intervalos tuvieran una raíz, la cantidad de raíces sería un elemento menos que la 
+cantidad de puntos evaluados en la función. Se produce en cada ciclo \lstinline{for}, lo siguiente:
+
+\begin{lstlisting}
+        if fx[n]*fx[n+1]<0:   #caso al cumplir teorema del Valor intermedio 
+            print('en el intervalo de ['+str(x[n])+','+str(x[n+1])+'] hay al menos una raiz')
+            x0=x[n]
+            x1=x[n+1]
+            f0=f(x0)
+            f1=f(x1)
+            s=False
+            inter=0
+            while (not np.abs(x1-x0)<minx):
+\end{lstlisting} 
+
+Se prueba en cada ciclo si el producto de \lstinline{fx[n]} y \lstinline{fx[n+1]} es menor 
+a 0, ya que según el teorema del valor intermedio, si una función es continua dentro de un intervalo de $[a,b]$, 
+existe un valor $k$ dentro del intervalo $[a,b]$ tal que $f(a)<f(k)<f(b)$. Por lo tanto si el intervalo $f(a)$ 
+fuera negativo y $f(b)$ fuera positivo o viceversa, debe de contener al menos un valor dentro de $(a,b)$ que al
+ser evaluado en $f$ dé 0. De este modo, si se multiplican ambos valores y dan un valor negativo, significa que 
+tienen signos distintos, y al ser una función continua, debe de contener un punto que sea raíz de la función. Si 
+algún intervalo lo cumple, se define \lstinline{x=x[n]} y \lstinline{x1=x[n+1]}, además sus valores evaluados en $f$, 
+que serán \lstinline{f0} y \lstinline{f1} respectivamente. Además, se define la variable \lstinline{inter} que su 
+función es contar el número de iteraciones de la aproximación del método de la secante. Luego se prosigue con un 
+ciclo \lstinline{while} el cual no se detiene hasta que se cumpla que la diferencia  de \lstinline{x0} y \lstinline{x1} 
+sea menor al valor de \lstinline{minx}, o sea hasta que converja en un valor muy cercano a $0$. Dentro del 
+ciclo \lstinline{while}, se repite el proceso del método de la secante:
+
+\begin{lstlisting}
+                x0,x1=x1, x1-((x1-x0)/(f(x1)-f(x0)))*f(x1)
+                f0,f1=f(x0),f(x1)
+                inter+=1                
+\end{lstlisting}
+
+Se calculan los nuevos valores de \lstinline{x0} como el \lstinline{x1} anterior y el nuevo \lstinline{x1} con 
+la aproximación de la secante, se obtienen los nuevos valores \lstinline{f0} y \lstinline{f1}, y se aumenta 
+en $1$ el número de iteraciones. El ciclo sigue hasta converger, y además se agregan los datos de los puntos 
+frontera del intervalo, la raíz de la función, su valor evaluado en la función que debería ser muy cercano 
+a $0$ y la cantidad de iteraciones utilizadas para llegar a la raíz en la lista \lstinline{solus} con la siguiente línea de código:
+
+\begin{lstlisting}
+            solus.extend([x[n], x[n+1],x1,f1,inter]) 
+\end{lstlisting}
+
+El proceso se repite con todos los intervalos hasta obtener todas las raíces que se pueden encontrar con el teorema 
+del valor intermedio y el método de la secante. Para que así la función \lstinline{secante} retorne las 5 listas que 
+contienen los puntos frontera iniciales y finales de los intervalos, sus raíces respectivas, su valor evaluado en la 
+función, y la cantidad de iteraciones en cada caso, respectivamente:
+
+\begin{lstlisting}
+    return solus[::5],solus[1::5],solus[2::5],solus[3::5],solus[4::5]
+\end{lstlisting}
+
+Para probar que el código funciona, se aplica la función \lstinline{secante} con la función $x^3 - 5x$ en el 
+intervalo $[-3,3]$, para ello se define un arreglo de valores equidistantes en este intervalo, y la función en sí, 
+para poder definir las variables \lstinline{a},\lstinline{b},\lstinline{raiz},\lstinline{aprosr} y \lstinline{iteraciones}, 
+aplicando así la función \lstinline{secante} con \lstinline{f} y \lstinline{x}, como se muestra en el siguiente código:
+
+\begin{lstlisting}
+def f(x):
+    return x**3-5*x
+x = np.linspace(-3,3,10)
+a , b, raiz, aprosr, iteraciones = secante(f,x)
+\end{lstlisting}
+
+Con estos datos se puede conocer todo lo necesario de cada raíz, en qué intervalo están y su número de iteraciones, 
+que se puede mostrar explícitamente con el siguiente código: 
+
+%Aquí se salía de los margenes
+\begin{lstlisting}
+for i in np.arange(0,len(a)):
+    print('la raiz en el punto '+str(raiz[i])+' con el valor '+ 
+          str(aprosr[i])+' con '+str(iteraciones[i])+' iteraciones')
+\end{lstlisting}
+
+Y como se observa en el gráfico \ref{figura:1}, se logra obtener las 3 raíces de la función con las aproximaciones, esto 
+es gracias a la cantidad de puntos utilizados, que al ser equiespaciados se logra hacer en intervalos pequeños para poder obtener las raíces.
+
+\begin{figure}
+\centering
+\includegraphics[scale=0.5]{img/Tarea_3_p1/graficosecante.pdf}
+\caption{gráfico de $f(x)=x^3-5x$ con sus raíces aproximadas}
+\label{figura:1}
+\end{figure}
+
+\section{Análisis del Error y Convergencia del Método}
+
+Un punto a analizar, es el error de la aproximación, para esto se define el error $\epsilon_n$ tal que:
+
+\begin{equation}\label{ec:e1}
+\epsilon_n=x_n-x^*.
+\end{equation}
+
+Se puede desarrollar esta ecuación para obtener el error de la aproximación $\epsilon_{n+1}$. Primero, se
+utilizan las expansiones en series de Taylor de las funciones $f(x_n)$ y $f(x_{n-1})$:
+
+\begin{align}\label{eqs:nn-1}
+f(x_n)&=f(x^*)+f'(x^*)(x_{n}-x^* + \frac{f''(x^*}{2!}(x_n-x^*)^2 +\frac{f'''(x^*)}{3!}(x_n-x^*)^3 + \dots, \\
+f(x_{n-1})&=f(x^*)+f'(x^*)(x_{n-1}-x^*) + \frac{f''(x^*)}{2!}(x_{n-1}-x^*)^2+ \frac{f'''(x^*)}{3!}(x_{n-1}-x^*)^3 + \dots,
+\end{align}
+
+de las ecuaciones \eqref{ec:fx*} y \eqref{ec:e1} se sustituyen los términos de \eqref{eqs:nn-1}, obteniéndose así:
+
+\begin{align}
+f(x_n)&=f'(x^*\epsilon_n + \frac{f''(x^*}{2!}\epsilon_n^2 +\frac{f'''(x^*)}{3!}(\epsilon_n)^3 + \dots, \\
+f(x_{n-1})&=f'(x^*)\epsilon_{n-1} + \frac{f''(x^*)}{2!}\epsilon_{n-1}^2+ \frac{f'''(x^*)}{3!}(\epsilon_{n-1})^3 + \dots.
+\end{align}
+
+Por consiguiente, se puede deducir las aproximaciones de $f(x_n)$ y $f(x_{n-1})$ truncando al tercer término:
+
+\begin{align}\label{eqs:aprox}
+f(x_n)&\approx f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!}\epsilon_n^2+O(\epsilon_n^3), \\
+f(x_{n-1})&\approx f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3).
+\end{align}
+
+Nótese que esta aproximación tendría un error de orden 3 con respecto a $\epsilon_n$.
+
+Ahora de \eqref{ec:e1}, se puede determinar el caso de $\epsilon_{n+1}$:
+
+\begin{equation}\label{ec:e2}
+\epsilon_{n+1}=x_{n+1}-x^*.
+\end{equation}
+
+De la aproximación de la secante \eqref{apsec} se sustituye el término $x_{n+1}$ de \eqref{ec:e2}:
+
+\begin{equation}\label{ec:e3}
+\epsilon_{n+1}=\left(x_n - \frac{x_n - x_{n-1}}{f(x_n)-f(x_{n-1})}f(x_n)\right)-x^*,
+\end{equation}
+
+Si se vuelve a tomar en cuenta la definición de \eqref{ec:e1}, al reordenar la ecuación se obtiene:
+
+\begin{align}
+\epsilon_{n+1}&=\left(- \frac{x_n - x_{n-1}}{f(x_n)-f(x_{n-1})}f(x_n)\right)+(x_n-x^*, \\
+              &=\left(- \frac{\epsilon_n+x^*-( \epsilon_{n-1}+x^*)}{f(x_n)-f(x_{n-1})}f(x_n)\right)+\epsilon_n, \\
+              &=\left( \frac{-\epsilon_nf(x_n)+\epsilon_{n-1}f(x_n)+\epsilon_nf(x_n) -\epsilon_n f(x_{n-1})}{f(x_n)-f(x_{n-1})}\right), \\
+              &= \frac{\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1})}{f(x_n)-f(x_{n-1})}, \label{coso2}
+\end{align}
+
+Lo siguiente es dejar la expresión $\epsilon_{n+1}$ en términos de $\epsilon_n$, $\epsilon_{n-1}$ y $x^*$. Esto se
+logra con las aproximaciones en Taylor de \eqref{eqs:aprox}, que al sustituir en el numerador:
+
+%Aquí se salía de los margenes
+\begin{align}
+\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1}) & \approx \epsilon_{n-1}\left(f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!}\epsilon_n^2+O(\epsilon_n^3)\right) \nonumber \\
+                                           & -\epsilon_{n}\left(f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3)\right), \\
+                                           & \approx \frac{f''(\xi_n)}{2!}\epsilon_n^2 \epsilon_{n-1}+O(\epsilon_n^3)\epsilon_{n-1}-\frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2\epsilon_n -O(\epsilon_{n-1}^3)\epsilon_{n},
+\end{align}
+
+Como en la aproximación del método de la secante, $x_{n+1}$ se aproxima cada vez más cerca a $x^*$, entonces
+los términos $\xi_n$ y $\xi_{n-1}$ son muy cercanos a $x^*$ por ende se puede hacer la siguiente aproximación:
+
+\begin{equation}
+\epsilon_{n-1} f(x_n)-\epsilon_n f(x_{n-1}) \approx \epsilon_n \epsilon_{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1}) - O(\epsilon_{n-1}^3 \epsilon_{n})+O(\epsilon_n^3 \epsilon_{n-1}).
+\end{equation}
+
+Ahora, para el caso del denominador, utilizando el mismo cambio anterior a los términos $\xi_n$ y $\xi_{n-1}$:
+
+%Aquí se salía de los margenes
+\begin{align}
+f(x_n)-f(x_{n-1}) & \approx f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!} \epsilon _n^2 +O(\epsilon_n^3) \nonumber \\ 
+                  & - \left(f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3)\right), \\
+                  & \approx f'(x^*)(\epsilon_n -\epsilon_{n-1})+\frac{f''(x^*)}{2!}(\epsilon_n^2-\epsilon_{n-1}^2)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3), \\
+                  & \approx (\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*}{2!}(\epsilon_n +\epsilon_{n-1})\right)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3).
+\end{align}
+
+Así, se puede definir una aproximación de $\epsilon_{n+1}$ como:
+
+\begin{equation} \label{ets}
+\epsilon_{n+1} \approx \frac{\epsilon_n\epsilon{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1})-O(\epsilon_{n-1}^3 \epsilon_{n})+O(\epsilon_n^3 \epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3)}.
+\end{equation}
+
+Ahora bien, notemos que el error se toma en cuenta el de menor orden, entonces de la aproximación se puede
+tomar los valores dominantes, y debido a su orden del error de truncamiento es mayor, se pueden despreciar
+para definir la siguiente aproximación:
+
+\begin{align}
+\epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)}, \\
+& \approx\frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}}{f'(x^*+\frac{f''(x^*}{2!}(\epsilon_n +\epsilon_{n-1})}.
+\end{align}
+
+Notemos, que el método converge o termina con $\epsilon_n$ y $\epsilon_{n-1}$ como valores muy pequeños
+tendiendo a 0, y que $f'(x^*$ sería una constante que no es igual a $0$ por la condición que se dio al
+inicio, por ende $\frac{f''(x^*}{2!}(\epsilon_n +\epsilon_{n-1})$ sería despreciable con respecto a
+$f'(x^*)$. Luego, podemos plantear la siguiente aproximación:
+
+\begin{align}
+\epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*}{2!}}{f'(x^*}, \\
+               & \approx \frac{ f''(x^*}{2!f'(x^*}\epsilon_n\epsilon_{n-1}. \label{truen}
+\end{align}
+
+En consecuencia, se logra demostrar que :
+
+\begin{equation}
+\epsilon_{n+1} \propto \epsilon_n \epsilon_{n-1}.
+\end{equation}
+
+Siendo el factor de proporcionalidad de $\frac{ f''(x^*}{2!f'(x^*}$.
+
+\subsection{Deducción del Orden de Convergencia}
+
+Otra forma de definir el error de la aproximación que es conveniente para poder compararlo a otros métodos, es el siguiente:
+
+\begin{equation}
+\epsilon_{n+1}\approx K \epsilon_n ^p.
+\end{equation}
+
+con $K$ siendo una constante y $p$ el orden de convergencia. Para que esto fuera cierto, se debe cumplir para cualquier caso que:
+
+\begin{align}
+\epsilon_{n+1} \approx K \epsilon_{n} ^p, \\
+\epsilon_{n} \approx K \epsilon_{n-1} ^p. \\
+\end{align}
+
+De este modo, se construye la siguiente ecuación en términos de $\epsilon_n$:
+
+\begin{align}
+\frac{ f''(x^*)}{2!f'(x^*)}\epsilon_n\epsilon_{n-1} \approx K \epsilon_{n} ^p, \\
+\frac{ f''(x^*)}{2!f'(x^*)}\epsilon_n (\frac{\epsilon_n}{K})^{\frac{1}{p}} \approx K \epsilon_{n} ^p, \\
+\end{align}
+
+Por simplicidad, se define a $A = \frac{ f''(x^*)}{2!f'(x^*)}$. Luego:
+
+\begin{align}
+A \epsilon_n (\frac{\epsilon_n}{K})^{\frac{1}{p}} \approx K \epsilon_{n} ^p, \\
+AK^{-\frac{1}{p}}\epsilon_n ^{1+\frac{1}{p}} \approx K \epsilon_n ^p. \label{pk}
+\end{align}
+
+Para que se cumpla esta última ecuación para todo $\epsilon_n$, se debe cumplir que las constantes de ambos lados 
+sean iguales, como también los exponentes de $\epsilon_n$. En este último caso da la siguiente condición:
+
+\begin{align}
+1+\frac{1}{p}=p, \\
+p+1=p^2, \\
+0=p^2 -p-1. \label{ec:p}
+\end{align}
+
+Entonces, para que se cumpla la ecuación \eqref{ec:p}, $p$ debe ser la raíz de la función $f(p)=p^2-p-1$, y al resolver
+la ecuación cuadrática:
+
+\begin{align}
+p &=\frac{1\pm \sqrt{(-1)^2 -4(1)(-1)}}{2}, \\
+  &=\frac{1 \pm \sqrt{5}}{2}.
+\end{align}
+
+Ahora bien, nótese que $p$ es el orden de convergencia, por ende $p>0$, además que $\sqrt{5}>1$, entonces 
+para que se cumpla la aproximación \eqref{pk}:
+
+\begin{equation}
+p=\frac{1 + \sqrt{5}}{2}.
+\end{equation}
+
+%Jojo reference
+Un punto interesante de este resultado es que el valor de $p$ corresponde al número áureo o número de oro, un valor que 
+aparece mucho en la naturaleza, y de él se construye la proporción áurea como también la sucesión de Fibonacci.
+
+
+%-------------------------- Lenguaje mas formal --------------------------% 
+
+Cabe destacar que la velocidad de convergencia de un método numérico depende de su orden de convergencia. En 
+este caso, el método de la secante tiene una convergencia superlineal, es decir, un orden $p$ (en este caso el número áureo) tal que $1<p<2$. Al comparar su desempeño con otras aproximaciones, es más rápido que los métodos de convergencia lineal (orden igual a 1) como el método de la bisección, pero es menos eficiente que los métodos con convergencia cuadrática (orden igual a 2), como el método de Newton-Raphson. Sin embargo, frente a este último, el método de la secante presenta la gran ventaja de no requerir la derivada analítica o numérica de la función, que puede evitar una mayor complejidad algebraica.
+
+%-------------------------------------------------------------------------% 
+
+
+Finalmente, la ultima condición para que se cumpla como cierto la ecuación \eqref{pk}, sería que las constantes sean iguales, así:
+
+\begin{align}
+AK^{-\frac{1}{p}} = K, \\
+A=\frac{K}{K^{-\frac{1}{p}}}, \\
+A=K^{1+\frac{1}{p}}, \\
+\end{align}
+
+Y ya que se conoce el valor de $p$ necesario para la ecuación:
+
+\begin{align}
+A=K^{1+\frac{2}{1+\sqrt{5}}}, \\
+A=K^{\frac{3+\sqrt{5}}{1+\sqrt{5}}},
+\end{align}
+
+En consecuencia, el valor de $K$ debería ser:
+
+\begin{equation}
+K=A^{\frac{1+\sqrt{5}}{3+\sqrt{5}}}.
+\end{equation} 
+
+\subsection{Convergencia Lineal en el Caso de un Cero Doble}
+
+Ahora, se analiza el caso del mismo proceso anterior, con la condición de $x^*$ siendo un cero doble, que significa 
+que al evaluar la función y su derivada en $x^*$, el resultado de ambas es $0$. Podemos notar que en \eqref{truen} 
+se sostenía la ecuación por la condición de $f'(x^*)\neq 0$ pero, al ser este el caso contrario, se destruye todo el 
+proceso. Entonces se vuelve al caso de \eqref{coso2}, sigue siendo válida, ya que no tiene dependencia a las anteriores 
+series de Taylor. Con todo lo mencionado, las nuevas series de Taylor de $f(x_n)$ y $f(x_{n-1})$ para este caso serían: 
+
+\begin{align}\label{eqs:napros}
+f(x_n)&\approx \frac{f''(\xi_n)}{2!}\epsilon_n^2+O(\epsilon_n^3), \\
+f(x_{n-1})&\approx \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1} ^2+O(\epsilon_{n-1}^3).
+\end{align}
+
+De este modo, se sigue el mismo procedimiento del caso anterior de reemplazar los términos de $\epsilon_{n+1}$ por 
+sus aproximaciones de Taylor y aproximando los términos $\xi_n$ y $\xi_{n-1}$ por $x^*$:
+
+\begin{align}
+\epsilon_{n+1}& = \frac{\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1})} {f(x_n)-f(x_{n-1}) }, \\
+              & \approx  ( \frac{\epsilon_{n-1} \frac{f''(x^*)}{2!} \epsilon_n^2 + O(\epsilon_n ^3)-\epsilon_n \frac{f''(x^*)}{2!} \epsilon_{n-1}^2 } {(\frac{f''(x^*)}{2!}\epsilon_n^2+O(\epsilon_n^3))-\frac{f''(x^*)}{2!}\epsilon_{n-1})}, \\
+              & \approx \frac{\frac{f''(x^*)}{2!} \epsilon_n \epsilon_{n-1} (\epsilon_n- \epsilon_{n-1}) +\epsilon_{n-1}O(\epsilon_n ^3)-\epsilon_n O(\epsilon_n^3)}{ \frac{f''(x^*)}{2!} (\epsilon_n -\epsilon_{n-1})(\epsilon_n+\epsilon_{n-1}) +O(\epsilon_n ^3)},
+\end{align}
+
+Y como en el caso anterior \eqref{ets}, se desprecia los términos de error de truncamiento debido a su orden de 
+error comparado a los demás términos:
+
+\begin{align}
+\epsilon_{n+1}& \approx \frac{\frac{f''(x^*)}{2!} \epsilon_n \epsilon_{n-1} (\epsilon_n - \epsilon_{n-1})}{ \frac{f''(x^*)}{2!} (\epsilon_n -\epsilon_{n-1})(\epsilon_n+\epsilon_{n-1})}, \\
+              & \approx \frac{\epsilon_n \epsilon_{n-1}}{\epsilon_n+\epsilon_{n-1}}. \label{cased0}
+\end{align}
+
+Por lo tanto, para el caso de $x^*$ siendo un cero doble, se obtiene un error $\epsilon_{n-1}$ distinto en 
+\eqref{cased0} al caso anterior \eqref{truen}. Siendo ahora de orden de convergencia lineal, volviéndose más lento.
+
+\section{Conclusión}
+
+Con lo observado anteriormente, se concluye que la implementación computacional del método de la secante en Python 
+logra dar resultados satisfactorios en determinar las raíces de una función. También se demostró que la definición 
+dada del error $\epsilon_n$ satisface la relación $\epsilon_{n+1} \propto \epsilon_n \epsilon_{n-1} $, con un factor de proporcionalidad $\frac{ f''(x^*)}{2!f'(x^*)}$ (bajo la condición $f'(x^*) \neq 0$). Esto evidencia una convergencia superior a la del método de la bisección, aunque menos eficiente que la del método de Newton-Raphson, pero tiene la ventaja estratégica de no ser necesaria la derivada de la función. Finalmente, es importante notar que este análisis del error depende de las condiciones dadas sobre su definición. Un caso en el cual varía drásticamente su comportamiento es si $x^*$ es cero doble, degradando su rendimiento y limitándose a un orden de convergencia lineal, equivalente al del método de la bisección.
+
+\section{Agradecimientos}
+
+Este capítulo fue desarrollado por Rodrigo Romero, quien estuvo a cargo
+de la redacción del texto, así como del desarrollo de las ecuaciones y del código 
+utilizado. Manuel Ancao se encargo de la revisión final del contenido y de optimizar
+el código en Python.
+
+Rodrigo Romero expresa sus agradecimientos a Manuel Ancao por sus sugerencias durante 
+el desarrollo del trabajo. Por otra parte, Manuel reconoce y agradece a Rodrigo Romero por
+su dedicación y contribución en la elaboración de este capítulo. Solo se utilizó la herramienta
+de DeepSeek como asistencia para resolver problemas de compilación en el código y para corregir
+diversos aspectos de sintaxis en el documento LaTeX.
+
+
+\end{document}
