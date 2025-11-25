@@ -1,22 +1,27 @@
 \documentclass[../portafolio.tex]{subfiles}
+
+
 \begin{document}
+
+
+
 \chapter{Método de la secante}
+
+\label{ch:Método de la secante}
+
 \chapterauthor{Manuel Ancao, Rodrigo Romero}
-\addcontentsline{toc}{chapter}{Método de la secante}
-\markboth{secante.py}{secante.py}%para que era este código
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
 \hfill \textbf{Fecha de la actividad:} 20 de noviembre de 2025
+
+
 \section{Introducción}
-
-
-
-%-------------------------- Lenguaje mas formal --------------------------% 
 
 
 El cálculo de las raíces de una función es un aspecto crucial para el análisis matemático y la resolución de problemas como la optimización y el modelado. Sin embargo, hallar una solución analítica para estas raíces es frecuentemente inviable o algebraicamente compleja. Por ello, en estos casos se utilizan métodos numéricos, como el método de la bisección o el 
 método de Newton-Raphson. Entre ellos destaca el método de la secante, el cual estima la raíz al trazar la línea secante entre dos puntos iniciales de la función e itera este proceso hasta que la aproximación converja a la solución o cumpla un criterio de tolerancia predefinido. En este capítulo se presentará una aplicación en Python de este método, discutiendo su viabilidad computacional, el análisis de su convergencia y el error asociado a la aproximación, incluyendo el tratamiento de casos especiales.
 
-
-%-------------------------------------------------------------------------%
 
 \section{Implementación del Método de la Secante en Python}
 
@@ -149,14 +154,14 @@ Se puede desarrollar esta ecuación para obtener el error de la aproximación $\
 utilizan las expansiones en series de Taylor de las funciones $f(x_n)$ y $f(x_{n-1})$:
 
 \begin{align}\label{eqs:nn-1}
-f(x_n)&=f(x^*)+f'(x^*)(x_{n}-x^* + \frac{f''(x^*}{2!}(x_n-x^*)^2 +\frac{f'''(x^*)}{3!}(x_n-x^*)^3 + \dots, \\
+f(x_n)&=f(x^*)+f'(x^*)(x_{n}-x^*) + \frac{f''(x^*)}{2!}(x_n-x^*)^2 +\frac{f'''(x^*)}{3!}(x_n-x^*)^3 + \dots, \\
 f(x_{n-1})&=f(x^*)+f'(x^*)(x_{n-1}-x^*) + \frac{f''(x^*)}{2!}(x_{n-1}-x^*)^2+ \frac{f'''(x^*)}{3!}(x_{n-1}-x^*)^3 + \dots,
 \end{align}
 
 de las ecuaciones \eqref{ec:fx*} y \eqref{ec:e1} se sustituyen los términos de \eqref{eqs:nn-1}, obteniéndose así:
 
 \begin{align}
-f(x_n)&=f'(x^*\epsilon_n + \frac{f''(x^*}{2!}\epsilon_n^2 +\frac{f'''(x^*)}{3!}(\epsilon_n)^3 + \dots, \\
+f(x_n)&=f'(x^*)\epsilon_n + \frac{f''(x^*)}{2!}\epsilon_n^2 +\frac{f'''(x^*)}{3!}(\epsilon_n)^3 + \dots, \\
 f(x_{n-1})&=f'(x^*)\epsilon_{n-1} + \frac{f''(x^*)}{2!}\epsilon_{n-1}^2+ \frac{f'''(x^*)}{3!}(\epsilon_{n-1})^3 + \dots.
 \end{align}
 
@@ -184,7 +189,7 @@ De la aproximación de la secante \eqref{apsec} se sustituye el término $x_{n+1
 Si se vuelve a tomar en cuenta la definición de \eqref{ec:e1}, al reordenar la ecuación se obtiene:
 
 \begin{align}
-\epsilon_{n+1}&=\left(- \frac{x_n - x_{n-1}}{f(x_n)-f(x_{n-1})}f(x_n)\right)+(x_n-x^*, \\
+\epsilon_{n+1}&=\left(- \frac{x_n - x_{n-1}}{f(x_n)-f(x_{n-1})}f(x_n)\right)+(x_n-x^*), \\
               &=\left(- \frac{\epsilon_n+x^*-( \epsilon_{n-1}+x^*)}{f(x_n)-f(x_{n-1})}f(x_n)\right)+\epsilon_n, \\
               &=\left( \frac{-\epsilon_nf(x_n)+\epsilon_{n-1}f(x_n)+\epsilon_nf(x_n) -\epsilon_n f(x_{n-1})}{f(x_n)-f(x_{n-1})}\right), \\
               &= \frac{\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1})}{f(x_n)-f(x_{n-1})}, \label{coso2}
@@ -214,7 +219,7 @@ Ahora, para el caso del denominador, utilizando el mismo cambio anterior a los t
 f(x_n)-f(x_{n-1}) & \approx f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!} \epsilon _n^2 +O(\epsilon_n^3) \nonumber \\ 
                   & - \left(f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3)\right), \\
                   & \approx f'(x^*)(\epsilon_n -\epsilon_{n-1})+\frac{f''(x^*)}{2!}(\epsilon_n^2-\epsilon_{n-1}^2)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3), \\
-                  & \approx (\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*}{2!}(\epsilon_n +\epsilon_{n-1})\right)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3).
+                  & \approx (\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3).
 \end{align}
 
 Así, se puede definir una aproximación de $\epsilon_{n+1}$ como:
@@ -229,17 +234,17 @@ para definir la siguiente aproximación:
 
 \begin{align}
 \epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)}, \\
-& \approx\frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}}{f'(x^*+\frac{f''(x^*}{2!}(\epsilon_n +\epsilon_{n-1})}.
+& \approx\frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}}{f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})}.
 \end{align}
 
 Notemos, que el método converge o termina con $\epsilon_n$ y $\epsilon_{n-1}$ como valores muy pequeños
-tendiendo a 0, y que $f'(x^*$ sería una constante que no es igual a $0$ por la condición que se dio al
-inicio, por ende $\frac{f''(x^*}{2!}(\epsilon_n +\epsilon_{n-1})$ sería despreciable con respecto a
+tendiendo a 0, y que $f'(x^*)$ sería una constante que no es igual a $0$ por la condición que se dio al
+inicio, por ende $\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})$ sería despreciable con respecto a
 $f'(x^*)$. Luego, podemos plantear la siguiente aproximación:
 
 \begin{align}
-\epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*}{2!}}{f'(x^*}, \\
-               & \approx \frac{ f''(x^*}{2!f'(x^*}\epsilon_n\epsilon_{n-1}. \label{truen}
+\epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}}{f'(x^*)}, \\
+               & \approx \frac{ f''(x^*)}{2!f'(x^*)}\epsilon_n\epsilon_{n-1}. \label{truen}
 \end{align}
 
 En consecuencia, se logra demostrar que :
@@ -248,7 +253,7 @@ En consecuencia, se logra demostrar que :
 \epsilon_{n+1} \propto \epsilon_n \epsilon_{n-1}.
 \end{equation}
 
-Siendo el factor de proporcionalidad de $\frac{ f''(x^*}{2!f'(x^*}$.
+Siendo el factor de proporcionalidad de $\frac{ f''(x^*)}{2!f'(x^*)}$.
 
 \subsection{Deducción del Orden de Convergencia}
 
@@ -308,12 +313,10 @@ Un punto interesante de este resultado es que el valor de $p$ corresponde al nú
 aparece mucho en la naturaleza, y de él se construye la proporción áurea como también la sucesión de Fibonacci.
 
 
-%-------------------------- Lenguaje mas formal --------------------------% 
 
 Cabe destacar que la velocidad de convergencia de un método numérico depende de su orden de convergencia. En 
 este caso, el método de la secante tiene una convergencia superlineal, es decir, un orden $p$ (en este caso el número áureo) tal que $1<p<2$. Al comparar su desempeño con otras aproximaciones, es más rápido que los métodos de convergencia lineal (orden igual a 1) como el método de la bisección, pero es menos eficiente que los métodos con convergencia cuadrática (orden igual a 2), como el método de Newton-Raphson. Sin embargo, frente a este último, el método de la secante presenta la gran ventaja de no requerir la derivada analítica o numérica de la función, que puede evitar una mayor complejidad algebraica.
 
-%-------------------------------------------------------------------------% 
 
 
 Finalmente, la ultima condición para que se cumpla como cierto la ecuación \eqref{pk}, sería que las constantes sean iguales, así:
