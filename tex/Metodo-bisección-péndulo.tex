@@ -1,0 +1,587 @@
+\documentclass[../portafolio.tex]{subfiles}
+
+
+\begin{document}
+
+\chapter{Puntos de equilibrio en un péndulo invertido con resorte: análisis mediante búsqueda de ceros}
+
+\label{ch:Puntos de equilibrio en un péndulo invertido con resorte: análisis mediante Búsqueda de ceros}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hfill \textbf{Fecha de la actividad:} 26 de noviembre de 2025
+
+En este capítulo, estudiaremos la dinámica de un péndulo invertido conectado a un resorte. El 
+sistema a trabajar puede visualizarse en la figura \ref{fig:pendulo}, consistiendo este en una masa $m$ suspendida 
+de una varilla rígida de longitud $l$, con un resorte de constante elástica $k$ conectado a una 
+altura $d$ desde el punto pivote. Cuando la aceleración de gravedad g actúa hacia abajo, la energía 
+potencial normalizada del sistema vendrá dada por:
+
+\begin{equation}
+    \label{eq:u_potencial}
+    u(\theta) = \cos\theta + \beta \sin^{2}\theta,
+\end{equation}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.4\textwidth]{Tarea_3_p3/péndulo.pdf}
+    \caption{Péndulo invertido conectado a un resorte de constante $k$.}
+    \label{fig:pendulo}
+\end{figure}
+
+donde $\beta = kd^{2}/2mgl$ y $u = U/mgl$ son parámetros adimensionales del sistema, siendo
+$u$ la energía potencial normalizada de este mismo. El objetivo principal de este capítulo es 
+poder caracterizar completamente los puntos de equilibrio del sistema \eqref{eq:u_potencial}
+mediante métodos de búsqueda de ceros.
+
+Haremos un análisis preliminar de la derivada del potencial $u'(\theta)$ para diferentes 
+valores de $\beta$, destacando visualmente los puntos donde esta derivada se anula. Luego,
+implementaremos el método de la bisección para encontrar de forma numérica la solución 
+no trivial $\theta_{nt}$ que satisface la condición $u'(\theta) = 0$.
+ 
+Caracterizaremos la dependencia del ángulo de equilibrio del péndulo $\theta_{nt}$ con el parámetro 
+$\beta$, estudiando la naturaleza y evolución de este punto. Finalmente, realizaremos un análisis de 
+la estabilidad de la segunda derivada del potencial $u''(\theta)$, determinando cada una de las condiciones
+para las cuales las configuraciones $\theta = 0$ y $\theta = \theta_{nt}$ representan equilibrios estables
+o inestables, respectivamente.
+
+\section{Implementación y Visualización de la derivada del Potencial}
+
+\subsection{Esquema de Derivación Numérica para el Análisis del Potencial}
+
+La derivada del potencial nula $u'(\theta) = 0$ corresponde a un punto de equilibrio
+debido a la relación fundamental entre la fuerza y el potencial para sistemas conservativos.
+
+Considerando el sistema pendular \ref{fig:pendulo} invertido con resorte,
+notemos que la fuerza generalizada asociada al ángulo $\theta$ vendrá dada 
+por:
+
+\begin{equation}
+    F(\theta) = -\frac{du}{d\theta}.
+\end{equation}
+
+Cuando $u'(\theta) = 0$, la fuerza se anula ($F(\theta) = 0$), indicando 
+que en el sistema no existe tendencia a moverse desde esa configuración en 
+particular. Lo anterior define un punto de equilibrio donde, en el contexto
+físico presente, estos puntos representan configuraciones angulares donde el 
+torque neto del sistema se equilibra de manera exacta debido a gravedad y fuerza 
+elástica presente.
+
+
+Para poder determinar los puntos de equilibrio del sistema, calcularemos
+numéricamente la derivada del potencial \eqref{eq:u_potencial}. Emplearemos 
+un esquema de diferencias finitas centradas, que nos proporciona una mayor 
+precisión en comparación con métodos de derivación numérica que emplean 
+diferencias finitas adelantadas o atrasadas.
+
+La forma general del esquema anteriormente mencionado para una función
+$f(x)$ es:
+
+\begin{equation}
+    \label{eq:deriv_centrada}
+    f'(x) \approx \frac{f(x + h) - f(x - h)}{2h} + O(h^{2}).
+\end{equation}
+
+Donde $h$ representa un incremento suficientemente pequeño en la 
+variable independiente $x$. La ecuación \eqref{eq:deriv_centrada} Presenta un error
+de truncamiento de orden $O(h^{2})$, lo que nos garantiza una aproximación
+precisa a la derivada analítica de la función trabajada. 
+
+
+La implementación computacional del esquema \eqref{eq:deriv_centrada},
+se empleará mediante el siguiente código:
+
+\begin{lstlisting}[language=Python]
+def deriv_centrada(f, x, h=1e-3, **kwargs):
+    return (f(x + h, **kwargs) - f(x - h, **kwargs)) / (2 * h)
+\end{lstlisting}
+
+Donde:
+
+\begin{itemize}
+    \item \lstinline|f| Corresponde a la función a derivar, en este caso 
+    $u(\theta)$.
+    \item \lstinline|x| Es el punto de evaluación de la derivada.
+    \item \lstinline|h| el incremento para el cálculo de las diferencias 
+    finitas.
+    \item \lstinline|**kwargs| nos permite la implementación de parámetros adicionales 
+    para la derivación de $f$, como en el caso de $\beta$ en \eqref{eq:u_potencial}.
+\end{itemize}
+
+El esquema definido retorna la derivada numérica \eqref{eq:deriv_centrada} de la función 
+\lstinline|f| en el punto \lstinline|x|. Notemos que, el código trabaja con un valor 
+predeterminado de $h = 10^{-3}$, esto constituye un balance óptimo entre la 
+precisión numérica esperada y estabilidad computacional, minimizando errores de 
+truncamiento o redondeo.
+
+\subsection{Función de Energía Potencial Normalizada}
+
+La energía potencial \eqref{eq:u_potencial} del sistema péndulo-resorte \ref{fig:pendulo},
+se implementará mediante:
+
+\begin{lstlisting}[language=Python]
+def u(theta, beta):
+    return np.cos(theta) + beta*(np.sin(theta))**2
+\end{lstlisting}
+
+Donde \lstinline|theta| es el ángulo de inclinación del péndulo y \lstinline|beta| el 
+parámetro adimensional $\beta$.
+
+A continuación, modelaremos la gráfica de la derivada numérica del potencial $u'(\theta)$, 
+como función de $0 \leq \theta \leq \pi/2$ para 10 valores de $0 \leq \beta \leq 1$.
+Definimos el rango angular y los valores del parámetro $\beta$ mediante:
+
+\begin{lstlisting}[language=Python]
+theta_rango = np.linspace(0, np.pi/2, 100) 
+betas = np.linspace(0, 0.9, 10)  
+\end{lstlisting}
+
+generando dos arreglos donde \lstinline|theta_rango| contiene 100 puntos equiespaciados 
+en $[0, \pi/2]$ y \lstinline|theta_rango| almacena 10 valores uniformemente distribuidos
+en $[0, 0.9]$. El cálculo de la derivada $u'(\theta)$ y su representación gráfica 
+para distintos valores de $\beta$ se realiza mediante:
+
+\begin{lstlisting}[language=Python]
+for beta in betas:
+    du = deriv_centrada(u, theta_rango, beta=beta)
+    plt.plot(theta_rango, du)
+plt.show()
+\end{lstlisting}
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{Tarea_3_p3/betas.pdf}
+    \caption{Derivada numérica del potencial $u'(\theta)$ con respecto 
+    al ángulo de inclinación $\theta$ para el péndulo
+    invertido con resorte, mostrada para distintos valores del parámetro
+    $\beta \in [0, 0.9]$. Cada curva se muestra alrededor del intervalo $0 \leq \theta \leq \pi/2$.}
+    \label{fig:betas_pendulo}
+\end{figure}
+
+Notar que por cada iteración, se calcula y grafíca la derivada numérica mediante la 
+función \lstinline|deriv_centrada| previamente definida, evaluando esta por cada uno de 
+los elementos de \lstinline|betas| en el intervalo \lstinline|theta_rango|. Si observamos
+la figura generada \ref{fig:betas_pendulo}, se puede observar el como se superponen 10 curvas 
+en la misma figura, mostrando la variación del potencial $u'(\theta)$ a medida que cambia el parámetro $\beta$
+del sistema. 
+\section{Búsqueda de Ceros Mediante el Método de Bisección}
+
+\subsection{Identificación de Soluciones No Triviales}
+
+El análisis de la figura \ref{fig:betas_pendulo} revela que para valores de $\beta > 0.5$,
+la derivada $u'(\theta)$ presenta un cero no trivial en el intervalo $0 < \theta < \pi/2$,
+además de la solución trivial en $\theta = 0$ mostrada. Esta solución 
+$\theta_{nt}$ correspondiente, podemos determinarla numéricamente empleando 
+el método de bisección. Este algoritmo resulta particularmente adecuado 
+para este problema a resolver, debido a que nos garantiza convergencia cuando la función
+es continua y presenta cambios de signo en el intervalo donde buscaremos la solución. 
+
+\subsubsection{Implementación del Método de la Bisección}
+
+El método de bisección se fundamenta alrededor del Teorema del Valor intermedio.
+Este teorema establece que si una función $f$ es continua en el intervalo 
+cerrado $[a, b]$ y $u$ es cualquier valor entre $f(a)$ y $f(b)$, entonces existe 
+al menos un número $c$ en el intervalo abierto $(a, b)$ tal que $f(c) = u$. 
+
+El método hace uso de esta teorema para el caso particular en que $u = 0$. 
+Donde si una función es continua y  cambia de signo en cierto intervalo $[a, b]$, 
+es decir, $f(a) \cdot f(b) < 0$, entonces existe al menos una raíz $c \in (a, b)$ tal 
+que $f(c) = 0$. El procedimiento iterativo de este método, sigue los siguiente pasos:
+
+\begin{enumerate}
+    \item Se verifica que $f(a) \cdot f(b) < 0$.
+    \item Se divide el intervalo en el que se trabaja, calculando el punto medio 
+    $c = \frac{a+b}{2}$.
+    \item Se plantea un criterio de evaluación de signos, donde:
+    \begin{itemize}
+        \item Si $f(c) = 0$, $c$ corresponde a la raíz buscada
+        \item Si $f(a) \cdot f(c) < 0$, la raíz pertenece al intervalo $[a, c]$
+        \item Si $f(c) \cdot f(b) < 0$, la raíz esta en $[c, b]$
+    \end{itemize}
+    \item Se reduce el intervalo de trabajo, reemplazando $a$ o $b$ por el valor de $c$.
+    \item Finalmente, este proceso iterativo culmina hasta que se cumpla $|b - a| < \epsilon$,
+    donde $\epsilon$ es una cierta tolerancia que definiremos según la precisión que 
+    buscamos.
+\end{enumerate}
+
+Si bien el método de bisección logra garantizar cierta convergencia, su 
+velocidad de convergencia es lenta. Para optimizar el proceso de búsqueda
+de raíces, haremos uso del método de la secante como etapa final de nuestra 
+implementación del algoritmo de bisección. Esta elección viene dada por que 
+una vez identificado un intervalo que contiene una raíz mediante bisección,
+el método de la secante requerirá de menos evaluaciones en la función para 
+alcanzar una alta precisión. La combinación de estos métodos nos garantizara 
+la convergencia de la bisección con la velocidad que nos otorga el método de la 
+secante. Esta estrategia híbrida nos otorgará un balance óptimo entre 
+confiabilidad y eficiencia al determinar los puntos de equilibrio $\theta_{nt}$
+del sistema \eqref{eq:u_potencial}.
+
+
+
+El método de la secante aproxima la derivada en el método de Newton-Raphson haciendo 
+uso de una diferencia finita. La iteración de este método de búsqueda de ceros 
+viene dada por la formula:
+
+\begin{equation}
+    \label{eq:metodo_secante}
+    x_{n+1} = x_{n} - f(x_{n})\frac{x_{n} - x_{n-1}}{f(x_{n} . f(x_{n-1}))},
+\end{equation}
+
+donde $x_{n-1}$ y $x_{n}$ corresponden a aproximaciones previas a la raíz que debemos encontrar,
+$f(x_{n-1})$ y $f(x_{n})$ los valores de la función en dichas aproximaciones. La implementación
+computacional de este método, vendrá dada por el siguiente código:
+
+\begin{lstlisting}[language=Python]
+def Secante(f, x0, tol=1e-5, *args, **kwargs):
+a, b = x0
+fa, fb = f(a, *args, **kwargs), f(b, *args, **kwargs)
+while not stop:
+    a, b = b, b - fb * (a - b) / (fa - fb)
+    fa, fb = fb, f(b, *args, **kwargs)
+    stop = abs(fb) < tol and abs(b - a) < tol
+
+return b
+\end{lstlisting}
+
+Donde:
+
+\begin{itemize}
+    \item \lstinline|f| Es la función cuyo cero de desea encontrar.
+    \item \lstinline|x0| Corresponde a la lista con dos aproximaciones iniciales $[a, b]$.
+    \item \lstinline|tol| Es la tolerancia a considerar para el criterio de convergencia del método.
+    \item \lstinline|*args, **kwargs| Corresponden a parámetros adicionales para la función
+    \lstinline|f|.
+\end{itemize}
+
+Este código implementa el método de la secante para poder encontrar raíces de ecuaciones considerando 
+dos puntos $a$ y $b$ y evaluando la función en cada uno de ellos. La implementación itera actualizando 
+los puntos haciendo uso de la formula de la secante \eqref{eq:metodo_secante} tomando valores de 
+$a$ anteriores a $b$ y actualizando $b$ hacia la raíz. Notar que el ciclo se detiene al 
+verificarse la el criterio de convergencia indicado en \lstinline| stop = abs(fb) < tol and abs(b - a) < tol|,
+retornando la aproximación final $b$ cuando el ciclo finalmente converge.
+
+En cada iteración, este método logra trazar una recta secante entre los dos puntos $a$ y $b$ mas recientes y 
+encuentra donde cruza el eje x, mejorando de manera progresiva la aproximación de la raíz. Luego, una vez  
+definido el proceso iterativo del método de la secante, usaremos a continuación la siguiente implementación
+computacional del método de la bisección:
+
+\begin{lstlisting}[language=Python]
+def Biseccion(f, a, b, N=50, tol=1e-5, *args, **kwargs):
+    xval = np.linspace(a,b,N)
+    fval = f(xval, *args, **kwargs)
+    i = np.where(fval[1:] * fval[:-1] < 0)[0]
+    zeros = [Secante(f, x0=[a,b], tol=tol, *args, **kwargs) for a,b in zip(xval[i],xval[i+1])]
+    return zeros
+\end{lstlisting}
+
+Donde \lstinline|N| es el número de subdivisiones del intervalo de búsqueda $[a, b]$,
+\lstinline|tol| corresponde a la tolerancia para el criterio de convergencia (con un valor por 
+defecto de $10^{-5}$) y \lstinline|*args, **kwargs| son parámetros adicionales para evaluar en la 
+función \lstinline|*args, **kwargs|. Este código hace uso de una discretización 
+inicial dividiendo el intervalo $[a, b]$ en \lstinline|N| celdas equiespaciadas, mediante
+\lstinline|np.linspace(a,b,N)|.
+
+Esta implementación detecta cambios de signo en la función evaluando esta en todos 
+los puntos y identificando las celdas en donde $f(x)$ cambia de signo usando \lstinline|np.where(fval[1:] * fval[:-1] < 0)|.
+Finalmente, para cada celda con signo alternado, se aplica el método de la secante usando 
+los extremos de la celda como aproximaciones iniciales, retornando el código una lista 
+de todas las raíces encontradas en el intervalo $[a, b]$ dado.
+
+\subsection{Determinación de los Puntos de Equilibrio no Triviales}
+
+Para poder cuantificar los puntos de equilibrio no triviales identificado en la figura \ref{fig:betas_pendulo},
+se implementará una búsqueda sistemática de estos mismos mediante el siguiente código:
+
+\begin{lstlisting}[language=Python]
+ceros_numericos = []
+for beta in [0.6, 0.7, 0.8, 0.9]:
+    def du_theta(theta):
+        return deriv_centrada(u, theta, beta=beta) 
+    ceros = Biseccion(du_theta, 0, np.pi/2)
+    ceros_numericos.extend(ceros)
+\end{lstlisting}
+
+donde para cada iteración del bucle \lstinline|for| se analizan valores 
+específicos de $\beta$ en el intervalo $0.6 \leq \beta \leq 0.9$, todos superiores al valor 
+de $\beta = 0.5$ donde posterior a este emerge la solución no trivial del sistema.
+Luego, para cada $\beta$ se crea una función \lstinline|du_theta(theta)| que representa 
+$u'(\theta)$ para el valor particular del parámetro $\beta$, para después aplicar 
+el método de la bisección en el intervalo $[0, \pi/2]$ para encontrar los puntos donde 
+$u'(\theta) = 0.$ y almacenar los ceros encontrados en una lista \lstinline|ceros_numericos| 
+para su posterior análisis.
+
+Los resultados reportados pueden visualizarse en la tabla \ref{tab:equilibrios}:
+
+\begin{table}
+\centering
+\caption{Puntos de equilibrio no triviales $\theta_{\text{nt}}$ para diferentes valores de $\beta$}
+\label{tab:equilibrios}
+\begin{tabular}{c|c}
+$\beta$ & $\theta_{\text{nt}}$ \\
+\hline
+0.6     & 0.585848              \\
+\hline
+0.7     & 0.775193             \\
+\hline
+0.8     & 0.895664              \\
+\hline
+0.9     & 0.981765              \\
+\end{tabular}
+\end{table}
+
+\section{Caracterización de la Dependencia de las Raíces de la Derivada del Potencial}
+
+Notemos que si derivamos la relación del potencial \eqref{eq:u_potencial}, obtenemos la siguiente 
+derivada analítica $u'(\theta)$:
+
+\begin{equation}
+    \label{eq:u_a}
+    u'(\theta) = -\sin\theta + 2\beta\sin\theta\cos\theta.
+\end{equation}
+
+Si consideramos $\theta = \theta_{nt}^{*}$, siendo $\theta_{nt}^{*}$ la raíz no trivial de la ecuación \eqref{eq:u_a},
+tal que $u'(\theta_{nt}^{*}) = 0$, notemos que:
+
+\begin{equation}
+    0 = -\sin\theta_{nt}^{*} + 2\beta\sin\theta_{nt}^{*}\cos\theta_{nt}^{*},
+\end{equation}
+
+Factorizando por $\sin\theta_{nt}^{*}$,
+
+\begin{align}
+    0 &= \sin\theta_{nt}^{*} (2\beta\cos\theta_{nt} - 1), \\
+    0 &= 2\beta\cos\theta_{nt}^{*} - 1, \\
+\end{align}
+
+Reordenando, obtenemos la siguiente relación analítica para $\theta_{nt}^{*}$:
+
+\begin{equation}
+    \label{eq:theta_a}
+    \theta_{nt}^{*} = \arccos\left(\frac{1}{2\beta}\right).
+\end{equation}
+
+A continuación se presentará la relación entre el ángulo de equilibrio $\theta_{nt}^{*}$ no trivial y 
+el parámetro $\beta$, dada analíticamente por la ecuación \eqref{eq:theta_a}. En esta curva se 
+superpondrán los valores numéricos $\theta_{nt}$, obtenidos mediante el método de la bisección, los cuales se resumen en la 
+tabla \ref{tab:equilibrios}. El siguiente código genera la grafica correspondiente:
+
+
+\begin{lstlisting}[language=Python]
+B = np.linspace(0.5, 1, 100)
+def theta_nt(beta):
+    return np.arccos(1/(2*beta))
+plt.plot(B, theta_nt(B))
+plt.plot([0.6, 0.7, 0.8, 0.9], ceros_numericos)
+plt.show()
+\end{lstlisting}
+
+donde el \lstinline|B| corresponde a un array de 100 valores equidistantes de $\beta$ en el 
+intervalo $[0.5, 1]$. Luego, se define una función \lstinline|theta_nt|, que evalúa los valores de 
+beta \lstinline|B| para retornar el resultado dado por la relación analítica \eqref{eq:theta_a}.
+El código superpone los puntos numéricos \lstinline|ceros_numericos| obtenidos previamente con 
+el método de la bisección sobre la gráfica del modelo analítico \eqref{eq:theta_a}. 
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{Tarea_3_p3/ceros.pdf}
+    \caption{Relación entre el ángulo de equilibrio no trivial $\theta_{nt}^{*}$ y 
+    el parámetro $\beta$. La curva continua representa la solución analítica \eqref{eq:theta_a}, 
+    mientras que los puntos rojos marcados corresponden a los valores numéricos \ref{tab:equilibrios}, 
+    obtenidos mediante el método de bisección. La línea vertical en $\beta = 0.5$ indica el límite 
+    inferior para la existencia numérica de los ceros no triviales del sistema.}
+    \label{fig:ceros_beta}
+\end{figure}
+
+Del análisis de la figura \ref{fig:ceros_beta}, podemos concluir que la familia de soluciones no triviales
+$\theta_{nt}$, solo existe para $\theta_{nt} > 0$.
+
+\section{Análisis de Estabilidad de los Puntos de Equilibrio}
+
+\subsection{Esquema de Segunda Derivada Numérica}
+
+Un punto de equilibrio $\theta^{*}$ es estable si $u''(theta) > 0$ e inestable 
+si $u''(\theta) < 0$. Determinaremos si la solución trivial $\theta = 0$ y
+la solución no trivial $\theta = \theta_{nt}$ corresponden a equilibrios estables 
+o inestables.  
+
+
+Para el análisis de la estabilidad de estos puntos, emplearemos el siguiente esquema 
+de diferencias finitas centradas de segundo orden, el cual aproxima la segunda derivada
+de cierta función $f$ mediante la siguiente expresión:
+
+\begin{equation}
+    \label{eq:segunda_derivada_numerica}
+    f''(x) \approx \frac{f(x + h) - 2f(x) + f(x - h)}{h^2} + O(h^2)
+\end{equation}
+
+donde $h$ representa un incremento lo suficientemente pequeño en la variación
+independiente $x$. La implementación computacional de este esquema se realiza mediante 
+la siguiente función:
+
+\begin{lstlisting}[language=Python]
+def deriv_centrada_segunda(f, x, h=1e-5, **kwargs):
+    return (f(x + h, **kwargs) - 2 * f(x, **kwargs) + f(x - h, **kwargs)) / (h**2)
+\end{lstlisting}
+
+La elección de este método se fundamente en su precisión de segundo orden, siendo el 
+error de truncamiento proporcional a $h^{2}$, lo que nos garantiza una aproximación 
+precisa con valores de $h$ adecuados.
+
+\subsection{Implementación Computacional Para el Desarrollo de Gráficas Comparativas para la Segunda Derivada del Potencial}
+
+
+Para la evaluación numérica de $\theta = 0$ y $\theta = \theta_{nt}$ en la segunda derivada 
+numérica del potencial $u''(\theta)$. Haremos uso de la siguiente implementación 
+computacional:
+
+\begin{lstlisting}[language=Python]
+betas = np.linspace(0.0, 1.0, 100)
+u_seg_0 = []
+u_seg_nt = []
+for beta in betas:
+    u0 = deriv_centrada_segunda(u, 0.0, beta=beta)
+    u_seg_0.append(u0)
+    if beta > 0.5:
+        def du_theta(theta):
+            return deriv_centrada(u, theta, beta=beta)
+        ceros = Biseccion(du_theta, 0.1, np.pi/2
+        if ceros:
+            theta_nt = ceros[0]
+            u_nt = deriv_centrada_segunda(u, theta_nt, beta=beta)
+            u_seg_nt.append(u_nt)
+        else:
+            u_seg_nt.append(np.nan)
+    else:
+        u_seg_nt.append(np.nan)
+\end{lstlisting}
+
+El código realiza un barrido de forma sistemática alrededor de cada uno de los valores 
+del parámetro $\beta \in [0, 1]$ mediante:
+
+\begin{itemize}
+    \item \lstinline|betas| Que contiene $100$ valores equidistantes en $[0, 1]$.
+    \item \lstinline|u_seg_0| Que almacena $u''(0)$ para cada valor de $\beta$.
+    \item \lstinline|u_seg_nt| Almacena $u''(\theta_{nt})$ cuando este existe para 
+    $\beta > 0.5$.
+\end{itemize}
+
+Por cada valor de $\beta$:
+
+\begin{enumerate}
+    \item Se calcula $u''(0)$ directamente mediante diferencias finitas centradas
+    \item Para $\beta > 0.5$:
+    \begin{itemize}
+        \item Se define \lstinline|du_theta| como $u'(\theta)$ para el $\beta$ actual
+        \item Se aplica \lstinline|Biseccion()| para encontrar $\theta_{nt}$
+        \item Si se encuentra raíz, se calcula $u''(\theta_{nt})$
+        \item Si no, se almacena \lstinline|np.nan|
+    \end{itemize}
+    \item Para $\beta \leq 0.5$: $\theta_{nt}$ no existe, se almacena \lstinline|np.nan|
+\end{enumerate}
+
+Nótese el uso del comando \lstinline|np.nan| mencionado. Este sirve para 
+representar valores numéricos faltantes indefinidos en arrays de NumPy, 
+funcionando como un marcador de posición para los valores que no pueden 
+calcularse o no existen matemáticamente (caso $\theta_{nt} < 0.5$).
+
+La visualización resultante muestra la evolución de la segunda derivada $u''(0)$ y 
+$u''(\theta_{nt})$ en función de $\beta$, permitiéndonos identificar cada una de las 
+regiones de estabilidad por las que pasarán cada una de las curvas modeladas por el
+siguiente código:
+
+\begin{lstlisting}[language=Python]
+plt.plot(betas, u_seg_0)
+plt.plot(betas, u_seg_nt)
+plt.show()
+\end{lstlisting}
+
+Donde \lstinline|plt.plot(betas, u_seg_0)| Grafica $u''(0)$ vs $\beta$ y 
+\lstinline|plt.plot(betas, u_seg_nt)|: Grafica $u''(\theta_{nt})$ vs $\beta$.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\textwidth]{Tarea_3_p3/Equilibrio.pdf}
+    \caption{Análisis de estabilidad de los puntos de equilibrio del péndulo invertido. 
+        La curva azul representa la segunda derivada $u''(0)$ evaluada en la posición vertical, 
+        mientras que la curva naranja muestra $u''(\theta_{nt})$ correspondiente al equilibrio 
+        no trivial. La línea horizontal en $u''(\theta) = 0$ establece el criterio de estabilidad, 
+        y la línea vertical en $\beta = 0.5$ marca el punto crítico donde emerge la solución 
+        no trivial. Las regiones donde $u''(\theta) > 0$ indican equilibrios estables, 
+        mientras que $u''(\theta) < 0$ corresponde a configuraciones inestables.}
+    \label{fig:equilibrios_theta}
+\end{figure}
+
+la gráfica \ref{fig:equilibrios_theta} resultante nos permite la caracterización 
+completa de la estabilidad del sistema \eqref{eq:u_potencial}, el análisis de 
+esta misma nos revela las siguientes observaciones:
+
+Para $\beta < 0.5$:
+
+\begin{itemize}
+    \item El punto $\theta = 0$ es corresponde a un equilibrio inestable al cumplir la condición $u''(0) < 0$.
+    \item No existe solución $\theta_{nt}$, dado que esta familia de puntos 
+    no están definidas para $\beta < 0.5$.
+\end{itemize}
+
+Para $\beta > 0.5$:
+
+\begin{itemize}
+    \item El punto $\theta = 0$ cambia el sistema desde un regimen inestable a uno 
+    estable al cumplir la condición $u''(0) > 0$.
+    \item La familia de puntos $\theta_{nt}$, son corresponden a un regimen inestables al estar definidos  en 
+    $u''(\theta_{nt}) < 0$. Cabe recalcar que solo existe un punto en donde $\theta_{nt}$ causa un equilibrio 
+    estable en el sistema, y es cuando $\theta_{nt} = 0$.
+\end{itemize}
+
+Este resultado nos indica que para $\beta > 0.5$, aunque matemáticamente existen 
+soluciones para la ecuación $u'(\theta_{nt}) = 0$, solo $\theta = 0$ representa un equilibrio 
+estable para $\theta_{nt}$. Estos a pesar de satisfacer la condición de equilibrio, corresponden 
+a máximos locales del potencial y son por tanto inestables frente a pequeñas perturbaciones que 
+puedan alterar la dinámica del sistema.
+
+
+
+%-----------------------------------------------------------------------------------------------------------------%
+
+\section{Conclusiones}
+
+El análisis del péndulo invertido con resorte mediante métodos numéricos de búsqueda de ceros
+nos permitió caracterizar los puntos de equilibrio del sistema y su estabilidad. Se identifico que el 
+punto crítico en $\beta = 0.5$, marca una transición fundamental en el comportamiento del sistema. Para 
+valores $\beta < 0.5$, el sistema presenta un único punto de equilibrio en $\theta = 0$ que es \textbf{inestable}.
+
+Para valores de $\beta > 0.5$, el sistema experimento un notable cambio en su naturaleza donde 
+surge la familia de soluciones no triviales $\theta_{nt}$. No obstante, el análisis de la 
+estabilidad reveló que estos puntos corresponden a equilibrios inestables, mientras que la posición
+ $\theta = 0$ se transformó en un equilibrio estable. 
+
+La validación numérica mediante el método de Bisección confirmó  la efectividad 
+de los esquemas numéricos de búsqueda de ceros implementados. El esquema híbrido 
+bisección-secante demostró ser una estrategia computacional eficiente, combinando la 
+confiabilidad del método de la bisección con la velocidad de convergencia que otorga el 
+método de la secante.
+
+El análisis mediante diferencias finitas centradas para las derivadas primera y segunda
+del potencial $\eqref{eq:u_potencial}$, fueron una herramienta precisa y confiable 
+para el estudio de la estabilidad del sistema.
+
+En conclusión, el sistema del péndulo invertido \ref{fig:pendulo} trabajado,
+resultó ser un mecanismo físico interesante para conectar herramientas numéricas 
+con principios físicos básicos, como la relación del potencial y la estabilidad de equilibrios.
+
+\section{Agradecimientos}
+
+Este capítulo fue desarrollado en su totalidad por Manuel Ancao. Rodrigo Romero 
+se encargó de la revisión final y de corregir el desarrollo de las gráficas 
+de $u''(\theta)$ vs $\beta$ en el código utilizado. Manuel Ancao agradece a 
+Rodrigo Romero por su apoyo y excelente comunicación; por su parte Rodrigo Romero
+agradece a Manuel Ancao por su motivación y paciencia durante el desarrollo de este capítulo, a 
+pesar de la ajustada semana que tocó rendir académicamente. Se utilizó DeepSeek para 
+la implementación del comando \lstinline|np.nan| en el código utilizado y como herramienta 
+para agilizar la sintaxis de las ecuaciones y correcciones de caracter tipográfico y ortográfico.
+
+
+
+\end{document}
