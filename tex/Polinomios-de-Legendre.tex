@@ -1,0 +1,456 @@
+\documentclass[../portafolio.tex]{subfiles}
+
+
+\begin{document}
+
+\chapter{Interpolación de polinomios de Legendre e integración numérica}
+
+\label{ch:Interpolación de polinomios de Legendre e integración numérica}
+
+\chapterauthor{Manuel Ancao, Rodrigo Romero}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\hfill \textbf{Fecha de la actividad:} 10 de diciembre de 2025
+
+En este capítulo desarrollaremos la aplicación de dos herramientas fundamentales
+para el análisis numérico, siendo estas la integración aproximada y la interpolación polinomial. 
+Generaremos y analizaremos una familia de funciones particular y ampliamente utilizadas en física 
+matemática, sobre todo en problemas que presentan geometrías esféricas: los polinomios 
+de Legendre.
+
+Por medio de integración numérica mediante la regla Simpson $1/3$ compuesta, evaluaremos
+la siguiente representación integral de Laplace para los polinomios de Legendre:
+
+\begin{equation}
+    \label{eq:P_n}
+    P_{n}(x) = \frac{1}{2\pi} Re\int_{0}^{2\pi} \left(x + i\sqrt{1 - x^{2}} \cos \phi\right)^{n} \, d\phi,
+\end{equation}
+
+empleando un número impar de nodos $N > 12$ en el intervalo $\phi \in [0, 2\pi]$. Luego, a partir 
+de estos cálculos, generaremos las curvas de $P_{n}(x)$ para $n = 1, \dots, 6$ con $x \in [-1, 1]$, para
+visualizar el comportamiento de estas funciones. 
+
+Trabajando en torno al conjunto de nodos equiespaciados en $[-1, 1]$, construiremos el polinomio 
+interpolante de Lagrange que aproximará a $P_{n}(x)$. Finalmente, extraeremos los coeficientes de este y los compararemos con los coeficientes 
+analíticos exactos de \eqref{eq:P_n}.
+
+\section{Implementación de la Regla de Simpson 1/3 Compuesta}
+
+
+Para evaluar numéricamente la integral de \eqref{eq:P_n} que define a los 
+polinomios de Legendre, implementaremos la regla de Simpson $1/3$ compuesta. Este 
+esquema de integración numérica se basa en la aproximación de una función por 
+medio de parábola en subintervalos sucesivos, otorgando un equilibrio óptimo entre
+precisión y eficiencia computacional.
+
+Dada una función $f(x)$ definida en el intervalo $[a, b]$, dividiremos 
+este intervalo en $m$ subintervalos pares (donde $m$ es par), con $N=m+1$ puntos
+equiespaciados entre sí, osea:
+
+\begin{equation}
+    x_{j} = a + jh,\qquad j = 0,1,\dots,m, \qquad h = \frac{b - a}{m}.
+\end{equation}
+
+La regla de Simpson $1/3$ compuesta aproximará la integral definida de $f(x)$ en los 
+intervalos $[a, b]$ mediante la siguiente aproximación:
+
+\begin{equation}
+    \label{eq:dou}
+    \int_{a}^{b} f(x)\,dx \approx \frac{h}{3} \left[f(x_0) + f(x_m) + 4\sum_{j=1}^{m/2}f(x_{2j-1}) + 2\sum_{j=1}^{m/2-1}f(x_{2j})\right].
+\end{equation}
+
+Donde:
+
+\begin{itemize}
+    \item $h$ corresponde al espacio entre nodos consecutivos.
+    \item $f(x_0)$ y $f(x_m)$ son las evaluaciones del primer y último nodo (extremos del intervalo).
+    \item El término $4\sum_{j=1}^{m/2}f(x_{2j-1})$ corresponde a la suma con peso $4$ de las evaluaciones 
+    de los nodos con índice impar.
+    \item El término $2\sum_{j=1}^{m/2-1}f(x_{2j})$ corresponde a la suma con peso $2$ de las evaluaciones 
+    de los nodos con índice par.
+\end{itemize}
+
+Nótese que, para la aplicación correcta de esta regla, se debe garantizar que el número de subintervalos 
+$m = N-1$ sea par (es decir, que $N$ sea impar), que los nodos estén equiespaciados para asegurar una aproximación 
+uniforme por parábolas y que la función $f(x)$ sea continua y suave en el intervalo de integración. 
+
+Este método lo desarrollaremos mediante el siguiente algoritmo computacional:
+
+\begin{lstlisting}
+def Simpson(f, a, b, N):
+    if N % 2 == 0:
+        N += 1   
+    x = np.linspace(a, b, N)    
+    y = f(x)
+    h = (b - a) / (N - 1)
+    s = y[0] + y[-1] 
+    s += 4 * np.sum(y[1:-1:2])
+    s += 2 * np.sum(y[2:-2:2])
+    return (h / 3) * s    
+\end{lstlisting}
+
+La función \lstinline|Simpson(f, a, b, N)| implementa la regla de Simpson $1/3$ compuesta
+para integrar numéricamente \eqref{eq:P_n}, esta recibe los siguiente parámetros de entrada:
+
+\begin{itemize}
+    \item \lstinline|f|: Función a integrar.
+    \item \lstinline|a| y \lstinline|b|: Límites del intervalo de integración.
+    \item \lstinline|N|: Número de puntos (Nótese que si \lstinline|N| es par, la
+    función ajusta este parámetro de forma automática para que esta sea impar).
+\end{itemize}
+
+La función \lstinline|Simpson| genera un conjunto de \lstinline|N| puntos equiespaciados
+entre sí en el intervalo entre \lstinline|a| y \lstinline|b| utilizando \lstinline|np.linspace| e 
+implementa la ponderación característica de la regla de Simpson para los 
+extremos del intervalo respectivo (\lstinline|y[0]| y \lstinline|y[-1]|), los puntos de 
+índice impar (\lstinline|y[1:-1:2]|) y los índice par interiores (\lstinline|y[2:-2:2]|), para 
+después aplicar la fórmula \eqref{eq:dou} y aproximar la integral.
+
+
+\section{Evaluación de los Polinomios de Legendre Mediante Integración numérica}
+
+A continuación, se implementará la evaluación numérica de los polinomios de Legendre
+$P_{n}(x)$ mediante la representación dada en \eqref{eq:P_n}. El enfoque con el que trabajaremos
+nos permitirá calcular los valores de $P_{n}(x)$ para cualquier $x \in [-1, 1]$ de grado $n$, los 
+cuales nos servirán como referencia para la validación posterior de los resultados obtenidos mediante 
+interpolación de Lagrange. El algoritmo computacional que se utilizará será el siguiente:
+
+\begin{lstlisting}
+def P_n(n, x, N=13):
+    x = np.asarray(x)
+    def integrando(phi):
+        z = x + 1j * np.sqrt(1 - x**2) * np.cos(phi)
+        return np.real(z**n)
+    integral = Simpson(integrando, 0, 2*np.pi, N=N)    
+    return integral / (2 * np.pi)    
+\end{lstlisting}
+
+Donde la función \lstinline|P_n| recibe los siguientes parámetros:
+
+\begin{itemize}
+    \item \lstinline|n|: Grado del polinomio de Legendre.
+    \item \lstinline|x|: Puntos en los que se evaluará $P_{n}(x)$.
+    \item \lstinline|N|: Número de subintervalos para la integración mediante
+    la regla de Simpson (nótese que se utiliza un valor por defecto de $N = 13$).
+\end{itemize}
+
+Este algoritmo define internamente el integrando, el cual evalúa la siguiente
+expresión compleja:
+
+\begin{equation}
+    z = x + i\sqrt{1 - x^{2}}\cos \phi,
+\end{equation}
+
+para posteriormente retornar la parte real de $z^{n}$. Dicho integrando se evalúa 
+numéricamente en el intervalo $[0, 2\pi]$ haciendo uso de la función \lstinline|Simpson|
+previamente definida. Finalmente, se divide el valor de la integral entre $2\pi$ de
+acuerdo con \eqref{eq:P_n}, devolviendo así la evaluación del polinomio $P_{n}(x)$.
+
+Una vez implementada la función \lstinline|P_n|, procederemos a generar una visualización 
+completa que muestre el comportamiento de \eqref{eq:P_n} en el intervalo $[-1, 1]$. Los gráficos 
+a se generaran mediante el siguiente código:
+
+\begin{lstlisting}
+x = np.linspace(-1, 1, 100)
+for n in range(1, 7):  
+    y = np.zeros(100)
+    for i, xi in enumerate(x):
+        y[i] = P_n(n, xi)    
+    plt.plot(x, y)
+\end{lstlisting}
+
+Este código grafica los polinomios de Legendre $P_{n}(x)$ para $n = 1,\dots,6$, donde
+se crean 100 puntos equiespaciados en $[-1, 1]$ con \lstinline|np.linspace| y posteriormente 
+evalúa cada $P_{n}(x)$ punto por punto usando \lstinline|P_n(n, xi)|. Finalmente, se almacena
+cada resultado en un array \lstinline|y| y se grafica cada curva con plt.plot(x, y).
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{Tarea_4_p1/P_n.pdf}
+    \caption{Polinomios de Legendre $P_{n}(x)$ para $n = 1,\dots,6$, en el 
+    intervalo $[-1, 1]$, calculados mediante integración numérica de la formula \eqref{eq:P_n}.}
+    \label{fig:P}
+\end{figure}
+
+En la figura \ref{fig:P} se puede observar que los polinomios $P_1$, $P_3$ y $P_5$ corresponden 
+a funciones impares, mostrando una clara simetría respecto al origen. Por otro lado, $P_2$, $P_4$ y $P_6$
+son funciones pares con simetría con respecto al eje vertical.
+
+Cada uno de los polinomios cumple con $P_{n}(1) = 1$ y presentan una alternancia de signo 
+en su extremo izquierdo, osea: $P_{n}(-1) = (-1)^{n}$. Además, a medida  que $n$ aumenta, 
+crece de forma significativa el número de oscilaciones y raíces.
+
+La suavidad y precisión de cada una de las curvas, confirman que la integración 
+mediante la regla de Simpson $1/3$ compuesta proporciona una aproximación fiable 
+de la fórmula integral de Laplace \eqref{eq:P_n}. La figura \ref{fig:P} también 
+muestra que los polinomios $P_{n}(x)$ corresponden a funciones suaves en el intervalo 
+trabajado, lo cual nos garantiza una sólida base para evaluar la precisión de una interpolación 
+de Lagrange sobre nodos equiespaciados a partir de muestras discretas de $P_{n}(x)$.
+
+\section{Interpolación de Lagrange}
+
+Ya generados numéricamente los polinomios de Legendre $P_{n}(x)$, procederemos
+ahora a la construcción de aproximaciones polinomiales de estos mismos polinomios
+utilizando interpolación de Lagrange. Este enfoque nos ayudará a evaluar la eficacia 
+de la interpolación polinomial para la reconstrucción de funciones especiales a partir de 
+un conjunto discreto de nodos $\{x_{i}\}$.
+
+Sea un conjunto un conjunto de $N+1$ pares de puntos $(x_i, y_i)$ donde $i = 0, \dots, N$, con nodos 
+$x_{i}$ distintos entre sí, existe un único polinomio $p(x)$ de grado $N$ o menor que satisface la 
+siguiente condición:
+
+\begin{equation}
+    f_i = p(x_i).
+\end{equation}
+
+Definiremos los polinomios base de Lagrange $\ell_j(x)$ para cada $j = 0, \dots, N$ como:
+
+\begin{equation}
+    \label{eq:pol-Lagrange}
+    \ell_j(x) = \prod_{\substack{i=0 \\ i \neq j}}^{N} \frac{x - x_i}{x_j - x_i},
+\end{equation}
+
+donde cada $\ell_j(x)$ cumple la siguiente propiedad:
+
+\begin{equation}
+\ell_j(x_i) =
+\begin{cases}
+1 & \text{si } i = j, \\
+0 & \text{si } i \neq j.
+\end{cases}
+\end{equation}
+
+Luego, el polinomio interpolador de Lagrange se construirá como combinación lineal de estos polinomios base:
+
+\begin{equation}
+    \label{eq:interpolador}
+    L(x) = \sum_{j=0}^{N} f_j \, \ell_j(x).
+\end{equation}
+
+El polinomio \eqref{eq:interpolador} es una construcción que nos garantizará que 
+$L(x)$ pase exactamente por los puntos $(x_i, y_i)$, ya que para cada $\ell_j(x)$
+vale 1 en su nodo respectivo y 0 en los demás.
+
+Para nuestro procedimiento, lo anterior significará que podremos reconstruir el polinomio 
+$P_n(x)$ por completo a partir de valores evaluados en los nodos $x_i$. Al ser $P_{n}(x)$ un 
+polinomio de grado $n$, al utilizar al menos $n + 1$ nodos, el polinomio $L(x)$ coincidirá
+de forma precisa (salvo errores numéricos) con $P_{n}(x)$ dentro del intervalo $[-1, 1]$. La implementación 
+computacional de \eqref{eq:interpolador} vendrá dada por el siguiente código:
+
+\begin{lstlisting}
+def InterpolacionLagrange(X, Y):
+    m = [Polynomial([-Xi, 1]) for Xi in X]
+    p = Polynomial([0])
+    for i in range(len(X)):
+        Li = prod(m[:i]) * prod(m[i+1:])
+        Li = Li / Li(X[i])
+        p = p + Y[i] * Li
+    return p    
+\end{lstlisting}
+
+Esta función implementa el método de interpolación de Lagrange en tres etapas clave:
+
+\begin{enumerate}
+    \item Primero se construyen monomios lineales $x - x_{i}$ para cada nodo $x_{i}$
+    haciendo uso de \\
+    \lstinline|Polynomial([-Xi, 1])|.
+    
+    \item Para cada índice $i$ se efectúa el cálculo de los polinomios base $\ell_i(x)$
+    mediante la productoria de todos los monomios excepto el $i$-ésimo de estos mismos.
+
+    \item Finalmente, la función \lstinline|InterpolacionLagrange| combina linealmente estos
+    polinomios base multiplicados con respecto a los valores $y_{i}$ para obtener el polinomio 
+    interpolante \lstinline|p|.
+\end{enumerate}
+
+Nótese que se hace uso de la clase \lstinline|Polynomial| de NumPy; este representa los 
+polinomios mediante una lista de coeficientes en el siguiente en el orden creciente:
+$c_0 + c_1 x + c_2 x^{2} + \dots + c_n x^{n}$. Esta particular implementación nos permitirá realizar operaciones algebraicas
+nativas (como lo pueden ser la suma, la multiplicación o evaluación numérica) optimizadas y estables
+numéricamente. Para nuestra interpolación, este elemento nos permitirá manipular polinomios de forma 
+eficiente, evitando implementaciones manuales propensas a errores y facilitando enormemente 
+la extracción directa de coeficientes, lo cual será esencial para comparar estos con los valores analíticos 
+de los polinomios de Legendre.
+
+\section{Extracción y Comparación de Coeficientes Polinomiales}
+
+Para realizar la interpolación, debemos maestrear los polinomios de Legendre en un 
+conjunto discreto de puntos. Utilizaremos 7 nodos equiespaciados en el intervalo $[-1, 1]$
+para todos los polinomios $n \leq 6 $, correspondientes a $x_{i}$ con $i = 0, 1, \dots, 6$. 
+Podemos realizar lo anteriormente descrito mediante el siguiente código:
+
+\begin{lstlisting}
+def nodos(n, N=13):
+    x = np.linspace(-1, 1, 7)
+    y = np.array([P_n(n, xi, N=N) for xi in x])
+    return x, y
+\end{lstlisting}
+
+La función \lstinline|nodos(n, N=13)| genera los 7 puntos de muestreo requeridos para cada polinomio de Legendre $P_n(x)$. Primero 
+\lstinline|np.linspace(-1, 1, 7)| crea un arreglo de 7 que contienen los nodos a trabajar, después, mediante 
+una compresión de lista evalúa $P_n(x)$ en cada uno de estos puntos usando la función \lstinline|P_n| previamente definida. El 
+parámetro \lstinline|N| controla la precisión de la integración numérica al calcular $P_{n}(x)$ (notar que se utiliza un 
+valor por defecto de \lstinline|N = 13|) y \lstinline|n| corresponde al grado del polinomio en cuestión. Este algoritmo retorna 
+dos arreglos: las coordenadas $x$ de los nodos y los valores correspondiente de $y = P_{n}(x)$.
+
+Los polinomios exactos de Legendre para $n = 1,\dots,6$ están dados por las expresiones:
+
+% Esta fue una alternativa que me dio la IA para mostrar de forma ordenadas estos polinomios.
+\[
+\begin{alignedat}{2}
+& P_1(x) = x, &\quad& P_2(x) = \frac{1}{2}(3x^2 - 1), \\
+& P_3(x) = \frac{1}{2}(5x^3 - 3x), &\quad& P_4(x) = \frac{1}{8}(35x^4 - 30x^2 + 3), \\
+& P_5(x) = \frac{1}{8}(63x^5 - 70x^3 + 15x), &\quad& P_6(x) = \frac{1}{16}(231x^6 - 315x^4 + 105x^2 - 5).
+\end{alignedat}
+\]
+
+Luego, con los nodos ya obtenidos, procederemos a construir el polinomio interpolante mediante el 
+método de interpolación de Lagrange. El siguiente código calculará los coeficientes del 
+polinomio interpolante como los coeficientes exactos de Legendre para $n = 1, \dots, 6$:
+
+\begin{lstlisting}
+n = range(1, 7)
+coef_interpolados = []  
+coef_exactos = []      
+for i in n:
+    x, y = nodos(i)
+    pol = InterpolacionLagrange(x, y)
+    coef_interpolados.append(pol.coef[:i+1])
+    coef_exactos.append(legendre(i).coef[::-1])
+\end{lstlisting}
+
+Este algoritmo define el rango de grados $n = 1,\dots,6$, donde para cada valor de \lstinline|i| se obtienen los nodos
+y sus imágenes mediante la línea \lstinline|x, y = nodos(i)| y a partir de estos se construye el polinomio 
+interpolante con \lstinline|InterpolacionLagrange(x, y)|. Cada uno de los coeficientes del polinomio interpolado 
+se extraen con \lstinline|pol.coef|, tomando en consideración solo los primeros $i+1$ elementos ya que cualquier 
+polinomio de grado $i$ tiene $i+1$ coeficientes. De forma simultanea, los coeficientes exactos se obtienen con 
+\lstinline|legendre(i)|. 
+
+Dado que \lstinline|InterpolacionLagrange| almacena los coeficientes en un orden ascendente
+de potencias y \lstinline|legendre| los retorna en el orden estándar desde el grado $n$ hasta $0$ se invierte el 
+arreglo que almacena los coeficientes exactos con \lstinline|[::-1]| para que estos logren ser comparables término a 
+término.
+
+Una vez obtenidos ambos conjuntos de coeficientes, se almacenan en las listas 
+\lstinline|coef_interpolados| y \lstinline|coef_exactos| para su posterior comparación en una 
+tabla. Los resultados completos de esta comparación se presentan en la Tabla~\ref{tab:coef}, 
+donde se muestran los coeficientes exactos, los coeficientes interpolados y el error absoluto 
+entre ellos para cada polinomio $P_n(x)$ con $n = 1,\dots,6$. 
+
+Podemos observar en la tabla \ref{tab:coef} que para los polinomios de grado $n \leq 5$, los errores 
+absolutos se encuentran en el rango de $10^{-16}$ a $10^{-15}$, indicándonos que la interpolación de Lagrange con 
+7 nodos, reproduce de forma exacta (dentro de la precisión numérica disponible) los polinomios de Legendre, al 
+menos hasta el grado $5$.
+
+El polinomio de grado $n = 6$ presenta errores aceptables pero significativamente mayores a los anteriores, siendo estos
+del orden $10^{-2}$. Este comportamiento puede tener origen por los siguientes factores:
+
+\begin{itemize}
+    \item La interpolación realizada pudo haber presentado problemas relacionados con la distribución 
+    equiespaciada de los nodos.
+    
+    \item Los coeficientes del polinomio $P_{6}(x)$ tienen magnitudes 
+    relativamente grandes con respecto a polinomios de grado inferior, lo que amplifica la presencia de errores numéricos 
+    en el cálculo de interpolación. 
+\end{itemize}
+
+Estos resultados muestran que la interpolación de Lagrange es una herramienta numéricamente efectiva y 
+precisa para la aproximación de polinomios de Legendre, particularmente para grados $n \leq 5$. Incluso para
+$n = 6$, los errores absolutos obtenidos (del orden de $10^{-2}$) pueden considerarse en diferentes contextos 
+prácticos, dado que la interpolación sigue capturando la fórmula y la tendencia general del polinomio y 
+sus coeficientes mantienen la magnitud cercana y signos correctos.
+
+
+\begin{table}
+\centering
+\caption{Coeficientes de los polinomios de Legendre $P_1(x)$ a $P_6(x)$: valores exactos y reconstrucción mediante interpolación con nodos equiespaciados.}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$n$ & Grado & Coeficiente Exacto & Coeficiente Interpolado & Error Absoluto \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Polinomio $P_1(x)$}} \\
+\hline
+1 & $x^1$ & 1.000 & 1.000 & $1.11 \times 10^{-16}$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Polinomio $P_2(x)$}} \\
+\hline
+2 & $x^0$ & -0.500 & -0.500 & $1.67 \times 10^{-16}$ \\
+2 & $x^2$ & 1.500 & 1.500 & $0.00 \times 10^{00}$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Polinomio $P_3(x)$}} \\
+\hline
+3 & $x^1$ & -1.500 & -1.500 & $2.22 \times 10^{-16}$ \\
+3 & $x^3$ & 2.500 & 2.500 & $3.55 \times 10^{-15}$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Polinomio $P_4(x)$}} \\
+\hline
+4 & $x^0$ & 0.375 & 0.375 & $5.55 \times 10^{-17}$ \\
+4 & $x^2$ & -3.750 & -3.750 & $1.78 \times 10^{-15}$ \\
+4 & $x^4$ & 4.375 & 4.375 & $1.78 \times 10^{-15}$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Polinomio $P_5(x)$}} \\
+\hline
+5 & $x^1$ & 1.875 & 1.875 & $4.44 \times 10^{-16}$ \\
+5 & $x^3$ & -8.750 & -8.750 & $1.78 \times 10^{-15}$ \\
+5 & $x^5$ & 7.875 & 7.875 & $8.88 \times 10^{-16}$ \\
+\hline
+\multicolumn{5}{|c|}{\textbf{Polinomio $P_6(x)$}} \\
+\hline
+6 & $x^0$ & -0.313 & -0.302 & $1.04 \times 10^{-02}$ \\
+6 & $x^2$ & 6.563 & 6.531 & $3.12 \times 10^{-02}$ \\
+6 & $x^4$ & -19.688 & -19.656 & $3.12 \times 10^{-02}$ \\
+6 & $x^6$ & 14.438 & 14.427 & $1.04 \times 10^{-02}$ \\
+\hline
+\label{tab:coef}
+\end{tabular}
+\end{table}
+
+
+\section{Conclusiones}
+
+En este trabajo, la regla de Simpson $1/3$ compuesta demostró ser un método efectivo 
+para la evaluación de la integral de \eqref{eq:P_n}. A traves de su implementación computacional, 
+logramos generar curvas suaves y precisas de $P_{n}(x)$ para $n = 1, \dots, 6$ en el intervalo 
+$[-1, 1]$. La elección de $N = 13$ puntos garantizó la correcta aplicación del método empleado, proporcionando
+una aproximación confiable y sólida para la posterior interpolación de las funciones obtenidas.
+
+La interpolación de Lagrange mostró una excelente precisión para la reconstrucción de los polinomios de 
+Legendre de grados $n \leq 5$. Los coeficientes obtenidos al implementar este método presentaron errores 
+absolutos del orden $10^{-15}$ a $10^{-16}$, lo que corresponde esencialmente a errores de precisión de la máquina,
+indicando que se realizó una reconstrucción prácticamente exacta.
+
+Para $n = 6$ se observaron errores significativamente mayores (del orden de $10^{-2}$) con respecto a los presentados para 
+polinomios de grados menores, lo que pudo atribuirse a la naturaleza equiespaciada de los nodos utilizados y la amplificación 
+de errores numéricos producto de la mayor magnitud que poseían los coeficientes del polinomio de grado $n = 6$.
+
+En Conclusión, los métodos numéricos implementados nos permitieron aproximar y reconstruir los polinomios de Legendre con 
+una precisión notable, validando su gran utilidad para el análisis de funciones especiales. Los resultados 
+confirman la gran efectividad de estas herramientas computacionales para problemas de integración numérica e interpolación.
+
+\section{Agradecimientos}
+
+Este capítulo fue hecho en su totalidad por Manuel Ancao, mientras que Rodrigo Romero se encargó de la revisión 
+final y de las correcciones teóricas relacionadas con la formula de interpolación de Lagrange. Manuel Ancao agradece 
+a su madre por su gran apoyo durante la realización de estos últimos capítulo, y Rodrigo Romero agradece al profesor 
+Roberto Navarro por sus útiles enseñanzas. 
+
+Para la elaboración de la tabla de coeficientes exactos e interpolados, la escritura de los polinomios 
+exactos de Legendre y la manipulación y ordenamiento de los arreglos de coeficientes en los algoritmos computacionales 
+implementados, se utilizó la herramienta de DeepSeek.
+
+
+
+
+
+
+Este capítulo fue realizado en su totalidad por Manuel Ancao, Rodrigo Romero se encargo de la revisión final  
+y de correcciones de carácter teórico relacionadas con la formula de interpolación de Lagrange. Manuel Ancao 
+agradece a su madre por sus apoyos durante la realización de estos últimos capítulos y Rodrigo Romero agradece 
+al profesor Roberto Navarro por sus enseñanzas. Se utilizó DeepSeek para la elaboración de la Tabla de coeficientes 
+exactos e interpolados, para la escritura de los polinomios exactos de Legendre y la manipulación y ordenamiento 
+de los arreglos que almacenaban los coeficientes en los algoritmos trabajados.
+
+
+
+\end{document}
