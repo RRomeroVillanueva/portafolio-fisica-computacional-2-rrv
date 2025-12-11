@@ -3,9 +3,9 @@
 
 \begin{document}
 
-\chapter{Método de mínimos cuadrados:aplicación en ajuste de datos}
+\chapter{Método de mínimos cuadrados: aplicación en ajuste de datos}
 
-\label{ch:Método de mínimos cuadrados:aplicación en ajuste de datos}
+\label{ch:Método de mínimos cuadrados: aplicación en ajuste de datos}
 
 \chapterauthor{Manuel Ancao, Rodrigo Romero}
 
@@ -33,24 +33,23 @@ Inicialmente, la variable \lstinline{datos} almacena todo el contenido del archi
 
 Ahora, el modelo que se ajustará a los datos es el siguiente:
 \begin{align} \label{econ1}
-f(\tau)=p_0 + \sum _{n=1}^N [p_n \tau ^n +c_n \cos (2\pi n \tau) + s_n \sin (2\pi n \tau)] \\
-N=3
+f(\tau)=p_0 + \sum _{n=1}^N [p_n \tau ^n +c_n \cos (2\pi n \tau) + s_n \sin (2\pi n \tau)], \qquad \qquad N = 3.
 \end{align}
 Esta es una función de los niveles de $CO_2$ con respecto al tiempo. La elección de esta función se debe a cómo se comportan los datos. Como se puede ver en el gráfico \ref{gco2t}, los niveles de $CO_2$ aumentan con el tiempo, a una velocidad mayor, y un tipo de función que sirve para estos casos es:
 \begin{equation}
-g(t)=p_0+p_1t+p_2 t^2+p_3t^3
+g(t)=p_0+p_1t+p_2 t^2+p_3t^3.
 \end{equation}
 Sin embargo, en el gráfico \ref{gsd2t}, se logra notar que los puntos de los niveles de $CO_2$ se comportan de forma sinusoidal, debido a factores del tiempo como las estaciones del año, el comportamiento de las plantas al absorber el $CO_2$, etc. Entonces, para que el modelo siga este comportamiento sinusoidal que tienen los datos, se le agrega esta función:
 \begin{equation}
-h(t)=c_1\cos(2\pi t)+s_1\sin(2\pi t)+c_2\cos(4\pi t)+s_2\sin(4\pi t)+c_3\cos(6\pi t)+s_3\sin(6\pi t)
+h(t)=c_1\cos(2\pi t)+s_1\sin(2\pi t)+c_2\cos(4\pi t)+s_2\sin(4\pi t)+c_3\cos(6\pi t)+s_3\sin(6\pi t).
 \end{equation}
 Esta función contiene funciones trigonométricas que logran en su conjunto modelar la periodicidad estacional de los datos. Así, con los coeficientes que varían la amplitud de las diferentes frecuencias, el modelo \eqref{econ1} se adapta a la forma de onda de los datos.
 
 Cabe notar que, con los valores de tiempo que tenemos, que son relativamente grandes, y que el modelo se tiene que evaluar en valores de $t^3$, se provocarían inestabilidades numéricas en el ajuste. Para evitar esto, se introduce una variable temporal reescalada $\tau$, definida en el intervalo $[-1,1]$, con la ecuación:
 \begin{equation}
-\tau=2\frac{(t-\langle t \rangle)}{t_{max}-t_{min}}
+\tau=2\frac{(t-\langle t \rangle)}{t_{max}-t_{min}},
 \end{equation}
-Siendo $t_{max}$ y $t_{min}$ el tiempo máximo y mínimo del intervalo de tiempo que trabajamos respectivamente, $\langle t \rangle$ el promedio del tiempo máximo y el mínimo. Así, al trabajar el modelo con respecto a $\tau$, es más sencillo el cálculo aplicado en código.
+siendo $t_{max}$ y $t_{min}$ el tiempo máximo y mínimo del intervalo de tiempo que trabajamos respectivamente, $\langle t \rangle$ el promedio del tiempo máximo y el mínimo. Así, al trabajar el modelo con respecto a $\tau$, es más sencillo el cálculo aplicado en código.
  
 \begin{figure}
 	\includegraphics[width=0.8\linewidth]{img/Tarea_4_p2/grafsc.pdf}
@@ -108,28 +107,19 @@ Así, se obtiene los coeficientes con la siguiente línea de código:
 cof=modelo.coef
 \end{lstlisting}
 De esta forma, los coeficientes del ajuste(resultados directos de python) de nuestro modelo son:
-\begin{align}
-p_0&= 4.21056150\times 10^2  \\
-p_1&= 8.83582794 \\
-c_1&=-1.72458458\times 10^-1 \\
-s_1&=-3.91316277\times 10^-1 \\
- p_2& =9.33506793\times 10^-1 \\
-c_2 &= 1.16984806\times 10^-1 \\
-s_2 &=-3.60102270\times 10^-1 \\
-p_3 &=-4.24299291\\
- c_3 &=-2.08182911\times 10^-1 \\
-s_3 &= 1.12532102\times 10^-1
-%p_0=4.20975313\times 10^2 \\ DATOS ANTIGUOS QUE HABIA UN ELEMENTO DEMAS
-%p_1=8.39005461  \\
-%p_2= 7.81697208 \times 10^{-1} \\ 
-%p_3=-3.01850024 \\
-%c_1= -2.36687502 \times 10^{-1} \\
-%c_2=-8.73237393\times 10^{-2} \\
-%c_3=-8.44188597\times 10^{-2} \\
-%s_1= -2.03961275\times 10^{-1} \\
-%s_2=-9.84908674\times 10^{-2} \\
-%s_3 =1.37566968\times 10^{-2} \\
-\end{align}
+\begin{align*}
+p_0 &= 4.21056150 \times 10^{2}, & \quad
+c_1 &= -1.72458458 \times 10^{-1}, & \quad
+s_1 &= -3.91316277 \times 10^{-1}, \\
+p_1 &= 8.83582794, & 
+c_2 &= 1.16984806 \times 10^{-1}, & 
+s_2 &= -3.60102270 \times 10^{-1}, \\
+p_2 &= 9.33506793 \times 10^{-1}, & 
+c_3 &= -2.08182911 \times 10^{-1}, & 
+s_3 &= 1.12532102 \times 10^{-1}, \\
+p_3 &= -4.24299291.
+\end{align*}
+
 Con todos los datos obtenidos, se puede graficar el ajuste junto a los datos con el tiempo normalizado($\tau$) de esta forma:
 \begin{lstlisting}[language=Python]
 plt.plot(tau,datosin[:,3],'o',label='puntos de datos')
@@ -138,9 +128,9 @@ plt.plot(tau, modelo(tau), label='Ajuste del modelo')
 \section{Análisis y Extrapolación}
 Para comprobar qué tan bien se ajusta el modelo a los puntos, se tiene que analizar su error cuadrático medio. Para ello se aplica la siguiente definición:
 \begin{equation}
-ECM=\frac{1}{n} \sum _{i=1}^n (y_i -f(x_i))^2
+ECM=\frac{1}{n} \sum _{i=1}^n (y_i -f(x_i))^2,
 \end{equation}
-Donde $y_i$ representa los valores reales de los niveles promedio de $CO_2$, $f(x_i)$ el valor predicho por el modelo y $n$ la cantidad total de datos. Cabe notar que a la diferencia $y-f(x)$ se le denomina al residuo del ajuste, el cual puede ser analizado en un gráfico para encontrar errores sistemáticos del modelo.
+donde $y_i$ representa los valores reales de los niveles promedio de $CO_2$, $f(x_i)$ el valor predicho por el modelo y $n$ la cantidad total de datos. Cabe notar que a la diferencia $y-f(x)$ se le denomina al residuo del ajuste, el cual puede ser analizado en un gráfico para encontrar errores sistemáticos del modelo.
 
 La definición del error cuadrático medio se aplica en código de esta forma:
 \begin{lstlisting}[language=Python]
