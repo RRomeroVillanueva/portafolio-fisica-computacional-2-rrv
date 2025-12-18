@@ -34,18 +34,16 @@ for beta in betas:
     plt.plot(theta_rango, du, linewidth=2.5, label=f'β = {beta:.1f}')
 
 # Parámetros visuales de la gráfica 
-plt.xlabel('$\\theta$', fontsize=18)  
-plt.ylabel("$u'(\\theta)$", fontsize=18)   
-plt.title('Derivada numérica del potencial $u(\\theta)$ para $0 \\leq \\theta \\leq \\pi/2$',fontsize=18) 
+plt.xlabel('$\\theta$', fontsize=22)  
+plt.ylabel("$u'(\\theta)$", fontsize=22)   
 plt.legend(fontsize=18, loc='upper right')  
 plt.grid(True, alpha=0.3)
 plt.xlim(0, np.pi/2)
-plt.axhline(y=0, color='black', linestyle='-', linewidth=3, alpha=0.7)
-# Añadir etiquetas a los ejes en términos de pi
 plt.xticks([0, np.pi/6, np.pi/4, np.pi/3, np.pi/2], 
-           ['0', 'π/6', 'π/4', 'π/3', 'π/2'], fontsize=14)
+           ['0', 'π/6', 'π/4', 'π/3', 'π/2'], fontsize=18)
 
-plt.yticks(fontsize=14)  
+plt.yticks(fontsize=18)  
+plt.savefig('betas.pdf', format='pdf', bbox_inches='tight', dpi=300)
 
 plt.tight_layout()
 plt.show()
@@ -74,36 +72,58 @@ for beta in [0.6, 0.7, 0.8, 0.9]:
 
 #================ Gráfica de raíces (Familia de puntos que cumplen la condición de raíz)  ================# c)
 
+B = np.linspace(0.5, 1, 100)
 
+# Lista para almacenar los ceros numericos (calculados con biseccion)
+ceros_numericos_completos = []
 
+# Calcular theta_nt para cada beta usando la función Bisección
+for beta in B:
+    # Definir la funcion derivada para este beta especifico
+    def du_theta(theta):
+        return deriv_centrada(u, theta, beta=beta)
+    
+    # Busqueda de ceros usando el metodo de la Biseccion
+    ceros = Biseccion(du_theta, 0.1, np.pi/2)
+    
+    if ceros:
+        ceros_numericos_completos.append(ceros[0])
+    else:
+        ceros_numericos_completos.append(np.nan)
 
-B = np.linspace(0.5, 1, 100)  # Notar que la gráfica de las raíces solo está bien definida para Beta > 0.5
-
-def theta_nt(beta):
+# Solucion analitica (para comparacion)
+def theta_nt_analitico(beta):
     return np.arccos(1/(2*beta))
+
+# Valores especificos de beta para mostrar puntos analiticos
+beta_puntos = [0.6, 0.7, 0.8, 0.9]
+theta_analitico_puntos = [theta_nt_analitico(b) for b in beta_puntos]
 
 plt.figure(figsize=(10, 6))
 
-plt.plot(B, theta_nt(B), 'c-', linewidth=3, label='$\\theta_{nt}^{*} = \\arccos(1/2\\beta)$')
-plt.plot([0.6, 0.7, 0.8, 0.9], ceros_numericos, 'ro', markersize=7, label='$\\theta_{nt}$ calculado para $\\beta = 0.6, 0.7, 0.8, 0.9$')
+#resultados numéricos (biseccion)
+plt.plot(B, ceros_numericos_completos, 'c-', linewidth=3, label='Solucion numerica')
 
-plt.xlabel('$\\beta$', fontsize=16)
-plt.ylabel('$\\theta_{nt}^{*}$', fontsize=16)
-plt.title('Relación: $\\theta_{nt}^{*}$ vs $\\beta$', fontsize=18)
+#solucion analítica
+plt.plot(beta_puntos, theta_analitico_puntos, 'ro', markersize=7, label='Solucion analitica')
+
+plt.xlabel('$\\beta$', fontsize=22)
+plt.ylabel('$\\theta_{nt}^{*}$', fontsize=22)
 plt.grid(True)
 
-# Línea de referencia 
+# Linea de referencia 
 plt.axvline(x=0.5, color='m', linestyle='--', alpha=0.7, label='$\\beta$ = 0.5')
 
-# Etiquetas en términos de pi
+# Etiquetas en terminos de pi
 plt.yticks([0, np.pi/12, np.pi/6, np.pi/4, np.pi/3], 
-           ['0', 'π/12', 'π/6', 'π/4', 'π/3'])
+           ['0', 'π/12', 'π/6', 'π/4', 'π/3'], fontsize=18)
+plt.xticks(fontsize=18)
 
-plt.legend(fontsize=16)
+plt.legend(fontsize=18)
 plt.xlim(0.45, 1.0)
 plt.tight_layout()
+plt.savefig('ceros.pdf', format='pdf', bbox_inches='tight', dpi=300)
 plt.show()
-
 
 
 #d
@@ -159,12 +179,12 @@ plt.axvline(x=0.5, color='red', linestyle='--', alpha=0.7)
 plt.xlabel('$\\beta$', fontsize=18)
 plt.ylabel('$u^{\prime\prime}(\\theta)$', fontsize=18)
 
-plt.title('Estabilidad de puntos de equilibrio: $u^{\prime\prime}(0)$ y $u^{\prime\prime}(\\theta_{nt})$', fontsize=18)
 
 plt.legend(fontsize=18)
 
 plt.grid(True)
 
 plt.tight_layout()
+plt.savefig('Equilibrio.pdf', format='pdf', bbox_inches='tight', dpi=300)
 
 plt.show()

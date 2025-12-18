@@ -29,17 +29,27 @@ def Simpson(f, a, b, N):
 # dentro de este se resuelve la integral que está dentro del polinomio
 
 def P_n(n, x, N=13):
-    # Asegurar que x esté en [-1, 1]
-    x = np.asarray(x)
+    try:
+        # Intentar iterar sobre x
+        resultados = []
+        for xi in x:
+            # Función interna para xi escalar
+            def integrando(phi):
+                z = xi + 1j * np.sqrt(1 - xi**2) * np.cos(phi)
+                return np.real(z**n)
+            
+            integral = Simpson(integrando, 0, 2*np.pi, N=N)
+            resultados.append(integral / (2 * np.pi))
+        return np.array(resultados)
     
-    def integrando(phi):
-        # Aquí se define el número complejo dentro de la integral
-        z = x + 1j * np.sqrt(1 - x**2) * np.cos(phi)
-        return np.real(z**n)
-    
-    # Integrar con Simpson
-    integral = Simpson(integrando, 0, 2*np.pi, N=N)    
-    return integral / (2 * np.pi)
+    except TypeError:
+        # x no es iterable (escalar)
+        def integrando(phi):
+            z = x + 1j * np.sqrt(1 - x**2) * np.cos(phi)
+            return np.real(z**n)
+        
+        integral = Simpson(integrando, 0, 2*np.pi, N=N)
+        return integral / (2 * np.pi)
 
 #================ Gráficas de P_n(x) ================#
 
@@ -55,7 +65,6 @@ for n in range(1, 7):
     y = np.zeros(100)
     
     for i, xi in enumerate(x):
-
         # Evaluar P_n en este punto específico
         y[i] = P_n(n, xi)    
     # Grafica
@@ -82,7 +91,7 @@ from scipy.special import legendre
 
 # b) Interpolación de P_n(x)
 
-def nodos(n, N=13):
+def nodos(n, N=26):
     """
     Evalúa P_n(x) en 7 nodos equiespaciados.
     
@@ -106,6 +115,7 @@ n = range(1, 7)
 # Listas para almacenar coeficientes
 coef_interpolados = []  # Coeficientes de la interpolación de Lagrange
 coef_exactos = []       # Coeficientes exactos de los polinomios de Legendre
+polinomios_interpolados = []  # Para guardar los polinomios completos
 
 # Calcular coeficientes para cada polinomio 
 for i in n:
@@ -114,11 +124,21 @@ for i in n:
     
     # Interpolación de Lagrange con 7 nodos
     pol = InterpolacionLagrange(x, y)
-    # Tomar solo los primeros n+1 coeficientes (polinomio de grado n)
-    coef_interpolados.append(pol.coef[:i+1])
+    polinomios_interpolados.append(pol)  # Guardar polinomio completo
+    
+    # Obtener todos los coeficientes del polinomio de grado i
+    # Si el polinomio tiene menos coeficientes que i+1, rellenar con ceros
+    coef_actual = pol.coef
+    if len(coef_actual) < i+1:
+        coef_actual = np.pad(coef_actual, (0, i+1-len(coef_actual)), 'constant')
+    coef_interpolados.append(coef_actual[:i+1])
     
     # Coeficientes exactos de Legendre (invertir orden para que coincida)
-    coef_exactos.append(legendre(i).coef[::-1])
+    coef_exacto = legendre(i).coef[::-1]
+    # Asegurar que tenga i+1 coeficientes
+    if len(coef_exacto) < i+1:
+        coef_exacto = np.pad(coef_exacto, (0, i+1-len(coef_exacto)), 'constant')
+    coef_exactos.append(coef_exacto[:i+1])
 
 # Tabla comparativa de coeficientes
 print("\n" + "=" * 92)
@@ -127,18 +147,17 @@ print("=" * 92)
 print("n | Grado | Coeficiente Exacto | Coeficiente Interpolado | Error Absoluto")
 print("-" * 92)
 
-for i, j in enumerate(n):
-    print(f"\n--- Polinomio P_{j}(x) ({j+1} coeficientes) ---")
+for idx, grado_polinomio in enumerate(n):
+    print(f"\n--- Polinomio P_{grado_polinomio}(x) (todos los {grado_polinomio+1} coeficientes) ---")
     
-    interp = coef_interpolados[i]  # Coeficientes interpolados
-    exact = coef_exactos[i]        # Coeficientes exactos
+    interp = coef_interpolados[idx]  # Coeficientes interpolados
+    exact = coef_exactos[idx]        # Coeficientes exactos
     
-    # Mostrar cada coeficiente significativo
-    for grado in range(len(interp)):
-        coef_interp = interp[grado]
-        coef_exact = exact[grado]
+    # Mostrar TODOS los coeficientes, incluyendo ceros
+    for potencia in range(grado_polinomio + 1):
+        coef_interp = interp[potencia] if potencia < len(interp) else 0.0
+        coef_exact = exact[potencia] if potencia < len(exact) else 0.0
         error = abs(coef_exact - coef_interp)
         
-        # Mostrar solo coeficientes no despreciables (mayores a 1e-12)
-        if abs(coef_interp) > 1e-12 or abs(coef_exact) > 1e-12:
-            print(f"{j:2d} | x^{grado:<2} | {coef_exact:12.8f} | {coef_interp:12.8f} | {error:12.2e}")
+        # Mostrar con formato, independientemente del valor
+        print(f"{grado_polinomio:2d} | x^{potencia:<2} | {coef_exact:12.8f} | {coef_interp:12.8f} | {error:12.2e}")

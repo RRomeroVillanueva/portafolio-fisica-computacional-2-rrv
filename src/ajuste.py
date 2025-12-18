@@ -11,12 +11,17 @@ datos=np.genfromtxt('co2_mm_mlo.txt')
 #		datosin=datos[-n+1:,:]
 #		break
 #######################################
-datosin=datos[-60:,]
-t=datosin[:,2]
+def intaños(t,datos,atras):
+	inicio=max(t)-atras
+	sca=t>=inicio
+	return datos[sca,2] , datos[sca,3]
+t,y=intaños(datos[:,2],datos,5)
+#t=datosin[:,2]
 tmx=max(t)       
 tmn=min(t)
 tmed=(tmn+tmx)/2
 tau=2*(t-tmed)/(tmx-tmn)
+#y=datosin[:,3]
 #print(tau)
 ############################################33 fiteo con curvefit
 #def f(t,p0,p1,p2,p3,c1,c2,c3,s1,s2,s3):
@@ -29,43 +34,51 @@ tau=2*(t-tmed)/(tmx-tmn)
 #a,b=curve_fit(f,tau,datosin[:,3])
 #p0,p1,p2,p3,c1,c2,c3,s1,s2,s3=a
 ###############################################
-#################################Fiteo de metodo de minimos con un class
-class Fiteomcg:
-    def __init__(self, X, Y, base):
-        self.base = base
-        
-        A = np.column_stack([func(X) for func in base])
-        
-        
-        self.coef, _, _, _ = np.linalg.lstsq(A, Y, rcond=None)
 
-    def __call__(self, x):
-
-        return sum(c * func(x) for c, func in zip(self.coef, self.base))
-bases = [lambda t: np.ones_like(t)]
-for n in range(1, 4):
-    bases.append(lambda t, n=n: t**n)
-    bases.append(lambda t, n=n: np.cos(2*np.pi*n*t))
-    bases.append(lambda t, n=n: np.sin(2*np.pi*n*t))
-
-modelo = Fiteomcg(tau, datosin[:,3], bases)
-###coeficientes
-cof=modelo.coef
-
-print(cof)
-##### Grafico en los 5 años
-#plt.plot(tau,datosin[:,3],'o',label='Puntos de datos reales')
-#plt.plot(tau, modelo(tau), label='Modelo ajustado')
-#plt.xlabel(r'Tiempo normalizado ($\tau$)')
-#plt.ylabel(r'Niveles de CO2($ppm$)')
-#plt.legend()
-#plt.show()
 #########################
+def gcal(tau,N):
+	g=np.zeros((len(tau),N*3+1))
+	g[:,0]+=1
+	for n in np.arange(1,N+1):
+		npol=tau**n
+		ncos=np.cos(2*np.pi*n*tau)
+		nsin=np.sin(2*np.pi*n*tau)
+		g[:,(n-1)*3+1]=npol
+		g[:,(n-1)*3+2]=ncos
+		g[:,(n-1)*3+3]=nsin
+	return g
+g=gcal(tau,3)
+print(g.shape)
+gtranspuesta=g.T
+print(gtranspuesta.shape)
+print((g @ gtranspuesta).shape)
+inversa=np.linalg.inv(gtranspuesta @ g)
+gy= gtranspuesta @ y
+print(inversa.shape)
+print(y.shape)
+print(gy.shape)
+coef= inversa @ gy
+print(coef.shape)
+p0,p1,c1,s1,p2,c2,s2,p3,c3,s3=coef
+print(coef)
+y_estim=g @ coef
+
+
+##### Grafico en los 5 años
+plt.plot(tau,y,'o',label='Puntos de datos reales')
+plt.plot(tau, y_estim, label='Ajuste del modelo')
+plt.xlabel(r'Tiempo normalizado ($\tau$)')
+plt.ylabel(r'Niveles de CO2($ppm$)')
+plt.legend()
+plt.show()
+#ggt=
+#inversa=np.
+##############################
 ###residuo
-residuo=datos[-60:,3]-modelo(tau)
+residuo=y-y_estim
 ################## graficando con curve_fit
 #residuo=datosin[:,3]-f(tau,p0,p1,p2,p3,c1,c2,c3,s1,s2,s3)
-#plt.plot(tau,residuo)
+#plt.plot(tau,residuo,'o')
 #plt.plot(t,datosin[:,3],'o',label='puntos de datos')
 #plt.title('grafico niveles de CO2 vs el tiempo en los ultimos 5 años')
 #plt.xlabel('Tiempo(años)')
@@ -79,11 +92,14 @@ print(erpr)
 
 ######extrapolacion
 
-t=datos[-660:,2]
+t,y=intaños(datos[:,2],datos,55)
 
 tau1=2*(t-tmed)/(tmx-tmn)
-plt.scatter(tau1,datos[-660:,3],marker='*',s=30,label='Puntos de datos reales')
-plt.plot(tau1,modelo(tau1),color='orange',label='Extrapolacion de modelo ajustado')
+g_ext=gcal(tau1,3)
+y_ext= g_ext @ coef
+plt.scatter(tau1,y,marker='*',s=30,label='Puntos de datos reales')
+plt.plot(tau1,y_ext,color='orange',label='Extrapolacion de modelo ajustado')
+
 #plt.title('Grafico de niveles de CO2 con respecto al tiempo(extrapolacion)')
 plt.xlabel(r'Tiempo normalizado ($\tau$)')
 plt.ylabel(r'Niveles de CO2($ppm$)')

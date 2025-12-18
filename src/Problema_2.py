@@ -35,42 +35,42 @@ import matplotlib.pyplot as plt
 # Número de elementos del arreglo generado a partir de una distribución normal.
 
 def grafica_distribución_normal(N):
-
-    # Arreglo centrado en 0, con desviación estándar = 1 y N números de elementos.
-
-    arreglo_n = np.random.normal(size=N) 
+    """
+    Gráfica de números aleatorios con distribución normal 
+    y su histograma correspondiente.
+    """
     
-    # Arreglo de números aleatorios a partir de una distribución normal.  
+    # Arreglo centrado en 0, con desviación estándar = 1 y N elementos
+    arreglo_n = np.random.normal(size=N) 
     
     print(arreglo_n)
     
-    # Creación de figura con gráfica e histograma. (Tuve la ayuda de la inteligencia artificial para la implementación de los siguientes comandos)
-
-    fig, (ax1, ax2) = plt.subplots(1, 2)    #   Realización de la gráfica y el histograma
+    fig, (ax1, ax2) = plt.subplots(1, 2)
     
-    x = np.arange(N)    #   Eje x de la gráfica
-    y = arreglo_n       #   Eje y de la gráfica, resultados dados anteriormente
+    x = np.arange(N)    # Eje x de la gráfica
+    y = arreglo_n       # Eje y de la gráfica
     
+    # Gráfica de línea
+    ax1.plot(x, y, 'b-', linewidth=1.5)
+    ax1.set_xlabel('n', fontsize=16)
+    ax1.set_ylabel('$a_n$', fontsize=16)
+    ax1.grid(True, alpha=0.6)
     
-    # Gráfica
-    ax1.plot(x, y, 'b-')
-    ax1.set_title('Gráfica')
-    ax1.set_xlabel('X')
-    ax1.set_ylabel('Y')
-    ax1.grid(True)
-    
+    # Aumentar tamaño de números en los ejes de la primera gráfica
+    ax1.tick_params(axis='both', which='major', labelsize=12)
     
     # Histograma 
-    ax2.hist(arreglo_n) #   Función de numpy que me permite realizar un histograma a partir de cierto arreglo de datos
-    ax2.set_title('Histograma') #   Título del histograma
-    ax2.set_xlabel('Valores')   #   Eje x
-    ax2.set_ylabel('Frecuencia')    #   Eje y
-    ax2.grid(True)  #   Grilla
+    ax2.hist(arreglo_n, bins=25, color='skyblue', edgecolor='black', alpha=0.7)
+    ax2.set_xlabel('Valores', fontsize=14)
+    ax2.set_ylabel('Frecuencia', fontsize=14)
+    
+    ax2.tick_params(axis='both', which='major', labelsize=12)
+    
     
     plt.tight_layout()
+    plt.savefig('grafico1.pdf', format='pdf', bbox_inches='tight', dpi=300)
     
     plt.show()
-
 
 #=====================================================================================================#
 
@@ -80,17 +80,22 @@ def grafica_distribución_normal(N):
 # Función que realiza lo descrito en este mismo
 
 def Elementos_matriz():
+    """
+    Genera una matriz de 3x5 números complejos con partes real e imaginaria
+    distribuidas normalmente, y extrae elementos específicos.
+    """
+    # Generar partes real e imaginaria con distribución normal
+    parte_real = np.random.randn(3, 5)
+    parte_imag = np.random.randn(3, 5)
     
-    # matriz de 3 × 5 números complejos.
-
-    matriz = np.array([
-        [1+2j, 3+4j, 5+6j, 7+8j, 9+10j],
-        [11+12j, 13+14j, 15+16j, 17+18j, 19+20j],
-        [21+22j, 23+24j, 25+26j, 27+28j, 29+30j]
-    ])
+    # Construir la matriz compleja
+    matriz = parte_real + 1j * parte_imag
+    
+    print("Matriz compleja 3x5 generada:")
+    print(matriz)
     
     # Primera fila completa
-    print("Primera fila completa:")
+    print("\nPrimera fila completa:")
     print(matriz[0, :])
     
     # Última columna
@@ -100,7 +105,8 @@ def Elementos_matriz():
     # Elemento segunda fila y primera columna
     print("\nElemento en segunda fila y primera columna:")
     print(matriz[1, 0])
-
+    
+    return matriz  # Opcional: retornar la matriz para uso posterior
 
 #=====================================================================================================#
 
@@ -114,18 +120,17 @@ def generar_serie_diferencias(N):
     
 
     # Arreglo/sucesión de N elementos aleatorios (considerando cierto parámetro N)
-    x_i = np.random.randint(0,N,N+1)               
+    x_i = np.random.randint(0,N,N)               
                                                    
     print(f"Sucesión x_i:{x_i}")
     
     # Arreglo de ceros, para generar la diferencia de x_[i+1] y x_[i]
     
-
-    y_i = np.zeros(N)      
+    y_i = np.zeros(N-1)      
 
     #Bucle for para determinar la diferencia de cada elemento consecutivo de x_{i}
 
-    for t in range(0,N):                             
+    for t in range(0,N-1):                             
         y_i[t] = x_i[t+1] - x_i[t]
     
     #Haremos lo mismo pero esta vez considerando el comando "np.diff" de numpy para calcular la serie
@@ -143,30 +148,29 @@ def generar_serie_diferencias(N):
 # Haciendo uso del comando linspace, generamos un arreglo desde el intervalo indicado, con 20 elementos equiespaciados entre si.
 
 x = np.linspace(-2*np.pi, 2*np.pi, 20)
+y = np.cos(x)
 
+plt.plot(x, y)
+plt.xlabel("X", fontsize=16)
+plt.ylabel("Y", fontsize=16)
 
-y = np.cos(x)   # Función coseno
+plt.tick_params(axis='both', which='major', labelsize=16)
 
-plt.plot(x,y) # Gráfica
-
-plt.xlabel("Eje X") # Etiqueta eje x
-
-plt.ylabel("Eje Y") # Etiqueta eje y
+plt.savefig('grafico5.pdf', format='pdf', bbox_inches='tight', dpi=300)
 
 plt.show()
 
 
 # Python no tiene la capacidad de crear curvas como tal, solo puede unir puntos por rectas.
-# Si mediante el comando 'np.linspace', generamos un arreglo con una partición muy grande,
-# al momento de gráficar la "función", crearemos la ilusión de una curva suave, a pesar
+# Si mediante el comando 'np.linspace' generamos un arreglo con una partición muy grande,
+# al momento de gráficar la "función" crearemos la ilusión de una curva suave, a pesar
 # de que prácticamente no lo es.
 
 
 #=====================================================================================================#
 
+#grafica_distribución_normal(201) #    Descomentar esta linea de código para mostrar el resultado del inciso 1. Evaluar N > 200
 
-# grafica_distribución_normal(201) #    Descomentar esta linea de código para mostrar el resultado del inciso 1. Evaluar N > 200
+#Elementos_matriz()               #    Descomentar esta linea de código para mostrar el resultado del inciso 2.
 
-# Elementos_matriz()               #    Descomentar esta linea de código para mostrar el resultado del inciso 2.
-
-# generar_serie_diferencias(10)    #    Descomentar esta linea de código para mostrar el resultado del inciso 3. 
+#generar_serie_diferencias(10)    #    Descomentar esta linea de código para mostrar el resultado del inciso 3. 
