@@ -80,6 +80,7 @@
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Configuracion de encabezados y pies de pagina
 \usepackage{fancyhdr}
+\setlength{\headheight}{24.1638pt}
 \pagestyle{fancy}
 \renewcommand{\footrulewidth}{0.4pt}
 \renewcommand{\headrulewidth}{0.4pt}
@@ -88,7 +89,8 @@
 \fancyfoot[LO,LE]{\textcolor[RGB]{127,127,127}{Portafolio - Física Computacional II (\the\year)}}
 
 \fancyhead[LE,RO]{}
-
+\usepackage{array}
+\usepackage{float}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%% Define \chapterauthor{} para declarar autores por capitulo
 \usepackage[colorlinks, citecolor=cyan!80!black, urlcolor=cyan]{hyperref}
@@ -107,8 +109,7 @@
   }
 }
 \makeatother
-\usepackage{array}
-\usepackage{float}
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
 
