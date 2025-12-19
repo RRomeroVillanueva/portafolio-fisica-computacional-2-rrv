@@ -17,10 +17,10 @@ problema de decaimiento exponencial}
 La resolución numérica de ecuaciones diferenciales ordinarias constituye una herramienta fundamental
 en la física computacional para la modelación de sistemas dinámicos, donde las soluciones 
 analíticas son difíciles de obtener o simplemente son inexistentes. Entre los diversos métodos 
-numéricos encargados de otorgar dichas soluciones, el método de Euler destaca por su gran simplicida
+numéricos encargados de otorgar dichas soluciones, el método de Euler destaca por su gran simplicidad
 conceptual.
 
-El método de Euler puede dividirse en dos variantes: explicita e implícita. La variante
+El método de Euler puede dividirse en dos variantes: explícita e implícita. La variante
 explícita del método hace uso de diferencias finitas adelantadas para calcular el siguiente
 valor de la sucesión numérica a partir del estado actual del sistema:
 
@@ -40,9 +40,9 @@ en el estado futuro $t_{n+1}$, obteniéndose:
 \end{equation}
 
 Este esquema, aproxima la derivada mediante diferencias finitas adelantadas, calculando el valor $x_{n+1}$,
-a partir del estado actual $x_{n}$, resultado en una mejor estabilidad numérica pero 
+a partir del estado actual $x_{n}$, resulta en una mejor estabilidad numérica pero 
 introduciéndose a su vez, la necesidad de resolver una ecuación no lineal en cada paso temporal.
-Dicha resolución se reduce en un problema de búsqueda de ceros para la siguiente función: 
+Dicha resolución se reduce a un problema de búsqueda de ceros para la siguiente función: 
 
 \begin{equation}
     \label{eq:g_ceros}
@@ -52,7 +52,7 @@ Dicha resolución se reduce en un problema de búsqueda de ceros para la siguien
 donde $x_{n+1}$ es una raíz de $g(x_{n+1}) = 0$.
 
 Nótese que el sistema \eqref{eq:Eulerimplicito} es denominado implícito debido a que la 
-incognita $x_{n+1}$ aparece a ambos lados de la ecuación. 
+incógnita $x_{n+1}$ aparece a ambos lados de la ecuación. 
 
 En el presente capítulo, 
 implementaremos el método \eqref{eq:Eulerimplicito} para el siguiente problema de valor 
@@ -70,8 +70,7 @@ buscada.
 
 %-----------------------------------------------------------------------------------------------------------------
 
-\section{Implementación del Método Implícito de Euler con
-Newton-Raphson}
+\section{Implementación del Método Implícito de Euler con Newton-Raphson}
 
 Para encontrar los ceros asociados a la función $g(x)$ emplearemos el método de 
 Newton-Raphson, que proporciona una convergencia rápida cuando la derivada del sistema
@@ -122,7 +121,7 @@ def NewtonRaphson(f, df, x0, tol=1e-5, *args, **kwargs):
 \end{lstlisting}
 
 Así, la función \lstinline|NewtonRaphson| implementa el método de Newton-Raphson
-para encontrar raíces de ecuaciones no lineales. Su funcionamiento se basa en los siguiente 
+para encontrar raíces de ecuaciones no lineales. Su funcionamiento se basa en los siguientes 
 parámetros de entrada:
 
 \begin{itemize}
@@ -153,10 +152,10 @@ Luego, la estructura y funcionamiento de este mismo se analizan a continuación:
     término $\frac{f(x)}{f'(x)}$.
 
     \item \lstinline|x = x - error| aplica la corrección para obtener una 
-    nueva estimación de la raíz, según la formula \eqref{eq:Newton_Raphson}.
+    nueva estimación de la raíz, según la fórmula \eqref{eq:Newton_Raphson}.
 
     \item La condición \lstinline|abs(error)<tol and abs(val)<tol| verifica dos 
-    criterios de convergencia de manera simultanea: que el cambio en la variable 
+    criterios de convergencia de manera simultánea: que el cambio en la variable 
     trabajada sea menor que la tolerancia función \lstinline|NewtonRaphson| y que el
     residuo de la función sea lo suficientemente pequeño para asegurar la robustez numérica
     del método.
@@ -165,7 +164,7 @@ Luego, la estructura y funcionamiento de este mismo se analizan a continuación:
     aproximación final a la raíz de la ecuación.
 \end{itemize}
 
-Una vez definido \lstinline|NewtonRaphson|, procedemos implementar el esquema \eqref{eq:Newton_Raphson}
+Una vez definido \lstinline|NewtonRaphson|, procedemos a implementar el esquema \eqref{eq:Newton_Raphson}
 mediante el siguiente código:
 
 \begin{lstlisting}[language=Python]
@@ -192,15 +191,20 @@ completo. Notemos que:
 \begin{itemize}
     \item \lstinline|t0, tf = t| y \lstinline|n = int((tf - t0) / h) + 1|
     determinan el número de pasos temporales basado en el intervalo y un
-    paso temporal especifico. \lstinline|tiempo = np.linspace(t0, tf, n)| 
-    y \lstinline|x = np.zeros(n)| son comandos que preparan a las estructuras 
+    paso temporal específico. \lstinline|tiempo = np.linspace(t0, tf, n)| 
+    y \lstinline|x = np.zeros(n)| son comandos que preparan a las estructuras de
     datos involucradas a almacenar la solución buscada.
 
     \item \lstinline|x[0] = x0| establece el valor inicial del problema a resolver.
     
     \item El ciclo \lstinline|for i in range(n-1)| logra iterar sobre cada paso temporal,
-    
     resolviendo la ecuación implícita \eqref{eq:Newton_Raphson} en cada instante.
+
+    \item Se emplea el valor conocido \lstinline|x_k = x[i]| como semilla para el método porque, 
+    para problemas con soluciones suaves y pasos temporales pequeños, el valor del instante siguiente 
+    $x_{i+1}$ esta próximo al valor actual $x_i$. Esto nos garantizará una rápida convergencia y evitando 
+    posibles divergencias numéricas que puedan llegar a aparecer.
+
     \item Para cada iteración, se definen las funciones \lstinline|g(x_k)| y 
     \lstinline|dg(x_k)| que representan a las funciones \eqref{eq:g_ceros} y \eqref{eq:dgg},
     respectivamente.
@@ -231,7 +235,7 @@ la función $f(x)$ y su derivada son:
 f(x) = -5x, \qquad \qquad f'(x) = -5.
 \end{equation}
 
-Respectivamente, luego debemos determinaremos la solución analítica del sistema \eqref{eq:decaimiento_exp} partiendo
+Respectivamente, luego determinaremos la solución analítica del sistema \eqref{eq:decaimiento_exp} partiendo
 de la ecuación diferencial:
 
 \begin{equation}
@@ -253,7 +257,7 @@ Integramos a ambos lados de la igualdad:
 \ln|x| &= -5t + C,
 \end{align}
 
-donde C es la constante de integración. Luego, Si aplicamos la función exponencial a 
+donde C es la constante de integración. Luego, si aplicamos la función exponencial a 
 ambos lados de la ecuación, tenemos:
 
 \begin{align}
@@ -261,7 +265,7 @@ e^{\ln|x|} &= e^{-5t + C}, \\
        |x| &= e^C e^{-5t}.
 \end{align}
 
-Considerando que trabajos con $x \in [0, 2]$, podemos decir que $|x| = x$.
+Considerando que trabajamos con $x \in [0, 2]$, podemos decir que $|x| = x$.
 Así, podemos definir $A = e^{C}$ como una constante positiva:
 
 \begin{equation}
@@ -292,7 +296,7 @@ diferenciales ordinarias.
 
 \subsubsection{Formulación del Método Explícito}
 
-El método explicito de Euler se obtiene de la expansión en seria de 
+El método explícito de Euler se obtiene de la expansión en seria de 
 Taylor de la función $x(t)$ alrededor de cierto punto $t_{n}$
 
 \begin{equation}
@@ -301,7 +305,7 @@ Taylor de la función $x(t)$ alrededor de cierto punto $t_{n}$
 
 Despreciando los términos de orden superior y haciendo uso de la 
 ecuación diferencial $\frac{dx}{dt} = f(x)$, obtenemos el siguiente
-esquema explicito:
+esquema explícito:
 
 \begin{equation}
     \label{eq:euler_explicito}
@@ -323,14 +327,14 @@ def EulerExplicito(f, x0, t, h):
     return tiempo, x
 \end{lstlisting}
 
-Esta implementación, hace uso de parámetros ya definidos en el caso implícito, como
-lo puede ser las líneas \lstinline|t0, tf = t| y y \lstinline|n = int((tf - t0) / h) + 1|
-que definen el intervalo integración $[t_0, t_f]$ en el que se desarrolla el método. El 
+Esta implementación hace uso de parámetros ya definidos en el caso implícito, como
+lo pueden ser las líneas \lstinline|t0, tf = t| y y \lstinline|n = int((tf - t0) / h) + 1|
+que definen el intervalo de integración $[t_0, t_f]$ en el que se desarrolla el método. El 
 bucle \lstinline|for i in range(n-1)| itera sobre cada paso temporal,
-aplicando en cada iteración la formula explícita \eqref{eq:euler_explicito}. Además, notemos que 
-a diferencia del esquema implícito anterior que requiere de el método de Newton-Raphson
+aplicando en cada iteración la fórmula explícita \eqref{eq:euler_explicito}. Además, notemos que 
+a diferencia del esquema implícito anterior, que requiere de el método de Newton-Raphson
 para funcionar, esta implementación avanza en un solo paso algebraico, significando un 
-menor costo computacional solamente requiriendo de la evaluación de la función $f(x)$ para 
+menor costo computacional, solamente requiriendo de la evaluación de la función $f(x)$ para 
 cada caso.
 
 \subsubsection{Gráficas Comparativas Entre Métodos Numéricos y la Solución Analítica}
@@ -385,7 +389,7 @@ plt.show()
     \centering
     \includegraphics[width=0.8\textwidth]{Tarea_3_p2/3métodos.pdf}
     \caption{Comparación de métodos numéricos para la ecuación de decaimiento
-    exponencial $\frac{dx}{dt} = -5x$. Se muestran la solución exacta $x(t) = e^{-5t}$
+    exponencial $\frac{dx}{dt} = -5x$. Se muestra la solución exacta $x(t) = e^{-5t}$
     (Curva azul), el método implícito de Euler (Curva roja) y el método explícito de Euler
     (Curva verdes). El eje horizontal representa el tiempo $t$ y el eje vertical $x(t)$. Los puntos rojos y azules,
     representan los pasos temporales implementados en ambos métodos.}
@@ -398,7 +402,7 @@ numéricas obtenidas al emplear ambas variantes del método de Euler y la soluci
 Podemos destacar las siguientes observaciones: 
 
 \begin{itemize}
-    \item El método implícito sobrestima  consistentemente los valores 
+    \item El método implícito sobrestima consistentemente los valores 
     de la solución exacta, ubicándose por encima de la curva analítica.
     Por otra parte, el método explícito subestima estos valores situándose
     por debajo de la solución exacta.
@@ -410,11 +414,11 @@ Podemos destacar las siguientes observaciones:
     ya desde el intervalo $t \in [1.0, 1.25]$ una notable reducción de la discrepancia
     entre los tres trazos.
     
-    \item La convergencia progresiva hacia $x(t) = 0$ amortigua las diferencia entre métodos, ya que
+    \item La convergencia progresiva hacia $x(t) = 0$ amortigua las diferencias entre métodos, ya que
     cada una de las soluciones tienden de forma asintótica al mismo valor.
 \end{itemize}
 
-El comportamiento observado, sugiere que ambos métodos introducen errores de truncamiento, Ademas,
+El comportamiento observado sugiere que ambos métodos introducen errores de truncamiento, Ademas,
 la sobrestimación del método implícito y la subestimación del explícito, nos señalan direcciones 
 sistemáticas de error que podrían caracterizarse de forma cuantitativa.
 
@@ -483,7 +487,7 @@ Luego, para el método explícito:
 
 Nótese que, en las fases iniciales $t < 0.5$, el método implícito demostró mayor estabilidad, 
 con un error menor y controlado. Posteriormente, en las fases intermedias ($0.5 < t < 1.0$),
-ambos métodos convergen pero con una notoria ventaja gradual del método explícito. Finalmente,
+ambos métodos convergen, pero con una notoria ventaja gradual del método explícito. Finalmente,
 en las fases avanzadas ($t > 1.0$), los errores de ambos métodos se vuelven despreciables debido
 a la proximidad con la solución trivial $x(t) = 0$.
 
@@ -501,21 +505,21 @@ numérico trabajado. Para el método implícito:
     alrededor de $t = 0.25$
     
     \item La rápida disminución que ocurre en las fase intermedia del sistema, ocurre porque
-    al reducirse el valor de $x(t)$, la pendiente también disminuye, minimizando el efecto del
+    al reducirse el valor de $x(t)$ la pendiente también disminuye, minimizando el efecto del
     retardo mostrado en la gráfica \ref{fig:3metodos}.
 \end{itemize}
 
 Notemos que para la implementación explícita:
 
 \begin{itemize}
-    \item La subestimación del método surge por que el método explícito utiliza la pendiente
+    \item La subestimación del método surge porque el método explícito utiliza la pendiente
     actual de $f(x_{n})$ para determinar el estado futuro del sistema, anticipando de forma 
     excesiva el decaimiento.
     
     \item Este esquema mantiene un error notoriamente mayor que el método implícito, siendo 
     sumamente impreciso para las fases iniciales del sistema.
 
-    \item La convergencia gradual de este, refleja cómo la reducción progresiva de la pendiente
+    \item La convergencia gradual de este refleja cómo la reducción progresiva de la pendiente
     atenúa la sobreanticipación característica del método empleado.
 \end{itemize}
 
@@ -543,7 +547,7 @@ La implementación del método implícito de Euler junto con Newthon-Raphson mos
 exitosa para resolver el problema de decaimiento exponencial \eqref{eq:decaimiento_exp} presentado.
 El análisis comparativo reveló que ambos métodos de Euler empleados presentan errores sistemáticos
 con diversos comportamientos temporales característicos: el esquema implícito sobrestimó la solución
-aproximada debido a su evaluación temporal en el estado futuro $t_{n+1}$, mientras que el explícito subestimo 
+aproximada debido a su evaluación temporal en el estado futuro $t_{n+1}$, mientras que el explícito subestimó 
 esta aproximación debido a su proyección con estado actual $t_{n}$ del sistema.
 
 La estabilidad mostrada por el método implícito resulta sumamente ventajosa en 
@@ -560,11 +564,9 @@ los errores de truncamiento asociados pueden amplificarse de manera notoria.
 Este capítulo fue desarrollado en su totalidad por Manuel Ancao, quien estuvo a cargo
 de la redacción, escritura y programación del código utilizado. Rodrigo Romero se encargo 
 de la revision final del texto, realizando sugerencias y correcciones menores de carácter 
-teórico para garantizar la correcta estructura del contenido. Manuel Ancao agradece a Rodrigo
-Romero por su paciencia y apoyo durante el desarrollo de los capítulos 7 y 8 de este portafolio. 
-Por otro lado, Rodrigo Romero agradece a Manuel Ancao por su contribución en la elaboración 
-de este capítulo. Solo se utilizo DeepSeek para la correction de errores de redacción, 
-tipográficos y ortográficos.
+teórico para garantizar la correcta estructura del contenido. Manuel Ancao y Rodrigo Romero agradecen a sus madres
+por el apoyo anímico brindado durante la ajustada semana en la que se desarrollo este capítulo. 
+Solo se utilizó DeepSeek para la correción de errores de redacción, tipográficos y ortográficos.
 
 
 \end{document}

@@ -118,57 +118,60 @@ x = np.linspace(-3,3,10)
 a , b, raiz, aprosr, iteraciones = secante(f,x)
 \end{lstlisting}
 
-Con estos datos se puede conocer todo lo necesario de cada raíz, en qué intervalo están y su número de iteraciones, 
-que se puede mostrar explícitamente con el siguiente código: 
+Con estos datos se puede conocer todo lo necesario de cada raíz, en qué intervalo están y su número de iteraciones. Además, se puede calcular el error absoluto de la raíces calculadas y las raíces analíticas($-\sqrt{5}$, $0$ y $\sqrt{5}$ para este intervalo), de la siguiente forma:
+\begin{lstlisting}
+ceros=[-(5)**(1/2),0,(5)**(1/2)]
+errab=abs(ceros-raiz)
+\end{lstlisting} 
+Toda esta información se puede mostrar explícitamente con el siguiente código: 
 
 %Aquí se salía de los margenes
-\begin{lstlisting}
+\begin{lstlisting}[breaklines=true]
 for i in np.arange(0,len(a)):
-    print('la raiz en el punto '+str(raiz[i])+' con el valor '+ 
-          str(aprosr[i])+' con '+str(iteraciones[i])+' iteraciones')
+     print('La raiz en el punto '+str(raiz[i])+' con el valor '+ str(aprosr[i])+', con un error absoluto de '+str(errab[i])+' y con '+str(iteraciones[i])+' iteracciones')
 \end{lstlisting}
-
-Y como se observa en el gráfico \ref{figura:1}, se logra obtener las 3 raíces de la función con las aproximaciones, esto 
-es gracias a la cantidad de puntos utilizados, que al ser equiespaciados se logra hacer en intervalos pequeños para poder obtener las raíces.
+Estos resultados son los mostrados en la tabla \ref{tab:errores_secante}, y como se observa en el gráfico \ref{figura:1}, se logra obtener las 3 raíces de la función con aproximaciones muy cercanas de errores muy pequeños( tienen magnitudes de máximo $10^{-13}$). Esto es gracias a la cantidad de puntos utilizados, que al ser equiespaciados se logra hacer en intervalos pequeños para poder obtener las raíces.
+\begin{table}[h!]
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+Raíz analítica & Aproximación numérica & Error absoluto ($|x_{num} - x^*|$) & Iteraciones \\ \hline
+$-\sqrt{5} \approx -2.236068$ & $-2.2360679774996863$ & $1.0347278589506459\times 10^{-13}$ & 6 \\ \hline
+$0$ & $0$ & $0$ & $2$ \\ \hline
+$\sqrt{5} \approx 2.236068$ & $2.236067977484901$ & $1.488897893864305\times 10^{-11}$ & $5$ \\ \hline
+\end{tabular}
+\caption{Comparación de raíces analíticas vs numéricas, junto al error de la aproximación numérica y la cantidad de iteraciones para obtener cada raíz numérica.}
+\label{tab:errores_secante}
+\end{table}
 
 \begin{figure}
 \centering
-\includegraphics[scale=0.5]{img/Tarea_3_p1/graficosecante.pdf}
-\caption{gráfico de $f(x)=x^3-5x$ con sus raíces aproximadas}
+\includegraphics[scale=0.7]{img/Tarea_3_p1/graficosecante.pdf}
+\caption{gráfico de $f(x)=x^3-5x$ con sus raíces aproximadas con método de la secante.}
 \label{figura:1}
 \end{figure}
 
 \section{Análisis del Error y Convergencia del Método}
 
-Un punto a analizar, es el error de la aproximación, para esto se define el error $\epsilon_n$ tal que:
+Un punto a analizar es el error de la aproximación, para esto se define el error $\epsilon_n$ tal que:
 
 \begin{equation}\label{ec:e1}
 \epsilon_n=x_n-x^*.
 \end{equation}
-
-Se puede desarrollar esta ecuación para obtener el error de la aproximación $\epsilon_{n+1}$. Primero, se
-utilizan las expansiones en series de Taylor de las funciones $f(x_n)$ y $f(x_{n-1})$:
-
-\begin{align}\label{eqs:nn-1}
-f(x_n)&=f(x^*)+f'(x^*)(x_{n}-x^*) + \frac{f''(x^*)}{2!}(x_n-x^*)^2 +\frac{f'''(x^*)}{3!}(x_n-x^*)^3 + \dots, \\
-f(x_{n-1})&=f(x^*)+f'(x^*)(x_{n-1}-x^*) + \frac{f''(x^*)}{2!}(x_{n-1}-x^*)^2+ \frac{f'''(x^*)}{3!}(x_{n-1}-x^*)^3 + \dots,
+Con $x^*$ una raíz exacta de la función, se puede desarrollar esta ecuación para obtener el error $\epsilon_{n+1}$ de la aproximación. Primero, se
+Desarrollan $f(x_n)$ y $f(x_{n-1})$ en series de Taylor alrededor de la raíz exacta $x^*$, truncando con sus respectivos términos de orden $O(\epsilon^3)$, obtenemos:
+\begin{align}\label{vdm}
+f(x_n) &= f(x^*) + f'(x^*)(x_n - x^*) + \frac{f''(x^*)}{2}(x_n - x^*)^2 + O((x_n - x^*)^3) \\
+f(x_{n-1}) &= f(x^*) + f'(x^*)(x_{n-1} - x^*) + \frac{f''(x^*)}{2}(x_{n-1} - x^*)^2 + O((x_{n-1} - x^*)^3)
 \end{align}
-
-de las ecuaciones \eqref{ec:fx*} y \eqref{ec:e1} se sustituyen los términos de \eqref{eqs:nn-1}, obteniéndose así:
-
-\begin{align}
-f(x_n)&=f'(x^*)\epsilon_n + \frac{f''(x^*)}{2!}\epsilon_n^2 +\frac{f'''(x^*)}{3!}(\epsilon_n)^3 + \dots, \\
-f(x_{n-1})&=f'(x^*)\epsilon_{n-1} + \frac{f''(x^*)}{2!}\epsilon_{n-1}^2+ \frac{f'''(x^*)}{3!}(\epsilon_{n-1})^3 + \dots.
-\end{align}
-
-Por consiguiente, se puede deducir las aproximaciones de $f(x_n)$ y $f(x_{n-1})$ truncando al tercer término:
-
+Dado la condición \eqref{ec:fx*}  y la definición del error en \eqref{ec:e1}, se puede reescribir \eqref{vdm} ignorando los términos de orden superior $O(\epsilon^3)$, bajo la suposición de que está trabajando suficientemente cerca de la raíz (para un valor $n$ grande):
 \begin{align}\label{eqs:aprox}
-f(x_n)&\approx f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!}\epsilon_n^2+O(\epsilon_n^3), \\
-f(x_{n-1})&\approx f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3).
+f(x_n) &\approx f'(x^*)\epsilon_n + \frac{f''(x^*)}{2}\epsilon_n^2 \\ \label{eqs:aprox1}
+f(x_{n-1}) &\approx f'(x^*)\epsilon_{n-1} + \frac{f''(x^*)}{2}\epsilon_{n-1}^2
 \end{align}
+De esta forma, al realizar esta aproximación asintótica, se evita la introducción explicita de los valores intermedios $\xi_n$ del teorema del valor medio, asumiendo que estos convergen a $x^*$ debido a la suposición de $n$ siendo lo suficientemente grande.
 
-Nótese que esta aproximación tendría un error de orden 3 con respecto a $\epsilon_n$.
+%Nótese que esta aproximación tendría un error de orden 3 con respecto a $\epsilon_n$.
 
 Ahora de \eqref{ec:e1}, se puede determinar el caso de $\epsilon_{n+1}$:
 
@@ -192,51 +195,39 @@ Si se vuelve a tomar en cuenta la definición de \eqref{ec:e1}, al reordenar la 
 \end{align}
 
 Lo siguiente es dejar la expresión $\epsilon_{n+1}$ en términos de $\epsilon_n$, $\epsilon_{n-1}$ y $x^*$. Esto se
-logra con las aproximaciones en Taylor de \eqref{eqs:aprox}, que al sustituir en el numerador:
+logra con las aproximaciones en Taylor de \eqref{eqs:aprox} y \eqref{eqs:aprox1}, que al sustituir en el numerador:
 
 %Aquí se salía de los margenes
 \begin{align}
-\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1}) & \approx \epsilon_{n-1}\left(f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!}\epsilon_n^2+O(\epsilon_n^3)\right) \nonumber \\
-                                           & -\epsilon_{n}\left(f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3)\right), \\
-                                           & \approx \frac{f''(\xi_n)}{2!}\epsilon_n^2 \epsilon_{n-1}+O(\epsilon_n^3)\epsilon_{n-1}-\frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2\epsilon_n -O(\epsilon_{n-1}^3)\epsilon_{n},
+\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1}) & \approx \epsilon_{n-1}\left(f'(x^*)\epsilon_n + \frac{f''(x*)}{2!}\epsilon_n^2\right) -\epsilon_{n}\left(f'(x^*)\epsilon_{n-1} + \frac{f''(x*)}{2!}\epsilon_{n-1}^2 \right), \\
+                                           & \approx \frac{f''(x*)}{2!}\epsilon_n^2 \epsilon_{n-1}-\frac{f''(x*)}{2!}\epsilon_{n-1}^2\epsilon_n \\
+											& \frac{f''(x*)}{2!}\epsilon_n \epsilon_{n-1}(\epsilon_n -\epsilon_{n-1}),
 \end{align}
-
-Como en la aproximación del método de la secante, $x_{n+1}$ se aproxima cada vez más cerca a $x^*$, entonces
-los términos $\xi_n$ y $\xi_{n-1}$ son muy cercanos a $x^*$ por ende se puede hacer la siguiente aproximación:
-
-\begin{equation}
-\epsilon_{n-1} f(x_n)-\epsilon_n f(x_{n-1}) \approx \epsilon_n \epsilon_{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1}) - O(\epsilon_{n-1}^3 \epsilon_{n})+O(\epsilon_n^3 \epsilon_{n-1}).
-\end{equation}
 
 Ahora, para el caso del denominador, utilizando el mismo cambio anterior a los términos $\xi_n$ y $\xi_{n-1}$:
 
 %Aquí se salía de los margenes
 \begin{align}
-f(x_n)-f(x_{n-1}) & \approx f'(x^*)\epsilon_n + \frac{f''(\xi_n)}{2!} \epsilon _n^2 +O(\epsilon_n^3) \nonumber \\ 
-                  & - \left(f'(x^*)\epsilon_{n-1} + \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1}^2+O(\epsilon_{n-1}^3)\right), \\
-                  & \approx f'(x^*)(\epsilon_n -\epsilon_{n-1})+\frac{f''(x^*)}{2!}(\epsilon_n^2-\epsilon_{n-1}^2)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3), \\
-                  & \approx (\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3).
+f(x_n)-f(x_{n-1}) & \approx f'(x^*)\epsilon_n + \frac{f''(x*)}{2!} \epsilon _n^2   - \left(f'(x^*)\epsilon_{n-1} + \frac{f''(x*)}{2!}\epsilon_{n-1}^2\right), \\
+                  & \approx f'(x^*)(\epsilon_n -\epsilon_{n-1})+\frac{f''(x^*)}{2!}(\epsilon_n^2-\epsilon_{n-1}^2), \\
+                  & \approx (\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right).
 \end{align}
 
 Así, se puede definir una aproximación de $\epsilon_{n+1}$ como:
 
-\begin{equation} \label{ets}
-\epsilon_{n+1} \approx \frac{\epsilon_n\epsilon{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1})-O(\epsilon_{n-1}^3 \epsilon_{n})+O(\epsilon_n^3 \epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)+O(\epsilon_n^3)-O(\epsilon_{n-1}^3)}.
-\end{equation}
+%\begin{equation} \label{ets}
+%\epsilon_{n+1} \approx \frac{\frac{f''(x*)}{2!}\epsilon_n \epsilon_{n-1}(\epsilon_n -\epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+%\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)}.
+%\end{equation}
 
-Ahora bien, notemos que el error se toma en cuenta el de menor orden, entonces de la aproximación se puede
-tomar los valores dominantes, y debido a su orden del error de truncamiento es mayor, se pueden despreciar
-para definir la siguiente aproximación:
-
-\begin{align}
-\epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}(\epsilon_n -\epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)}, \\
+\begin{align}\label{ets}
+\epsilon_{n+1} &\approx \frac{\frac{f''(x*)}{2!}\epsilon_n \epsilon_{n-1}(\epsilon_n -\epsilon_{n-1})}{(\epsilon_n -\epsilon_{n-1})\left(f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})\right)}, \\
 & \approx\frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}}{f'(x^*)+\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})}.
 \end{align}
 
-Notemos, que el método converge o termina con $\epsilon_n$ y $\epsilon_{n-1}$ como valores muy pequeños
-tendiendo a 0, y que $f'(x^*)$ sería una constante que no es igual a $0$ por la condición que se dio al
+Cabe notar que el método converge o termina con $\epsilon_n$ y $\epsilon_{n-1}$ como valores muy pequeños
+tendiendo a 0($x_{n}$ y $x_{n-1}$ se aproximan a $x*$ con $n$ grande), y que $f'(x^*)$ sería una constante que no es igual a $0$ por la condición que se dio al
 inicio, por ende $\frac{f''(x^*)}{2!}(\epsilon_n +\epsilon_{n-1})$ sería despreciable con respecto a
-$f'(x^*)$. Luego, podemos plantear la siguiente aproximación:
+$f'(x^*)$. Entonces se plantea la siguiente aproximación:
 
 \begin{align}
 \epsilon_{n+1} & \approx \frac{\epsilon_n\epsilon_{n-1}\frac{f''(x^*)}{2!}}{f'(x^*)}, \\
@@ -253,7 +244,7 @@ Siendo el factor de proporcionalidad de $\frac{ f''(x^*)}{2!f'(x^*)}$.
 
 \subsection{Deducción del Orden de Convergencia}
 
-Otra forma de definir el error de la aproximación que es conveniente para poder compararlo a otros métodos, es el siguiente:
+Otra forma de definir el error de la aproximación que es conveniente para poder compararlo a otros métodos pero que solo es valida para nuestro caso de un $n$ lo suficientemente grande, y seria la siguiente ecuación:
 
 \begin{equation}
 \epsilon_{n+1}\approx K \epsilon_n ^p.
@@ -297,7 +288,7 @@ p &=\frac{1\pm \sqrt{(-1)^2 -4(1)(-1)}}{2}, \\
   &=\frac{1 \pm \sqrt{5}}{2}.
 \end{align}
 
-Ahora bien, nótese que $p$ es el orden de convergencia, por ende $p>0$, además que $\sqrt{5}>1$, entonces 
+Ahora bien, nótese que $p$ es el orden de convergencia, en otras palabras es la velocidad en que el error de la aproximación disminuye con cada iteración, por ende $p>0$, ya que si $p<0$, significaría que cada iteración aumenta el error, lo que es una contradicción a la definición de un método convergente, como en este caso. Entonces, al tomarse en cuenta que $\sqrt{5}>1$, entonces 
 para que se cumpla la aproximación \eqref{pk}:
 
 \begin{equation}
@@ -311,7 +302,9 @@ aparece mucho en la naturaleza, y de él se construye la proporción áurea como
 
 
 Cabe destacar que la velocidad de convergencia de un método numérico depende de su orden de convergencia. En 
-este caso, el método de la secante tiene una convergencia superlineal, es decir, un orden $p$ (en este caso el número áureo) tal que $1<p<2$. Al comparar su desempeño con otras aproximaciones, es más rápido que los métodos de convergencia lineal (orden igual a 1) como el método de la bisección, pero es menos eficiente que los métodos con convergencia cuadrática (orden igual a 2), como el método de Newton-Raphson. Sin embargo, frente a este último, el método de la secante presenta la gran ventaja de no requerir la derivada analítica o numérica de la función, que puede evitar una mayor complejidad algebraica.
+este caso, el método de la secante tiene una convergencia superlineal, es decir, un orden $p$ (en este caso el número áureo) tal que $1<p<2$.
+
+ Al comparar su desempeño con otras aproximaciones, es más rápido que los métodos de convergencia lineal (orden igual a 1) como el método de la bisección, pero es menos eficiente que los métodos con convergencia cuadrática (orden igual a 2), como el método de Newton-Raphson \cite{burden_faires}. Sin embargo, frente a este último, el método de la secante presenta la gran ventaja de no requerir la derivada analítica o numérica de la función, que puede evitar una mayor complejidad algebraica.
 
 
 
@@ -345,8 +338,8 @@ proceso. Entonces se vuelve al caso de \eqref{coso2}, sigue siendo válida, ya q
 series de Taylor. Con todo lo mencionado, las nuevas series de Taylor de $f(x_n)$ y $f(x_{n-1})$ para este caso serían: 
 
 \begin{align}\label{eqs:napros}
-f(x_n)&\approx \frac{f''(\xi_n)}{2!}\epsilon_n^2+O(\epsilon_n^3), \\
-f(x_{n-1})&\approx \frac{f''(\xi_{n-1})}{2!}\epsilon_{n-1} ^2+O(\epsilon_{n-1}^3).
+f(x_n)&\approx \frac{f''(x*)}{2!}\epsilon_n^2, \\
+f(x_{n-1})&\approx \frac{f''(x*)}{2!}\epsilon_{n-1} ^2.
 \end{align}
 
 De este modo, se sigue el mismo procedimiento del caso anterior de reemplazar los términos de $\epsilon_{n+1}$ por 
@@ -354,37 +347,59 @@ sus aproximaciones de Taylor y aproximando los términos $\xi_n$ y $\xi_{n-1}$ p
 
 \begin{align}
 \epsilon_{n+1}& = \frac{\epsilon_{n-1}f(x_n)-\epsilon_n f(x_{n-1})} {f(x_n)-f(x_{n-1}) }, \\
-              & \approx  ( \frac{\epsilon_{n-1} \frac{f''(x^*)}{2!} \epsilon_n^2 + O(\epsilon_n ^3)-\epsilon_n \frac{f''(x^*)}{2!} \epsilon_{n-1}^2 } {(\frac{f''(x^*)}{2!}\epsilon_n^2+O(\epsilon_n^3))-\frac{f''(x^*)}{2!}\epsilon_{n-1})}, \\
-              & \approx \frac{\frac{f''(x^*)}{2!} \epsilon_n \epsilon_{n-1} (\epsilon_n- \epsilon_{n-1}) +\epsilon_{n-1}O(\epsilon_n ^3)-\epsilon_n O(\epsilon_n^3)}{ \frac{f''(x^*)}{2!} (\epsilon_n -\epsilon_{n-1})(\epsilon_n+\epsilon_{n-1}) +O(\epsilon_n ^3)},
-\end{align}
-
-Y como en el caso anterior \eqref{ets}, se desprecia los términos de error de truncamiento debido a su orden de 
-error comparado a los demás términos:
-
-\begin{align}
-\epsilon_{n+1}& \approx \frac{\frac{f''(x^*)}{2!} \epsilon_n \epsilon_{n-1} (\epsilon_n - \epsilon_{n-1})}{ \frac{f''(x^*)}{2!} (\epsilon_n -\epsilon_{n-1})(\epsilon_n+\epsilon_{n-1})}, \\
+              & \approx  ( \frac{\epsilon_{n-1} \frac{f''(x^*)}{2!} \epsilon_n^2 -\epsilon_n \frac{f''(x^*)}{2!} \epsilon_{n-1}^2 } {(\frac{f''(x^*)}{2!}\epsilon_n^2)-\frac{f''(x^*)}{2!}\epsilon_{n-1})}, \\
+              & \approx \frac{\frac{f''(x^*)}{2!} \epsilon_n \epsilon_{n-1} (\epsilon_n- \epsilon_{n-1})}{ \frac{f''(x^*)}{2!} (\epsilon_n -\epsilon_{n-1})(\epsilon_n+\epsilon_{n-1})},\\
               & \approx \frac{\epsilon_n \epsilon_{n-1}}{\epsilon_n+\epsilon_{n-1}}. \label{cased0}
 \end{align}
 
-Por lo tanto, para el caso de $x^*$ siendo un cero doble, se obtiene un error $\epsilon_{n-1}$ distinto en 
-\eqref{cased0} al caso anterior \eqref{truen}. Siendo ahora de orden de convergencia lineal, volviéndose más lento.
+Por lo tanto, para el caso de $x^*$ siendo un cero doble, se obtiene un error $\epsilon_{n+1}$ distinto en 
+\eqref{cased0} al caso anterior \eqref{truen}.
+
+Para determinar el orden de convergencia de la ecuación \eqref{cased0}, se da la suposición que la convergencia es lineal, es decir, que asintóticamente el error decrece en una proporción constante:
+\begin{equation}\label{ncc}
+ \epsilon_{n} \approx C \epsilon_{n-1}\text{ con }0 < C < 1.
+\end{equation}
+Sustituyendo esto en \eqref{cased0}:
+\begin{align}
+C \epsilon_n &\approx \frac{\epsilon_n  (\frac{\epsilon_n}{C})}{\epsilon_n + (\frac{\epsilon_n}{C})}, \\ \nonumber
+&\approx \frac{\frac{\epsilon_n^2}{ C}}{\epsilon_n (1 + \frac{1}{C})}, \\\nonumber
+&\approx \frac{\epsilon_n}{C(1+\frac{1}{C})}, \\ \label{epc1}\nonumber
+ &\approx \frac{\epsilon_n}{C+1}.
+\end{align}
+Entonces para que se cumpla \eqref{epc1},debe cumplirse que:
+\begin{align}
+C \approx \frac{1}{C+1},
+\end{align}
+entonces, al arreglar esta ecuación:
+
+\begin{equation}
+C^2 +C-1 \approx 0.
+\end{equation}
+
+Al resolver este ecuación cuadrática se obtiene que:
+\begin{equation}
+C\approx \frac{-1 \pm \sqrt{5}}{2}.
+\end{equation}
+Sin embargo, en el caso de $-\sqrt{5}$, el modulo de $C$ seria mayor a 1, lo que provocaría que en \eqref{ncc} el error aumentara con cada iteración, lo cual está en contra de la definición de método convergente. Entonces para que se cumpla la condición:
+\begin{equation}
+C=\frac{-1+\sqrt{5}}{2}.
+\end{equation}
+De esta forma, se encontró un valor de $C$ que cumple la definición de \eqref{ncc}, por ende, el orden de convergencia en este caso es de orden 1($p=1$).  Un dato adicional, es que el valor de $C$ es justamente la diferencia del número áureo con un $1$ ($\phi -1$).
 
 \section{Conclusión}
 
 Con lo observado anteriormente, se concluye que la implementación computacional del método de la secante en Python 
 logra dar resultados satisfactorios en determinar las raíces de una función. También se demostró que la definición 
-dada del error $\epsilon_n$ satisface la relación $\epsilon_{n+1} \propto \epsilon_n \epsilon_{n-1} $, con un factor de proporcionalidad $\frac{ f''(x^*)}{2!f'(x^*)}$ (bajo la condición $f'(x^*) \neq 0$). Esto evidencia una convergencia superior a la del método de la bisección, aunque menos eficiente que la del método de Newton-Raphson, pero tiene la ventaja estratégica de no ser necesaria la derivada de la función. Finalmente, es importante notar que este análisis del error depende de las condiciones dadas sobre su definición. Un caso en el cual varía drásticamente su comportamiento es si $x^*$ es cero doble, degradando su rendimiento y limitándose a un orden de convergencia lineal, equivalente al del método de la bisección.
+dada del error $\epsilon_n$ satisface la relación $\epsilon_{n+1} \propto \epsilon_n \epsilon_{n-1} $, con un factor de proporcionalidad $\frac{ f''(x^*)}{2!f'(x^*)}$ (bajo la condición $f'(x^*) \neq 0$). Esto evidencia una convergencia superior a la del método de la bisección, aunque menos eficiente que la del método de Newton-Raphson \cite{burden_faires}, pero tiene la ventaja estratégica de no ser necesaria la derivada de la función. Finalmente, es importante notar que este análisis del error depende de las condiciones dadas sobre su definición. Un caso en el cual varía drásticamente su comportamiento es si $x^*$ es cero doble, degradando su rendimiento y limitándose a un orden de convergencia lineal, equivalente al del método de la bisección.
 
 \section{Agradecimientos}
 
 Este capítulo fue desarrollado por Rodrigo Romero, quien estuvo a cargo
 de la redacción del texto, así como del desarrollo de las ecuaciones y del código 
-utilizado. Manuel Ancao se encargo de la revisión final del contenido y de optimizar
+utilizado. Manuel Ancao se encargó de la revisión final del contenido y de optimizar
 el código en Python.
 
-Rodrigo Romero expresa sus agradecimientos a Manuel Ancao por sus sugerencias durante 
-el desarrollo del trabajo. Por otra parte, Manuel reconoce y agradece a Rodrigo Romero por
-su dedicación y contribución en la elaboración de este capítulo. Solo se utilizó la herramienta
+Se agradece al profesor Roberto Navarro Maldonado, por su trabajo en enseñarnos sobre este contenido durante el curso. Solo se utilizó la herramienta
 de DeepSeek como asistencia para resolver problemas de compilación en el código y para corregir
 diversos aspectos de sintaxis en el documento LaTeX.
 

@@ -62,13 +62,21 @@ por:
     F(\theta) = -\frac{du}{d\theta}.
 \end{equation}
 
+Cuando $u'(\theta) = 0$, la fuerza se anula ($F(\theta) = 0$), señalando que en esa configuración 
+el torque neto del sistema se equilibra de forma exacta entre la gravedad y la fuerza elástica. Esto define 
+un punto de equilibrio del sistema, es decir una configuración en la que, si el sistema se prepara inicialmente en ese 
+estado exacto, no experimenta fuerzas netas y permanecería en un estado de reposo. No obstante, la estabilidad 
+de este equilibrio dependerá del signo de la segunda derivada $u''(\theta)$, determinando si este sistema retornará 
+al punto tras una leve perturbación (equilibrio estable) o se aleja de él (equilibrio inestable).
+
+
+
 Cuando $u'(\theta) = 0$, la fuerza se anula ($F(\theta) = 0$), indicando 
 que en el sistema no existe tendencia a moverse desde esa configuración en 
 particular. Lo anterior define un punto de equilibrio donde, en el contexto
 físico presente, estos puntos representan configuraciones angulares donde el 
 torque neto del sistema se equilibra de manera exacta debido a gravedad y fuerza 
 elástica presente.
-
 
 Para poder determinar los puntos de equilibrio del sistema, calcularemos
 numéricamente la derivada del potencial \eqref{eq:u_potencial}. Emplearemos 
@@ -112,9 +120,7 @@ Donde:
 
 El esquema definido retorna la derivada numérica \eqref{eq:deriv_centrada} de la función 
 \lstinline|f| en el punto \lstinline|x|. Notemos que, el código trabaja con un valor 
-predeterminado de $h = 10^{-3}$, esto constituye un balance óptimo entre la 
-precisión numérica esperada y estabilidad computacional, minimizando errores de 
-truncamiento o redondeo.
+predeterminado de $h = 10^{-3}$.
 
 \subsection{Función de Energía Potencial Normalizada}
 
@@ -130,7 +136,7 @@ Donde \lstinline|theta| es el ángulo de inclinación del péndulo y \lstinline|
 parámetro adimensional $\beta$.
 
 A continuación, modelaremos la gráfica de la derivada numérica del potencial $u'(\theta)$, 
-como función de $0 \leq \theta \leq \pi/2$ para 10 valores de $0 \leq \beta \leq 1$.
+como función de $0 \leq \theta \leq \pi/2$ para $10$ valores de $0 \leq \beta \leq 1$.
 Definimos el rango angular y los valores del parámetro $\beta$ mediante:
 
 \begin{lstlisting}[language=Python]
@@ -150,6 +156,7 @@ for beta in betas:
 plt.show()
 \end{lstlisting}
 
+%Arreglar gráfica
 \begin{figure}
     \centering
     \includegraphics[width=0.8\textwidth]{Tarea_3_p3/betas.pdf}
@@ -219,14 +226,13 @@ confiabilidad y eficiencia al determinar los puntos de equilibrio $\theta_{nt}$
 del sistema \eqref{eq:u_potencial}.
 
 
-
 El método de la secante aproxima la derivada en el método de Newton-Raphson haciendo 
 uso de una diferencia finita. La iteración de este método de búsqueda de ceros 
 viene dada por la formula:
 
 \begin{equation}
     \label{eq:metodo_secante}
-    x_{n+1} = x_{n} - f(x_{n})\frac{x_{n} - x_{n-1}}{f(x_{n} . f(x_{n-1}))},
+    x_{n+1} = x_{n} - f(x_{n})\frac{x_{n} - x_{n-1}}{f(x_{n} - f(x_{n-1}))},
 \end{equation}
 
 donde $x_{n-1}$ y $x_{n}$ corresponden a aproximaciones previas a la raíz que debemos encontrar,
@@ -312,7 +318,7 @@ el método de la bisección en el intervalo $[0, \pi/2]$ para encontrar los punt
 $u'(\theta) = 0.$ y almacenar los ceros encontrados en una lista \lstinline|ceros_numericos| 
 para su posterior análisis.
 
-Los resultados reportados pueden visualizarse en la tabla \ref{tab:equilibrios}:
+Los resultados reportados pueden visualizarse en la tabla \ref{tab:equilibrios}.
 
 \begin{table}
 \centering
@@ -362,30 +368,37 @@ Reordenando, obtenemos la siguiente relación analítica para $\theta_{nt}^{*}$:
     \theta_{nt}^{*} = \arccos\left(\frac{1}{2\beta}\right).
 \end{equation}
 
-A continuación se presentará la relación entre el ángulo de equilibrio $\theta_{nt}^{*}$ no trivial y 
-el parámetro $\beta$, dada analíticamente por la ecuación \eqref{eq:theta_a}. En esta curva se 
-superpondrán los valores numéricos $\theta_{nt}$, obtenidos mediante el método de la bisección, los cuales se resumen en la 
-tabla \ref{tab:equilibrios}. El siguiente código genera la grafica correspondiente:
-
+A continuación se presenta la relación entre el ángulo de equilibrio $\theta_{nt}^{*}$ no trivial y el 
+parámetro $\beta$, calculada numéricamente mediante el método de la bisección para 100 valores de $\beta$ en 
+el intervalo $[0.5, 1]$. Sobre esta curva se superpondrán cuatro puntos correspondientes a la solución analítica 
+dada por la ecuación \eqref{eq:theta_a}. El siguiente código genera la gráfica correspondiente:
 
 \begin{lstlisting}[language=Python]
 B = np.linspace(0.5, 1, 100)
-def theta_nt(beta):
+ceros_numericos_completos = []
+for beta in B:
+    def du_theta(theta):
+        return deriv_centrada(u, theta, beta=beta)
+    ceros = Biseccion(du_theta, 0.1, np.pi/2)
+    if ceros:
+        ceros_numericos_completos.append(ceros[0])
+    else:
+        ceros_numericos_completos.append(np.nan)
+def theta_nt_analitico(beta):
     return np.arccos(1/(2*beta))
-plt.plot(B, theta_nt(B))
-plt.plot([0.6, 0.7, 0.8, 0.9], ceros_numericos)
-plt.show()
+plt.plot(B, ceros_numericos_completos)
+plt.plot([0.6, 0.7, 0.8, 0.9], [theta_nt_analitico(b) for b in [0.6, 0.7, 0.8, 0.9]], 'ro')
 \end{lstlisting}
 
 donde el \lstinline|B| corresponde a un array de 100 valores equidistantes de $\beta$ en el 
-intervalo $[0.5, 1]$. Luego, se define una función \lstinline|theta_nt|, que evalúa los valores de 
-beta \lstinline|B| para retornar el resultado dado por la relación analítica \eqref{eq:theta_a}.
-El código superpone los puntos numéricos \lstinline|ceros_numericos| obtenidos previamente con 
-el método de la bisección sobre la gráfica del modelo analítico \eqref{eq:theta_a}. 
+intervalo $[0.5, 1]$. El bucle \lstinline|for| calcula numéricamente los ceros $\theta_{nt}$ para cada 
+valor de $\beta$ mediante la función \lstinline|Biseccion|, almacenándolos en la lista \lstinline|ceros_numericos_completos|. Luego, 
+se define la función \lstinline|theta_nt_analitico| que implementa la relación $\theta_{nt}^{*} = \arccos(1/(2\beta))$ de la ecuación 
+\eqref{eq:theta_a}. 
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.8\textwidth]{Tarea_3_p3/ceros-1.pdf}
+    \includegraphics[width=0.8\textwidth]{Tarea_3_p3/ceros.pdf}
     \caption{Relación entre el ángulo de equilibrio no trivial $\theta_{nt}^{*}$ y 
     el parámetro $\beta$. La curva continua representa la solución analítica \eqref{eq:theta_a}, 
     mientras que los puntos rojos marcados corresponden a los valores numéricos \ref{tab:equilibrios}, 
@@ -401,7 +414,7 @@ $\theta_{nt}$, solo existe para $\beta > 0.5$.
 
 \subsection{Esquema de Segunda Derivada Numérica}
 
-Un punto de equilibrio $\theta^{*}$ es estable si $u''(theta) > 0$ e inestable 
+Un punto de equilibrio $\theta^{*}$ es estable si $u''(\theta) > 0$ e inestable 
 si $u''(\theta) < 0$. Determinaremos si la solución trivial $\theta = 0$ y
 la solución no trivial $\theta = \theta_{nt}$ corresponden a equilibrios estables 
 o inestables.  
@@ -436,6 +449,7 @@ Para la evaluación numérica de $\theta = 0$ y $\theta = \theta_{nt}$ en la seg
 numérica del potencial $u''(\theta)$. Haremos uso de la siguiente implementación 
 computacional:
 
+%Optimizar código
 \begin{lstlisting}[language=Python]
 betas = np.linspace(0.0, 1.0, 100)
 u_seg_0 = []
@@ -446,7 +460,7 @@ for beta in betas:
     if beta > 0.5:
         def du_theta(theta):
             return deriv_centrada(u, theta, beta=beta)
-        ceros = Biseccion(du_theta, 0.1, np.pi/2
+        ceros = Biseccion(du_theta, 0.1, np.pi/2)
         if ceros:
             theta_nt = ceros[0]
             u_nt = deriv_centrada_segunda(u, theta_nt, beta=beta)
@@ -456,6 +470,8 @@ for beta in betas:
     else:
         u_seg_nt.append(np.nan)
 \end{lstlisting}
+
+
 
 El código realiza un barrido de forma sistemática alrededor de cada uno de los valores 
 del parámetro $\beta \in [0, 1]$ mediante:

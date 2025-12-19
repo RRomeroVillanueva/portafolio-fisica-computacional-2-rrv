@@ -6,72 +6,68 @@
 \chapterauthor{Manuel Ancao, Rodrigo Romero}
 
 
-\addcontentsline{toc}{chapter}{Busqueda y analisis de this.py}
-
-
-\markboth{Búsqueda y análisis de this.py}{Búsqueda y análisis de this.py}
-
 \hfill \textbf{Fecha de la actividad:} 8 de octubre de 2025
 
-\section{introduccion}
 
 
-Una particularidad del lenguaje de programación Python es el llamado "Zen de Python", 
-el cual almacena los principios de la estructuración del lenguaje y la filosofía de escribir código "Pythonico". 
-Es por esto que mucha gente lo toma en cuenta para la realización de un buen código, viniendo este manifiesto
-incluido en la propia instalación del lenguaje Python, a través de un archivo denominado "this.py", mostrando
-el Zen de Python al momento de su ejecución. En el presente capitulo, intentaremos localizar el archivo "this.py" ya mencionado en sistemas Linux, 
-para luego realizar un análisis de este y entender el proceso que ocurre al momento de ejecutar este mismo.
+Una guía de buenas prácticas del lenguaje de programación Python es el llamado \textbf{Zen de Python}, el cual almacena aforismos filosóficos para el usuario, en una escritura de código \textbf{Pitonica}. 
+
+Es por esto que mucha gente lo toma en cuenta para la realización de un buen código, siendo incluido como un \emph{easter egg} en instalaciones del lenguaje de Python o en librerías de este, a través de un archivo denominado "this.py", mostrando el \textbf{Zen de Python} al ejecutarse la línea de código \lstinline{import this}. 
+
+En el presente capítulo, intentaremos localizar el archivo "this.py" ya mencionado en sistemas Linux, para luego realizar un análisis de este y entender el proceso que ocurre al momento de ejecutar este mismo.
 
 \section{Localización del archivo}
 
-Al estar trabajando en Archlinux, se probó la herramienta "find" con el comando "find this.py", pero no produjo resultados.  
-Luego se intento con el comando "grep", tampoco se logró. Tras investigar mas a fondo, se utilizó el siguiente 
+Al estar trabajando en Arch Linux, se probó la herramienta \lstinline|find| mediante el comando \lstinline|find this.py|, pero no produjo resultados. Luego se intentó con el comando \lstinline|grep|, pero tampoco se logró. Tras investigar más a fondo, se utilizó el siguiente 
 comando:
 
 \begin{lstlisting}
-(base) [rodrigo-romero@archlinux ~]$ find | grep "this.py"
+(base) [rodrigo-romero@archlinux ~]$ sudo find / | grep 'this.py'
 \end{lstlisting}
 
 
-El cual hace uso de los 2 comandos ya mencionados: "find" y el comando 
-"grep". Para esto se utilizo un pipe ("|") para que mediante el comando "find", se creara una lista de archivos y 
-directorios, con cierto patrón indicado, ademas, mediante el pipe "|" este filtra esta lista, combinado con el comando "grep" 
-que busca patrones de texto, entonces al juntarlo, la línea de código crea una lista de ubicaciones de archivos y luego, 
-imprime solo los que contengan en su nombre el string que escribes después del "grep". También hay otro metodo que solo hace uso de
-"find", ya que tiene el argumento "-name" y con el siguiente string que se escriba, busca los archivos con su respectiva 
+El cual hace uso de los 2 comandos ya mencionados: \lstinline|find| y el comando 
+\lstinline|grep|. Para esto se utilizó un 'pipe' ('\lstinline|||') para que mediante el comando \lstinline|find|, se creara una lista de archivos y 
+directorios, con cierto patrón indicado, además, mediante el pipe '\lstinline|||' este filtra la lista, combinado con el comando \lstinline|grep| 
+que busca patrones de texto, entonces al combinarlo con el comando \lstinline|sudo| para que analice todas las carpetas posibles, y agregando al \lstinline|find| el símbolo '\lstinline|/|', analiza desde el root. De esta forma, la línea de código crea una lista de ubicaciones de archivos y luego, 
+imprime solo los que contengan en su nombre el \emph{string} que escribes después del \lstinline|grep|. También hay otro método que solo hace uso de
+\lstinline|find|, ya que tiene el argumento \lstinline|-name| y con el siguiente \emph{string} que se escriba, busca los archivos con su respectiva 
 ubicación y mediante la siguiente línea:
 
 \begin{lstlisting}
-(base) [rodrigo-romero@archlinux ~]$ find . -name "this.py"
+(base) [rodrigo-romero@archlinux ~]$ sudo find / -name "this.py"
 \end{lstlisting}
 
 
 Pero al comparar ambas líneas de código ejecutadas, la combinación del comando 
-"find" con el comando "grep" es mucho más rápido que con la versión con solo el 
-"find". \par con todo esto dicho con el resultado obtenido es el siguiente:
+\lstinline|find| con el comando \lstinline|grep| es mucho más rápido que con la versión con solo el 
+\lstinline|find|. Con todo esto dicho con el resultado obtenido es el siguiente:
 
-
-\begin{lstlisting}
-(base) [rodrigo-romero@archlinux ~]$ find | grep "this.py"
-./anaconda3/lib/python3.13/this.py
-./anaconda3/lib/python3.13/site-packages/jedi/third_party/typeshed/stdlib/2and3/this.pyi
-./anaconda3/lib/python3.13/site-packages/sympy/this.py
-./anaconda3/lib/python3.13/site-packages/mypy/typeshed/stdlib/this.pyi
-./anaconda3/lib/python3.13/site-packages/narwhals/this.py
-./anaconda3/pkgs/mypy-1.14.1-py313h5eee18b_0/lib/python3.13/site-packages/mypy/typeshed/stdlib/this.pyi
-./anaconda3/pkgs/narwhals-1.31.0-py313h06a4308_1/lib/python3.13/site-packages/narwhals/this.py
-./anaconda3/pkgs/python-3.13.5-h4612cfd_100_cp313/lib/python3.13/this.py
-./anaconda3/pkgs/jedi-0.19.2-py313h06a4308_0/lib/python3.13/site-packages/jedi/third_party/typeshed/stdlib/2and3/this.pyi
-./anaconda3/pkgs/sympy-1.13.3-py313h06a4308_1/lib/python3.13/site-packages/sympy/this.py
-./.vscode-oss/extensions/ms-python.python-2025.14.0-universal/python_files/lib/jedilsp/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+\begin{lstlisting}[breaklines=true]
+(base) [rodrigo-romero@archlinux ~]$ sudo find / | grep 'this.py'
+[sudo] contraseña para rodrigo-romero: 
+/usr/lib/python3.13/this.py
+/home/rodrigo-romero/.local/share/Steam/steamapps/common/SteamLinuxRuntime_sniper/sniper_platform_3.0.20250929.168600/files/lib/python3.9/this.py
+/home/rodrigo-romero/.local/share/Steam/steamapps/common/SteamLinuxRuntime_sniper/var/tmp-YQWKH3/usr/lib/python3.9/this.py
+/home/rodrigo-romero/.local/share/Steam/steamapps/common/SteamLinuxRuntime_soldier/soldier_platform_2.0.20250826.159137/files/lib/python3.7/this.py
+/home/rodrigo-romero/.local/share/Steam/steamapps/common/SteamLinuxRuntime_soldier/var/tmp-YXEBG3/usr/lib/python3.7/this.py
+/home/rodrigo-romero/anaconda3/lib/python3.13/this.py
+/home/rodrigo-romero/anaconda3/lib/python3.13/site-packages/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+/home/rodrigo-romero/anaconda3/lib/python3.13/site-packages/sympy/this.py
+/home/rodrigo-romero/anaconda3/lib/python3.13/site-packages/mypy/typeshed/stdlib/this.pyi
+/home/rodrigo-romero/anaconda3/lib/python3.13/site-packages/narwhals/this.py
+/home/rodrigo-romero/anaconda3/pkgs/mypy-1.14.1-py313h5eee18b_0/lib/python3.13/site-packages/mypy/typeshed/stdlib/this.pyi
+/home/rodrigo-romero/anaconda3/pkgs/narwhals-1.31.0-py313h06a4308_1/lib/python3.13/site-packages/narwhals/this.py
+/home/rodrigo-romero/anaconda3/pkgs/python-3.13.5-h4612cfd_100_cp313/lib/python3.13/this.py
+/home/rodrigo-romero/anaconda3/pkgs/jedi-0.19.2-py313h06a4308_0/lib/python3.13/site-packages/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+/home/rodrigo-romero/anaconda3/pkgs/sympy-1.13.3-py313h06a4308_1/lib/python3.13/site-packages/sympy/this.py
+/home/rodrigo-romero/.vscode-oss/extensions/ms-python.python-2025.16.0-universal/python_files/lib/jedilsp/jedi/third_party/typeshed/stdlib/2and3/this.pyi
+/home/rodrigo-romero/Documentos/copia-porta/portafolio-RRomeroVillanueva/src/this.py
 \end{lstlisting}
+Como vemos, se obtuvo varios resultados, esto es debido a que varias librerías contienen este \emph{easter egg}, cumpliendo normalmente la misma función de imprimir el escrito, pero difieren en cada caso el proceso, por ejemplo, algunos simplemente hacen un \emph{string} que se imprime con un \lstinline{print}. 
 
-
-Como vemos, obtenemos varios resultados, sin embargo el archivo que buscamos es el que explicitame se escribe 
-por nombre como "this.py", que al contener el zen de Python, debería estar contenido en una parte general, y además su 
-contenido sería el zen de python cifrado, entonces el archivo correcto debe ser el siguiente:
-
+El archivo a analizar es el que explícitamente se escribe 
+por nombre como 'this.py', concretamente una versión con un proceso especial y muy popular del \emph{easter egg}, en la cual al importar el archivo y ejecutar \lstinline{print(this.s)} y \lstinline{print(this.d)}, se imprime un escrito cifrado y un diccionario respectivamente. Normalmente, esta versión está es ubicada en las carpetas principales de la versión de Python instalada, en nuestro caso sería el siguiente:
 \begin{lstlisting}
 ./anaconda3/lib/python3.13/this.py
 \end{lstlisting}
@@ -109,39 +105,69 @@ for c in (65, 97):
 print("".join([d.get(c, c) for c in s]))
 
 \end{lstlisting}
-por lo que se comprueba es que el archivo "this.py" que buscamos.
-\section{Análisis}
-Lo primero que podemos ver es una variable s que es un string que contiene el zen de python, 
-codificado con las letras cambiadas. Lo siguiente es una variable “d” que por los dos corchetes vacíos, 
-se volvería un diccionario vacío, el cual sería como una lista de pares entre una clave y un valor asociado 
-a esta clave, el cual se le puede ir agregando estos pares de datos.
+por lo que se comprueba que es el archivo 'this.py' que buscamos.
+\section{Análisis del código}
+Lo primero que se puede notar, es la variable \lstinline{s} que es un \emph{string} que contiene el texto del \textbf{Zen de Python} cifrado. Este cifrado utiliza el algoritmo \textbf{ROT13} (rotar 13 posiciones), un cifrado César simple que sustituye una letra por la que está 13 posiciones delante en el alfabeto \cite{schneier1996}. Luego en el código:
+\begin{lstlisting}[firstnumber=17]
+d = {}
+for c in (65, 97):
+\end{lstlisting}
+Se inicializa un diccionario vacío \lstinline{d}, que sería una lista de pares entre una clave y un valor asociado 
+a esta clave.
 
-Luego tenemos un ciclo for con 2 valores de c, que son el 65 y el 97, estos números son elegidos ya que 
-cada letra o símbolo en LaTex tiene un valor numérico en ASCII, las letras con estos valores en específico son 
-el la letra "A" y la letra "a" respectivamente, que son las que inician las respectivas listas de letras mayusculas 
-y minusculas. Luego, dentro de este ciclo for se hace otro ciclo con 26 números del 0 al 25, y dentro de este 
-lo que se hace es que se le agrega a la variable d, claves con valores, siendo la izquierda las claves y a la derecha 
-sus valores. Las claves se definen con el comando "chr()", el cual toma los valores numéricos que están dentro de él, 
-para transformarlos en las respectivas letras o símbolos asociados en ASCII, siendo aquí "i +c" el abecedario. 
-Para el caso de los valores, este puede ser un string, que se obtiene otra vez con el comando “chr”, pero ahora con 
-"(i+13) \% 26 +c", el cual “i+13” son lo valores del alfabeto traslados 13 posiciones, por ejemplo si i=A, i+13=N, 
-esto es debido a que si nos fijamos en la variable s y la comparamos con el Zen de Python, los espacios y tamaños de 
-cada palabra son los mismos, y es que este escrito tiene las letras cambiadas por las que estan 13 posiciones a atrás 
-con las originales en el alfabeto.Ahora bien, debido a que en el ciclo for, "i+13" va tomar valores mayores a 26 que es 
-la cantidad de letras del alfabeto, siendo que en ASCII esos valores son otros símbolos, para que se mantenga dentro del 
-alfabeto se utiliza el " \% 26", que lo que hace es sacar el residuo entre i+13 y el 26, de esta forma si i+13 es mayor a 
-26, vuelve al inicio del alfabeto, y luego se le suma c para obtener así el alfabeto en mayuscula y minuscula.
+El ciclo \lstinline{for} itera \lstinline{c} sobre la tupla \lstinline{(65, 97)}. Estos números no son aleatorios; corresponden a los valores \textbf{ASCII} de la letra 'A' (mayúscula) y la letra 'a' (minúscula) respectivamente \cite{ascii_ref}. Esto permite generar las reglas de descifrado para ambos casos.
+
+
+ Luego, dentro de este ciclo for:
+\begin{lstlisting}[firstnumber=19]
+    for i in range(26):
+        d[chr(i+c)] = chr((i+13) % 26 + c)
+\end{lstlisting}
+ se hace otro ciclo iterando \lstinline{i} del 0 al 25 (las 26 letras del alfabeto inglés), y dentro de este:
+
+Se le agrega a la variable \lstinline, claves con valores, siendo la izquierda las claves y a la derecha 
+sus valores. Las claves se definen con el comando \lstinline{chr()}, que toma los valores numéricos que están dentro de él, 
+para transformarlos en las respectivas letras o símbolos asociados en \textbf{ASCII}, siendo aquí \lstinline{i +c} el abecedario. 
+
+Para el caso de los valores, este puede ser un \emph{string}, que se obtiene otra vez con el comando \lstinline{chr}, pero ahora con 
+\lstinline{(i+13) \% 26 +c}, el cual \lstinline{i+13} son los valores del alfabeto traslados 13 posiciones.
+
+ De esta forma, cuando al diccionario \lstinline{d} se itera con alguna letra como la 'A', entregará la letra que está a 13 posiciones adelante, que sería la 'N':
+\begin{lstlisting}
+d['A']='N'
+\end{lstlisting}  
+Esto se debe a que para decodificar el cifrado 	\textbf{ROT13}, que es el que tiene la variable \lstinline{s}, se aplica el mismo cifrado, o sea rotar las letras 13 posiciones adelante (esto es aplicable solo al alfabeto latino al ser de 26 letras).
+
+
+Ahora bien, debido a que en el ciclo for, \lstinline{i+13} va a iterar valores mayores a 26 que es 
+la cantidad de letras del alfabeto, siendo que en 	\textbf{ASCII} esos valores son otros símbolos. Por ejemplo, para \lstinline{i+13=27}, que sería el caso de la letra N:
+\begin{lstlisting}
+d['N']='['
+\end{lstlisting}
+para que se mantenga dentro del 
+alfabeto, se utiliza el código \lstinline{(i+13) \% 26}, que lo que hace es sacar el residuo entre \lstinline{i+13} y el \lstinline{26}, de esta forma si \lstinline{i+13} es mayor a 
+26, vuelve al inicio del alfabeto. Entonces para el caso anterior de la letra N, ahora sería: 
+\begin{lstlisting}
+d['N']='A'
+\end{lstlisting}
+Finalmente se le suma \lstinline{c} para obtener así se aplique las iteraciones desde el inicio de los dos alfabetos en mayúscula y en minúscula en 	\textbf{ASCII}.
 
 \medskip
 
-Así obtenemos en la variable d, un diccionario en el cual tiene de claves, el alfabeto en mayúscula y luego en minúscula, 
-y cada clave con un valor que serían en conjunto las letras, 13 posiciones después de cada clave.Con este diccionario 
-podemos arreglar el string “s”, con la última línea del archivo, el cual imprime un string arraigado a un ciclo for. 
-En este ciclo, lo que hace es que a un string vacío se le agrega string de una letra, esto gracias al argumento".join" 
-que concatena string que pueden ser en un ciclo, que sería aquí, toda letra de la variable s, en la cual se le intercambia 
-con el valor respectivo en el diccionario d, con la función" d.get[c,c]" la cual lo que hace es que revisa que clave tiene, 
-en este caso las letras de s, y produce su respectivo valor, produciendo así que se genere en el print, el zen de python 
-decodificado:
+Así obtenemos en la variable \lstinline{d}, un diccionario que contiene de claves, el alfabeto en mayúscula y luego en minúscula, 
+y cada clave con un valor que serían en conjunto las letras, 13 posiciones después de cada clave. Con este diccionario 
+se puede arreglar el \emph{string} \lstinline{s}, con la última línea del archivo:
+\begin{lstlisting}[firstnumber=23]
+print("".join([d.get(c, c) for c in s]))
+\end{lstlisting}
+Que desglosarlo desde su interior se tiene  \lstinline{[... for c in s]}, que itera cada carácter \lstinline{c} del \emph{string} \lstinline{s}, incluyendo espacios, puntos y comas.
+
+Luego, en cada iteración se ejecuta \lstinline{d.get(c, c)}, que busca el carácter \lstinline{c} en el diccionario \lstinline{d}. Si existe dentro de este (es una letra), devuelve el carácter de \lstinline{d[c]}. Si no existe (es un espacio, punto o guion), devuelve el mismo carácter \lstinline{c} sin cambios. Por ejemplo, el resultado de \lstinline{d.get(c, c)} para \lstinline{c}, un carácter de la palabra 'Ornhgvshy', el resultado es la lista \lstinline{['B', 'e', 'a', 'u', 't', 'i', 'f', 'u', 'l']}. De esta forma se genera una lista de \emph{strings} de cada carácter del manifiesto decodificado por separado.
+
+Todo esto se junta con \lstinline{"".join([...])}, donde su función es tomar como argumento una lista de \emph{strings}, y los concatena en un solo elemento, en este caso al tener \lstinline{''}, se concatenan directamente (con \lstinline{' '} los concatena entre espacios). Por ejemplo \lstinline{''.join(['H', 'o', 'l', 'a'])} daría como resultado el \emph{string} \lstinline{'Hola'}.
+
+De esta forma las lista de caracteres del escrito decodificado, se convierte en un solo \emph{string} que es imprimido, dando como resultado, el \textbf{Zen de Python}. Resultando finalmente al ejecutar el archivo, como las otras versiones de este \emph{easter egg}:
+
 
 \begin{lstlisting}
 (base) [rodrigo-romero@archlinux ~]$ python /home/rodrigo-romero/anaconda3/lib/python3.13/this.py
@@ -168,22 +194,15 @@ If the implementation is easy to explain, it may be a good idea.
 Namespaces are one honking great idea -- let's do more of those!
 
 \end{lstlisting}
-\section{conclusion}
+\section{Conclusión}
 
-Existen varios medios en la terminal para encontrar archivos, algunos más eficientes que otros, 
-siendo en este caso utilizando un pipe con el comando "find" y el comando "grep". Además que se puede comprender 
-que el archivo "this.py" toma una version del zen de python codificado con las cambiadas por las que estarían 13 
-posiciones detrás de las correctas(siendo este un tipo de codificación llamada ROT13), y a través de un diccionario 
-que toma letras de un string por la que este 13 posiciones después de la original, se imprime un string nuevo 
-concatenando letra por letra el string desencriptado por el diccionario.
+Existen varios medios en la terminal para encontrar archivos, algunos más eficientes que otros dependiendo del contexto, siendo en este caso, utilizando un pipe con el comando 'find' y el comando 'grep'. Además que el \emph{easter egg} 'this.py' tiene varias versiones dependiendo de las librerías, y la más conocida que normalmente viene instalada con Python, toma una versión del \textbf{Zen de Python} codificado con el cifrado \textbf{ROT13}, y a través de un diccionario que hace este tipo de cifrado a la inversa, se genera una lista de cada carácter desencriptado y de esta forma ser 
+concatenados letra por letra en un solo \emph{string}, para imprimir el \textbf{Zen de Python} descodificado, demostrando así las capacidades de escribir código de forma \textbf{Pitónica}.
 
 \section{Agradecimientos}
 
-Este capítulo fue escrito casi en su totalidad por Rodrigo Romero, Manuel Ancao participo parcialmente en esta
-actividad mientras trabajaba en el capítulo 2 y 3 de este portafolio. Rodrigo Romero agradece a la computadora 
-que le ayudó al momento de realizar el desarrollo de esta sección de este portafolio, mientras que Manuel Ancao agradece
-a Rodrigo Romero por realizar su aporte en este capítulo a pesar de las adversidades que se presentaron.
-
+Este capítulo fue escrito casi en su totalidad por Rodrigo Romero en el código utilizado para el método y el análisis,junto a Manuel Ancao encargándose en la corrección y redacción del escrito final en mientras trabajaba en el capítulo 2 y 3 de este portafolio. Rodrigo Romero agradece a la computadora 
+que le ayudó al momento de realizar el desarrollo de esta sección de este portafolio. en este capítulo, se utilizó la IA Gemini, para hacer correcciones de ortografía.
 
 
 

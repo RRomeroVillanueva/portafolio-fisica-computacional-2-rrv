@@ -14,8 +14,8 @@
 \hfill \textbf{Fecha de la actividad:} 10 de diciembre de 2025
 
 El método de mínimos cuadrados es un procedimiento numérico utilizado para ajustar un modelo matemático con parámetros desconocidos a un conjunto de datos experimentales. Para ello, este método trata de minimizar el error cuadrático ($\chi ^2$), que es una función que se puede definir de la siguiente forma:
-\begin{equation}
-\chi ^2 = \sum _i ^n (y_i - f(x_i,\beta_i))^2
+\begin{equation}\label{ecer}
+\chi ^2 = \sum _i ^n (y_i - f(x_i,\beta_i))^2.
 \end{equation}
 Con $y_i$ como los valores de salida de los datos reales, $f(x_i,\beta_i)$ es la función del modelo evaluada en los puntos de entrada de los datos reales. Los coeficientes de la función, representados por $\beta$, se varían para minimizar $\chi ^2$. Esta ecuación es la versión generalizada para cualquier función.
 
@@ -26,16 +26,25 @@ El objetivo de este capítulo es aplicar el método de mínimos cuadrados con un
 En primer lugar, los datos utilizados serán los del archivo de datos \href{https://gml.noaa.gov/webdata/ccgg/trends/co2/co2_mm_mlo.txt}{Mauna Loa}. Para estudiar la tendencia actual, se extraen los valores de los últimos 5 años, con el siguiente código: 
 \begin{lstlisting}[language=Python]
 datos=np.genfromtxt('co2_mm_mlo.txt')
-datosin=datos[-60:,]
+def intaños(t,datos,atras):
+	inicio=max(t)-atras
+	sca=t>=inicio
+	return datos[sca,2] , datos[sca,3]
 \end{lstlisting}
-Inicialmente, la variable \lstinline{datos} almacena todo el contenido del archivo. Posteriormente, se define la variable \lstinline{datosin} seleccionando únicamente las últimas 60 filas, que corresponde a los últimos 5 años ya que hay una frecuencia de 12 mediciones(mensuales) por año. Al graficar los datos del tiempo de \lstinline{datos} con los valores de los niveles promedio de cada mes de $CO_2$ en la atmósfera, y graficar el del intervalo de 5 años, se obtienen los gráficos \ref{gco2t} y \ref{gsd2t} respectivamente.
+Inicialmente, la variable \lstinline{datos} almacena todo el contenido del archivo. Posteriormente, se define la función \lstinline{intaños}, la cual toma de valores de entrada, \lstinline{t} como la variable de tiempo en que se quiere filtrar, \lstinline{datos} que seria los datos asociados al tiempo \lstinline{t}, u finalmente la variable \lstinline{atras} que seria la cantidad de tiempo que se quiere trabajar desde la actualidad hacia el pasado(en este caso cinco años).
+
+Dentro de esta función se define la variable \lstinline{inicio}, con la diferencia del valor máximo de \lstinline{t}, que seria el mas reciente, y con la variable \lstinline{atras}. Con esta variable, se define desde que punto empieza el intervalo de tiempo, de esta forma, se define la variable \lstinline{sca} como el intervalo de los valores de  \lstinline{t} mayores o iguales a \lstinline{inicio}. Así, la función retorna la variable de tiempo del intervalo, y el de los valores de los niveles promedio de $CO2$ asociados. De esta forma, se aplica la funcion para el caso del intervalo de los últimos 5 años:
+\begin{lstlisting}
+t,y=intaños(datos[:,2],datos,5)
+\end{lstlisting}
+ Con \lstinline{t} como el tiempo y \lstinline{y} los valores de $CO2$. Al graficar los datos del tiempo de \lstinline{datos} con los valores de los niveles promedio de cada mes de $CO_2$ en la atmósfera, y graficar el del intervalo de 5 años, se obtienen los gráficos de la figura \ref{gsd2t}.
 %y con un ciclo for se revisa si la diferencia del último dato y el de $n$ pasos atrás da un valor mayor a 5. Entonces, al encontrar este caso, se define la variable \lstinline{datosin}, que contendría los últimos $n-1$ datos (valores desde la posición \lstinline{-n+1} para adelante), que serían equivalentes a los 5 años, y finalmente se termina esta búsqueda con el comando break.
 
 Ahora, el modelo que se ajustará a los datos es el siguiente:
 \begin{align} \label{econ1}
 f(\tau)=p_0 + \sum _{n=1}^N [p_n \tau ^n +c_n \cos (2\pi n \tau) + s_n \sin (2\pi n \tau)], \qquad \qquad N = 3.
 \end{align}
-Esta es una función de los niveles de $CO_2$ con respecto al tiempo. La elección de esta función se debe a cómo se comportan los datos. Como se puede ver en el gráfico \ref{gco2t}, los niveles de $CO_2$ aumentan con el tiempo, a una velocidad mayor, y un tipo de función que sirve para estos casos es:
+Esta es una función de los niveles de $CO_2$ con respecto al tiempo. La elección de esta función se debe a cómo se comportan los datos. Como se puede ver en el primer gráfico de \ref{gsd2t}, los niveles de $CO_2$ aumentan con el tiempo, a una velocidad mayor, y un tipo de función que sirve para estos casos es:
 \begin{equation}
 g(t)=p_0+p_1t+p_2 t^2+p_3t^3.
 \end{equation}
@@ -50,19 +59,25 @@ Cabe notar que, con los valores de tiempo que tenemos, que son relativamente gra
 \tau=2\frac{(t-\langle t \rangle)}{t_{max}-t_{min}},
 \end{equation}
 siendo $t_{max}$ y $t_{min}$ el tiempo máximo y mínimo del intervalo de tiempo que trabajamos respectivamente, $\langle t \rangle$ el promedio del tiempo máximo y el mínimo. Así, al trabajar el modelo con respecto a $\tau$, es más sencillo el cálculo aplicado en código.
- 
-\begin{figure}
-	\includegraphics[width=0.8\linewidth]{img/Tarea_4_p2/grafsc.pdf}
-	\caption{Gráfico de niveles promedio de $CO_2$ en la atmósfera con respecto al tiempo, en el periodo de 1958 hasta la actualidad.  \label{gco2t}}
+ \begin{figure}
+    \centering
+\begin{minipage}{0.45\textwidth}
+	\centering
+    \includegraphics[scale=0.5]{img/Tarea_4_p2/grafsc.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[scale=0.5]{img/Tarea_4_p2/grdatos.pdf}
+
+\end{minipage}
+\caption{Gráficos de niveles promedio de $CO_2$ en la atmósfera con respecto al tiempo, en el intervalo de 1958 hasta la actualidad(izquierda) y de los ultimos 5 años (derecha)}. \label{gsd2t} 
 \end{figure}
-\begin{figure}
-	\includegraphics[width=0.8\linewidth]{img/Tarea_4_p2/grdatos.pdf}
-	\caption{Gráfico de niveles promedio de $CO_2$ en la atmósfera con respecto al tiempo, en los últimos cinco años. \label{gsd2t} }
-\end{figure}
+
+
 \section{Aplicación en código}
 Para poder hacer el ajuste del modelo, primero se tiene que obtener los valores de $\tau$ en nuestro intervalo de los últimos 5 años; para ello se ejecuta el siguiente código:
 \begin{lstlisting}[language=Python]
-t=datosin[:,2]
 tmx=max(t)
 tmn=min(t)
 tmed=(tmn+tmx)/2
@@ -70,61 +85,112 @@ tau=2*(t-tmed)/(tmx-tmn)
 \end{lstlisting}
 Que es una aplicación directa de las definiciones anteriores para $\tau$.
 
-%Para nuestra aplicación del Método de Mínimos Cuadrados, se utilizará de la librería \lstinline{scipy.optimize} de Python la función \lstinline{curve fit}, que se encarga directamente de optimizar los parámetros para minimizar el error cuadrático, tomando como datos de entrada una función definida con su variable independiente y sus coeficientes a ajustar, los valores en que se evalúa en 'x', que en nuestro caso serían $\tau$, y los valores en 'y', que serían los niveles promedios de $CO_2$. Esta función entrega principalmente 2 arreglos; el primero contiene los coeficientes del ajuste y el segundo contiene la varianza que no se utilizará para este capítulo. 
-Para nuestra aplicación del método de mínimos cuadrados, se utilizará la función \lstinline{np.linalg.lstsq}, cuyos valores de entrada son una matriz de las funciones que componen el modelo evaluadas en los valores en $x$, los valores $y$, y ejecuta el proceso de mínimos cuadrados entregando entre otras variables, los coeficientes del ajuste.
-Entonces en Python, se utiliza el siguiente código para nuestro método:
-\begin{lstlisting}[language=Python]
-class Fiteomcg:
-    def __init__(self, X, Y, base):
-        self.base = base
-        
-        A = np.column_stack([func(X) for func in base])
-        
-        self.coef, _, _, _ = np.linalg.lstsq(A, Y, rcond=None)
-\end{lstlisting}
-Se define la clase \lstinline{GealLinealFit} en el cual, su \lstinline{__init__} recibe los argumentos: \lstinline{X} para los valores que se evalúan en el modelo, \lstinline{Y} como los datos reales en $y$ y \lstinline{base} que contiene las funciones del modelo. De estos elementos se construye la matriz \lstinline{A}. De esta forma, se evalúa \lstinline{np.linalg.lstsq} con la matriz \lstinline{A} y los valores \lstinline{Y}, con el argumento \lstinline{rcond=None} para evitar problemas con \lstinline{numpy}. Del arreglo de diferentes elementos que entrega la función, se guarda en la variable \lstinline{self.coef}, el primer elemento que es el arreglo de todos los coeficientes.
-Finalmente se define el \lstinline{__call__} de la siguiente forma:
-\begin{lstlisting}[language=Python]
-    def __call__(self, x):
-        return sum(c * func(x) for c, func in zip(self.coef, self.base))
-\end{lstlisting}
-El cual retorna todos los valores del modelo ajustado evaluando la variable \lstinline{x}.
+Para nuestra aplicación del método de mínimos cuadrados, tomando en cuenta que un caso de coeficientes lineales, se utilizará la ecuación matricial asociada a la derivada de \eqref{ecer}, demostrada en clase (\cite{apunteclase}):
+\begin{equation}\label{gmat}
+(G^T G)a=G^T b.
+\end{equation}
+Esta es una representación de la función para cada punto, donde $G$ es una matriz de diseño , en la cual contiene en cada fila los términos de la función del modelo evaluados por cada $\tau$, donde cada columna es un contiene un termino. Por ejemplo, la columna uno tendría todos los valores de $p_0$ de cada $\tau$, que al ser solo un coeficiente constante, que se puede tomar como $p_0 times 1$,  solo habría valores de $1$ en el columna. Por otro la do la columna dos tendría los casos evaluados de $\tau^n$ para $n=1$. Esta matriz tendría las dimensiones de $[cantidad de coeficientes]\times [cantidad de \tau]$. 
 
-Ahora, para aplicar este código al modelo, debemos definir la variable \lstinline{base} con todas las funciones del modelo, de la siguiente forma:
+También esta $G^T$ que seria la matriz transpuesta de $G$, luego termino $a$ que seria la matriz de una columna de los coeficientes de la función para el caso del error cuadrado mínimo, que son los que se quiere conocer. Y finalmente esta el termino $b$ que seria los valores reales obtenidos de , en este caso, los niveles promedio de $CO2$.
+
+Ahora bien, hay que notar que la matriz resultante de $G^T G$ es un matriz invertible (\cite{ }), entonces al caso de \eqref{gmat} multiplicando el inverso de $G^T$ seria:
+\begin{align}
+(G^T G)^{-1}(G^T G)a=(G^T G)^{-1}G^T b, \\
+a=(G^T G)^{-1}G^T b.
+\end{align} 
+De esta forma, se puede calcular los coeficientes de \eqref{econ1} para el caso en que el error cuadrado sea mínimo, logrando así obtener el modelo ajustado para nuestros datos.
+
+Lo primero que se tiene que hacer es calcular la matriz $G$, entonces en Python, se utiliza el siguiente código:
 \begin{lstlisting}[language=Python]
-bases = [lambda t: np.ones_like(t)]
-for n in range(1, 4):
-    bases.append(lambda t, n=n: t**n)
-    bases.append(lambda t, n=n: np.cos(2*np.pi*n*t))
-    bases.append(lambda t, n=n: np.sin(2*np.pi*n*t))
+def gcal(tau,N):
+	g=np.zeros((len(tau),N*3+1))
+	g[:,0]+=1
+	for n in np.arange(1,N+1):
+		npol=tau**n
+		ncos=np.cos(2*np.pi*n*tau)
+		nsin=np.sin(2*np.pi*n*tau)
+		g[:,(n-1)*3+1]=npol
+		g[:,(n-1)*3+2]=ncos
+		g[:,(n-1)*3+3]=nsin
+	return g
 \end{lstlisting}
-Primero se define el arreglo \lstinline{bases} que en principio contiene lo que representaría la variable $p_0$, luego en un ciclo \lstinline{for}, con \lstinline{n} de 1 hasta 3, se agrega a \lstinline{bases} en cada ciclo, la función $t^n$, la función $\cos(2\pi n t)$ y la función $\sin(2\pi n t)$, de esta forma el arreglo contiene todas la bases. Entonces, se aplica a \lstinline{Fiteomcg}, los valores $\tau$, los valores asociados de los niveles de $CO_2$(\lstinline{datosin[:3]}) y nuestro arreglo con las bases del modelo:
+Se define la función \lstinline{gcal} en el cual, recibe los argumentos de entrada: \lstinline{tau} para los valores en que se evaluá el modelo, \lstinline{N} como el valor $N$ máximo de la sumatoria de \eqref{econ1} y  que representaría el grado del modelo(en este caso $N=3$). 
+
+
+De estos elementos se construye la matriz \lstinline{g}, primero definiendo su forma  con la linea:
+\begin{lstlisting}
+	g=np.zeros((len(tau),N*3+1))
+\end{lstlisting}
+Con la cantidad de filas determinada por la cantidad de valores $\tau$(\lstinline{len(tau)}), y la cantidad de columna con el numero de términos o funciones que contiene \eqref{econ1}, que seria \lstinline{N*3+1} ya que en la sumatoria hay 3 funciones por cada $n$, mas la constante $p_0$. 
+
+Luego se empieza a agregar los datos evaluados de cada términos de \eqref{econ1} sin los coeficientes, a través de las lineas:
+\begin{lstlisting}
+	g[:,0]+=1
+	for n in np.arange(1,N+1):
+		npol=tau**n
+		ncos=np.cos(2*np.pi*n*tau)
+		nsin=np.sin(2*np.pi*n*tau)
+		g[:,(n-1)*3+1]=npol
+		g[:,(n-1)*3+2]=ncos
+		g[:,(n-1)*3+3]=nsin
+\end{lstlisting} 
+Con la primera linea dando los valores para $p_0$ que como se había mencionado anteriormente, seria en la primera columna con solo valores $1$.
+
+Luego para los demás términos, se trabaja en un ciclo for, para \lstinline{n} dentro del intervalo $[1,N]$, donde en cada iteración se define los arreglos \lstinline{npol} ($\tau^n$), \lstinline{ncos}($\cos (2\pi n \tau)$) y \lstinline{nsin}($\sin (2\pi n \tau)$), que contienen sus respectivas funciones evaluadas para todos los casos de \lstinline{tau}, para así agregar estos arreglos como columnas de \lstinline{g}. De esta modo, con cada iteración se completa la matriz, y así la función \lstinline{gcal} devuelve \lstinline{g}.
+
+Ahora, simplemente se define nuestra matriz $G$ y su transpuesta con la siguiente linea:
 \begin{lstlisting}[language=Python]
-modelo = Fiteomcg(tau, datosin[:,3], bases)
+g=gcal(tau,3)
+gtranspuesta=g.T
 \end{lstlisting}
+Aplicando la función a los valores \lstinline{tau} y con \lstinline{N=3}, y la transpuesta se obtiene con la función \lstinline{.T} aplicada en \lstinline{g}.
+
+Ahora se calcula la inversa de $G^T G$ a través de la función \lstinline{np.linalg.inv} que toma de entrada una matriz cuadrada, y devuelve si es posible, su inversa:
+
+\begin{lstlisting}[language=Python]
+inversa=np.linalg.inv(gtranspuesta @ g)
+\end{lstlisting}
+El símbolo \lstinline{@} es para ejecutar el producto de dos matrices.
+
+Finalmente se calcula $G^T b$, y así calcular los coeficientes del ajuste:
+\begin{lstlisting}
+gy= gtranspuesta @ y
+coef= inversa @ gy
+p0,p1,c1,s1,p2,c2,p3,s2,c3,s3=coef
+\end{lstlisting}
+con \lstinline{gy} representando $G^T b$( en este caso \lstinline{y} es $b$), \lstinline{coef} el arreglo de una columna de los coeficientes, que luego se definen por separado.
+
+
 Así, se obtiene los coeficientes con la siguiente línea de código:
 \begin{lstlisting}[language=Python]
 cof=modelo.coef
 \end{lstlisting}
-De esta forma, los coeficientes del ajuste(resultados directos de python) de nuestro modelo son:
-\begin{align*}
-p_0 &= 4.21056150 \times 10^{2}, & \quad
-c_1 &= -1.72458458 \times 10^{-1}, & \quad
-s_1 &= -3.91316277 \times 10^{-1}, \\
-p_1 &= 8.83582794, & 
-c_2 &= 1.16984806 \times 10^{-1}, & 
-s_2 &= -3.60102270 \times 10^{-1}, \\
-p_2 &= 9.33506793 \times 10^{-1}, & 
-c_3 &= -2.08182911 \times 10^{-1}, & 
-s_3 &= 1.12532102 \times 10^{-1}, \\
-p_3 &= -4.24299291.
-\end{align*}
+De esta forma, los coeficientes del ajuste(resultados directos de python) de nuestro modelo son los mostrados en la tabla de
+
+\begin{table}[h!]
+    \centering
+    \renewcommand{\arraystretch}{1.3} % Da un poco más de espacio vertical
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+    \textbf{Orden ($n$)} & \textbf{Polinomial ($p_n$)} & \textbf{Coseno ($c_n$)} & \textbf{Seno ($s_n$)} \\ \hline
+    0 & $4.20975313 \times 10^{2}$ & --- & --- \\ \hline
+    1 & $8.39005705$ & $-2.36688097\times 10^{-1}$ & $-2.03957847\times 10^{-1}$ \\ \hline
+    2 & $7.81697099 \times 10^{-1}$ & $-8.73250486 \times 10^{-2}$ & $-9.84883860 \times 10^{-2}$ \\ \hline
+    3 & $-3.01850065$ & $-8.44165599 \times 10^{-2}$ & $1.37553593 \times 10^{-2}$ \\ \hline
+    \end{tabular}
+ \caption{Coeficientes obtenidos del ajuste por mínimos cuadrados para el modelo definido en la ecuación \eqref{econ1}.  \label{tab:coef_ajuste}}
+\end{table}
+Finalmente, para obtener los valores del modelo ajustado sobre $\tau$ se utiliza el siguiente código:
+\begin{lstlisting}
+y_estim=g @ coef
+\end{lstlisting}
 
 Con todos los datos obtenidos, se puede graficar el ajuste junto a los datos con el tiempo normalizado($\tau$) de esta forma:
 \begin{lstlisting}[language=Python]
-plt.plot(tau,datosin[:,3],'o',label='puntos de datos')
+plt.plot(tau,y,'o',label='puntos de datos reales')
 plt.plot(tau, modelo(tau), label='Ajuste del modelo')
 \end{lstlisting}
+Dando como resultado el grafico de la figura \ref{extrapol}(izquierda)
 \section{Análisis y Extrapolación}
 Para comprobar qué tan bien se ajusta el modelo a los puntos, se tiene que analizar su error cuadrático medio. Para ello se aplica la siguiente definición:
 \begin{equation}
@@ -134,32 +200,55 @@ donde $y_i$ representa los valores reales de los niveles promedio de $CO_2$, $f(
 
 La definición del error cuadrático medio se aplica en código de esta forma:
 \begin{lstlisting}[language=Python]
-residuo=datosin[:,3]-modelo(tau)
+residuo=y-y_estim
 erpr=np.mean(residuo**2)
 \end{lstlisting} 
-El resultado de este código es que el error cuadrático promedio es de aproximadamente $4.4001[(ppm)^2]$. Tomando en cuenta este valor y el gráfico \ref{grajuste}, el modelo logra seguir la tendencia de los datos, pero no sigue correctamente su forma sinusoidal, lo cual hace que se pierda el seguimiento de las variaciones de los niveles de $CO_2$ dentro de cada año.
+El resultado de este código es que el error cuadrático promedio es de aproximadamente $4.6032[(ppm)^2]$. Tomando en cuenta este valor y el gráfico de la figura\ref{extrapol}(izquierda), el modelo logra seguir la tendencia general de los datos, pero no sigue correctamente su forma sinusoidal, siendo que si se compara el error cuadrático promedio con la amplitud de onda de los datos(tomando de referencia la escala en el grafico de la izquierda de la figura \ref{extrapol}), se nota que son valores cercanos, lo cual hace que se pierda el seguimiento de las variaciones de los niveles de $CO_2$ dentro de cada año.
 
-Posteriormente, se extrapola el modelo hacia el pasado hasta 1970 para evaluar su capacidad predictiva. Para ello, se extiende el dominio de datos de $t$ a los últimos 660 datos(equivalente a 1970) y recalculando la variable normalizada $\tau$, utilizando los mismos parámetros del ajuste anterior, como se muestra en el siguiente código:
+ Esto puede deberse por la frecuencia de los datos, ya que en el grafico de la figura \ref{extrapol}(izquierda), se puede notar que transcurren cinco ciclos en los datos reales, sin embargo en el intervalo de $\tau$ es de $[-1,1]$, y para las funciones trigonométricas del modelo, como $\cos (2\pi n \tau)$, para $n=1$ se completan dos ciclos, en $n=2$ se completan cuatro y en $n=3$ son seis ciclos. El problema viene que ninguno de estas funciones del modelo tiene frecuencia de cinco ciclos, entonces el modelo falla en intentar ajustarse a los datos, provocando que al sumarse las funciones de cuatro ciclos con las de seis ciclos para aproximarse a la frecuencia de cinco ciclos, se genere interferencia entre ellas y en consecuencia error del modelo. 
+
+Posteriormente, se extrapola el modelo hacia el pasado hasta 1970 para evaluar su capacidad predictiva. Para ello, se extiende el dominio de datos de $t$ a los últimos 55 años(equivalente a 1970) y recalculando la variable normalizada $\tau$, y en consecuencia la matriz $G$ utilizando los mismos parámetros del ajuste anterior, como se muestra en el siguiente código:
 \begin{lstlisting}[language=Python]
-t=datos[-660:,2]
-tau1=2*(t-tmed)/(tmx-tmn)
-plt.scatter(tau1,datos[-660:,3],marker='*',s=30,label='Puntos de datos reales')
-plt.plot(tau1,modelo(tau1),color='orange',label='Extrapolación de modelo ajustado')
-\end{lstlisting}
-Así se obtienen los resultados del gráfico \ref{extrapol}. 
+t,y=intaños(datos[:,2],datos,55)
 
-Al observar la extrapolación hacia 1970 de \ref{extrapol}, el modelo deja de seguir los datos reales surgiendo un aumento abrupto de los niveles de $CO_2$, lo cual contradice la tendencia general de los datos reales que es decreciente a un paso menor.
+tau1=2*(t-tmed)/(tmx-tmn)
+g_ext=gcal(tau1,3)
+y_ext= g_ext @ coef
+\end{lstlisting}
+Así se obtienen los resultados del gráfico de la figura \ref{extrapol}(derecha). 
+
+Al observar la extrapolación hacia 1970 de la figura \ref{extrapol}(derecha), el modelo deja de seguir los datos reales surgiendo un aumento abrupto de los niveles de $CO_2$, lo cual contradice la tendencia general de los datos reales que es decreciente a un paso menor.
+
+Esto puede deberse a los términos de polinomio del modelo, mas concretamente por $p_3 \tau^3$. Ya que en el ajuste, $p_3$ dio un valor negativo menor que $-1$, y al extrapolar hacia el pasado los datos, se evalúan valores negativos menores que $-1$ elevados al cubo, lo que da como resultado, valores positivos muy grandes, que vuelven despreciable los demás términos y el ajuste se dispara hacia arriba. 
+%\begin{figure}
+%	\includegraphics[width=0.8\linewidth]{img/Tarea_4_p2/grajuste.pdf}
+%	\caption{Gráfico de los niveles de $CO_2$ en la %atmósfera en el tiempo normalizado ($\tau$) de los últimos %5 años, junto al modelo ajustado con nuestro código.%\label{grajuste}}
+%\end{figure}
+%\begin{figure}
+%	\includegraphics[width=1.1\linewidth]{img/Tarea_4_p2/EXTRAPOLACION.pdf}
+%	\caption{Gráfico de niveles de $CO_2$ en la atmósfera en el periodo de 1970 hasta la actualidad en el tiempo normalizado $(\tau)$, junto a la extrapolación del modelo ajustado por los valores de los últimos 5 años.\label{extrapol} }
+%\end{figure}
 \begin{figure}
-	\includegraphics[width=0.8\linewidth]{img/Tarea_4_p2/grajuste.pdf}
-	\caption{Gráfico de los niveles de $CO_2$ en la atmósfera en el tiempo normalizado ($\tau$) de los últimos 5 años, junto al modelo ajustado con nuestro código.\label{grajuste}}
-\end{figure}
-\begin{figure}
-	\includegraphics[width=1.1\linewidth]{img/Tarea_4_p2/EXTRAPOLACION.pdf}
-	\caption{Gráfico de niveles de $CO_2$ en la atmósfera en el periodo de 1970 hasta la actualidad en el tiempo normalizado $(\tau)$, junto a la extrapolación del modelo ajustado por los valores de los últimos 5 años.\label{extrapol} }
+    \centering
+\begin{minipage}{0.45\textwidth}
+	\centering
+    \includegraphics[scale=0.44]{img/Tarea_4_p2/grajuste.pdf}
+\end{minipage}
+\hfill
+\begin{minipage}{0.45\textwidth}
+    \centering
+    \includegraphics[scale=0.44]{img/Tarea_4_p2/EXTRAPOLACION.pdf}
+ %   intente hacerlo lo mas grande posible sin que se solapen, pero igual queda un poco pequeño la letra,sorry.
+\end{minipage}
+	\caption{Gráficos de niveles de $CO_2$ en la atmósfera en el tiempo normalizado $(\tau)$, en el periodo de los últimos 5 años con el ajuste del modelo \eqref{econ1} (grafico de la izquierda), y en el periodo de 1970 hasta la actualidad con la extrapolación del modelo ajustado por los valores de los últimos 5 años(grafico de la derecha).\label{extrapol} }
 \end{figure}
 \section{Conclusión}
-El modelo utilizado para hacer el ajuste a los datos del promedio de los niveles de $CO_2$, es coherente con la tendencia general de crecimiento de los datos en los 5 años, pero no logra seguir el comportamiento sinusoidal correctamente, con una amplitud menor y a una frecuencia distinta. Por otro lado, no logra predecir los niveles de $CO_2$ entre 1970 a 2020, que debería ir de forma decreciente, pero a medida que se retrocede en el tiempo, en el modelo predice un aumento erróneo. 
-Esta divergencia del modelo, puede deberse porque los polinomios de alto grado ($t^2$), inducen crecimientos exorbitantes. Para mejorar la extrapolación, es mejor sustituir la base polinomial por funciones más estables para periodos de largo plazo o limitar el grado del polinomio. Finalmente, aunque no se incluyeran los errores experimentales de los datos, este estudio demuestra que el método de mínimos cuadrados  permite capturar la tendencia general del intervalo incluso sin estos datos del error. 
+El modelo utilizado para hacer el ajuste a los datos del promedio de los niveles de $CO_2$, es coherente con la tendencia general de crecimiento de los datos en los últimos 5 años, pero no logra seguir el comportamiento sinusoidal correctamente, debido a que el modelo no contiene funciones de la misma frecuencia de los datos, provocando interferencia entre los términos trigonométricos. Por otro lado, no logra predecir los niveles de $CO_2$ entre 1970 a 2020, que debería ir de forma decreciente, pero a medida que se retrocede en el tiempo, en el modelo predice un aumento erróneo, debido al termino polinómico de $p_3\tau^3$, que hace que sea creciente hacia el pasado. 
+
+Entonces si se quiere hacer un mejor ajuste y extrapolacion, lo mejor seria cambiar las frecuencias de las funciones trigonométricas para que completen cinco ciclos en el intervalo de $\tau$, o cambiar este mismo a un intervalo  de $[-5,5]$. Por otro lado, para que mejore la extrapolacion, se debería de bajar el grado de la parte polinómica del modelo, para que sufra de aumentos abruptos o cambiar este tipo de funciones, por otras que tienden a seguir una forma creciente de la tendencia general de los datos.
+
+Finalmente, cabe notar que, aunque el modelo no logro seguir correctamente los datos o hacer una buena predicción, el método de mínimos cuadrados logra ser efectivo. Siendo que, gracias a este se pudo notar porque no funcionaba el modelo (el coeficiente ajustado $p_3$ por ejemplo), como también por el error cuadrático promedio, que mostró que se perdía la amplitud de la forma sinusoidal de los datos. Y aun así el ajuste, sin tomar en cuenta el error de la medición de los datos, logro seguir la tendencia general de los datos, que normalmente llega a ser un hallazgo importante en el análisis numérico. En este caso, que todavía sigue aumentando a un crecimiento mayor los niveles de $CO2$ en la atmósfera, que puede llegar a ser preocupante para los efectos a largo plazo para el planeta. Lo que demuestra que incluso sin pesar los errores de los datos, el método de mínimos cuadrados logra ser efectivo. 
+ 
 
 \section{Agradecimientos}
 Este capítulo fue trabajado en su mayoría por Rodrigo Romero en la primera escritura y producción del código utilizado, junto a Manuel Ancao en el análisis final, conclusión y la corrección de la redacción y escritura final de este capítulo. Se utilizó la inteligencia artificial Gemini para corregir errores ortográficos. 
