@@ -1,7 +1,5 @@
 \documentclass[../portafolio.tex]{subfiles}
 
-\usepackage{fancyhdr}
-\setlength{\headheight}{24.1638pt}                   
 
 \begin{document}
 
@@ -131,17 +129,21 @@ De esta manera, las ecuaciones \eqref{eq:K1}, \eqref{eq:K2}, \eqref{eq:K3} y \eq
 constituyen la formula explícita del método de Shu y Osher. Luego, a partir de las
 expresiones obtenidas, se puede trasladar este procedimiento a una implementación
 computacional mediante el lenguaje de programación de Python. Así, trabajaremos sobre el siguiente código:
+
 \begin{lstlisting}[language=Python]
-def Shu_Osher(f, r0, t, *args, **kwargs):    
-    r0 = np.asarray(r0)  # Convertir condición inicial a array de NumPy
-    y = np.zeros((t.size, *r0.shape))   # Iniciar array de solución
-    y[0] = r0  # Asignar condición inicial
-    h = np.diff(t)     # Calcular pasos de tiempo
-    for n in range(t.size - 1): # Iteración principal del método
+def Shu_Osher(f, r0, t, *args, **kwargs):
+    r0 = np.asarray(r0)
+    y = np.zeros((t.size, *r0.shape))
+    y[0] = r0  
+    h = np.diff(t)
+    
+    for n in range(t.size - 1):
         K1 = h[n] * f(t[n], y[n], **kwargs)
         K2 = h[n] * f(t[n] + h[n], y[n] + K1, **kwargs)
         K3 = h[n] * f(t[n] + 0.5 * h[n], y[n] + 0.25 * (K1 + K2), **kwargs)
         y[n + 1] = y[n] + (K1 + K2 + 4 * K3) / 6.0
+        if y[n + 1, 1] < 0:
+            return y[:n+1]
     return y
 \end{lstlisting}
 
@@ -155,8 +157,20 @@ $k_3$, luego, el valor de $y_{i+1}$ se obtiene mediante la operación
 señalada en \eqref{eq:yn+1}, garantizándose una aproximación de tercer orden 
 a la solución analítica de la ecuación diferencial. El código 
 implementa operaciones vectorizadas de NumPy y el manejo de parámetros mediante
-las entradas \lstinline|*args| y \lstinline|**kwargs|, permitiéndonos asegurar la robustez y eficiencia
-del código.
+las entradas \lstinline|*args| y \lstinline|**kwargs|, permitiéndonos pasar argumentos de 
+entrada extras para la función \lstinline|Shu_Osher|.
+
+Considerando que posteriormente aplicaremos este método al estudio del movimiento de un 
+proyectil, se ha incorporado una verificación especial: una vez calculado el nuevo punto, 
+se verificará si la coordenada $y_{i+1,1}$ (correspondiente a la altura del proyectil) es 
+menor que cero, lo que nos indica que el proyectil ha impactado contra el suelo. En este caso, 
+la función retornará inmediatamente el arreglo de solución truncado hasta el punto anterior, de 
+esta forma evitaremos el calculo de trayectorias irrelevantes físicamente más allá del impacto 
+del proyectil.
+
+
+
+
 
 \section{Movimiento de un Proyectil con Resistencia del Aire}
 
@@ -166,12 +180,12 @@ siguiente ecuación con sus respectivas condiciones iniciales:
 
 \begin{equation}
 \label{eq:movimiento-proyectil}
-\vec{v}' = \vec{g} - \mu |\vec{v}| \vec{v}, \quad \vec{r}(0) = \vec{r}_0, \quad \vec{v}(0) = \vec{v}_0,
+\vec{v}' = \vec{g} - \mu \lvert\vec{v}\rvert \vec{v}, \quad \vec{r}(0) = \vec{r}_0, \quad \vec{v}(0) = \vec{v}_0,
 \end{equation}
 
 donde $\vec{r}(t)$ y $\vec{v}(t)$ representan la posición y velocidad del proyectil en cierto tiempo $t$, 
 $\vec{g}$ es la aceleración de gravedad y $\mu$ es una constante que indica la magnitud del roce. 
-El término $- \mu |\vec{v}| \vec{v}$ modela la fuerza de roce, la cual depende del cuadrado de la 
+El término $- \mu \lvert\vec{v}\rvert \vec{v}$ modela la fuerza de roce, la cual depende del cuadrado de la 
 rapidez y actúa en dirección opuesta al movimiento. 
 
 \subsection{Análisis Dimensional y Normalización}
@@ -185,27 +199,27 @@ en un problema físico, facilitando significativamente el análisis de este.
 Para poder aplicar este teorema a la ecuación \eqref{eq:movimiento-proyectil}, 
 debemos determinar primero las dimensiones del coeficiente de roce $\mu$. 
 Partiremos de la ecuación de movimiento \eqref{eq:movimiento-proyectil} y 
-analizaremos dimensionamiento cada término. El lado izquierdo de la igualdad
+analizaremos las dimensiones propias de cada término involucrado en esta. El lado izquierdo de la igualdad
 y el término de la aceleración de la gravedad, tienen dimensiones 
 de aceleración: 
 
 \begin{equation}
-\left[\frac{d\vec{v}}{dt}\right] = [\vec{g}] = LT^{-2}.
+\left[\frac{d\vec{v}}{dt}\right] = [\vec{g}] = LT^{-2},
 \end{equation}
 
-Luego, el término en donde la constante $\mu$ esta involucrada,
-también debe poseer dimensiones de aceleración. Tenemos que:
+donde $L$ corresponde a unidades de longitud y $T$ a unidades de tiempo. Luego, el término en donde 
+la constante $\mu$ esta involucrada, también debe poseer dimensiones de aceleración. Tenemos que:
 
 \begin{equation}
     \label{mu-1}
-\left[- \mu \,||\vec{v}||\,\vec{v} \,\right] = LT^{-2}.
+\left[- \mu \,\lvert\vec{v}\rvert\,\vec{v} \,\right] = LT^{-2}.
 \end{equation}
 
 Si desarrollamos el lado izquierdo de la igualdad anterior, obtenemos:
 
 \begin{equation}
     \label{mu-2}
-\left[- \mu \,||\vec{v}||\,\vec{v} \,\right] = [\mu] \cdot [v]^2 = [\mu] \cdot (LT^{-1})^2 = [\mu] \cdot L^2 T^{-2}.
+\left[- \mu \,\lvert\vec{v}\rvert\,\vec{v} \,\right] = [\mu] \cdot [v]^2 = [\mu] \cdot (LT^{-1})^2 = [\mu] \cdot L^2 T^{-2}.
 \end{equation}
 
 Finalmente, si reemplazamos \eqref{mu-2} en \eqref{mu-1} podemos determinar las dimensiones
@@ -261,7 +275,7 @@ $\pi$ de Buckingham nos garantiza que el sistema puede describirse mediante
 $n - k = 4$ grupos adimensionales.
 
 Escogemos $v_0$ y $g$ como escalas base para normalizar la ecuación \eqref{eq:movimiento-proyectil},
-luego, notemos que a partir de estas 2 cantidades se pueden construir las
+luego, notemos que a partir de estas dos cantidades se pueden construir las
 escalas naturales para cada una de las variables planteadas:
 
 \paragraph{Escala de velocidad:} La velocidad posee una escala natural dada
@@ -346,7 +360,7 @@ $\mu$ de \eqref{mu_norm}, obtenemos:
 
 Desarrollando algebraicamente \eqref{dif_vx}, obtenemos:
 \begin{equation}
-\frac{d\tilde{v}_x}{d\tilde{t}} = -\tilde{\mu}|\tilde{\vec{v}}|\tilde{v}_x.
+\frac{d\tilde{v}_x}{d\tilde{t}} = -\tilde{\mu}\lvert\tilde{\vec{v}}\rvert\tilde{v}_x.
 \end{equation}
 
 Luego, consideraremos  la ecuación para la componente vertical \eqref{a:y}: 
@@ -485,7 +499,6 @@ garantizando la consistencia del comportamiento del proyectil. Primero definimos
 la función \eqref{eq:sistema_EDO} mediante el siguiente código.
 
 \begin{lstlisting}[language=Python]
-# Función que caracteriza la ecuación diferencial normalizada
 def X(t, movimiento, mu):
     x, y, vx, vy = movimiento
     v = np.array([vx,vy])
@@ -509,7 +522,7 @@ parámetro de roce adimensional $\tilde{\mu}$, el cual cuantifica la intensidad
 de la resistencia del aire sobre el proyectil.
 
 \item \textbf{Operaciones vectoriales:} Esta función usa el comando \lstinline|np.linalg.norm()|  
-para calcular $|\tilde{\vec{v}}|$ y retorna un arreglo con las derivadas en el orden correcto 
+para calcular $\lvert\tilde{\vec{v}}\rvert$ y retorna un arreglo con las derivadas en el orden correcto 
 indicado en \eqref{eq:sistema_EDO}.
 \end{itemize}
 
@@ -517,11 +530,11 @@ Para la resolución numérica del sistema se
 definirán los siguientes parámetros computacionales:
 
 \begin{lstlisting}[language=Python]
-t_max = 10 # Tiempo máximo de integración adimensional
-dt = 0.001 # Paso temporal adimensional
-N = int(t_max / dt) # Número de pasos
-t = np.linspace(0, t_max, N) # Vector de tiempos
-mu = 2.0 # Parámetro de roce adimensional
+t_max = 10 
+dt = 0.001 
+N = int(t_max / dt) 
+t = np.linspace(0, t_max, N) 
+mu = 2.0 
 \end{lstlisting}
 
 Donde:
@@ -555,38 +568,35 @@ El siguiente código tiene como objetivo calcular y visualizar comparativamente
 las distintas trayectorias del proyectil, haciendo uso del método
 de Shu y Osher previamente definido:
 
-\begin{lstlisting}[language=Python, escapeinside={@}{@}]
-for angulo in [10, 15, 30, 35]: # Iteración en lista de ángulos 
+\begin{lstlisting}[language=Python]
+a = [10, 15, 30, 35]
+for angulo in a:
     alpha = np.radians(angulo)
     movimiento = Shu_Osher(X, [0, 0, np.cos(alpha), np.sin(alpha)], t, mu=mu)
-# Aquí se filtran todos los puntos donde y es mayor o igual que 0.
-    filtro = movimiento[:,1] >= 0    
-# Valores de x e y que cumplen la condición anteriormente mencionada
-    x_f = movimiento[filtro, 0]
-    y_f = movimiento[filtro, 1]
-# Gráfica de la trayectoria para distintos ángulos    
-    plt.plot(x_f, y_f)
+    plt.plot(movimiento[:, 0], movimiento[:, 1])
 \end{lstlisting}
 
-De este, podemos observar lo siguiente:
+
+De este código podemos observar lo siguiente:
 
 \begin{itemize}
-\item La función \lstinline|np.radians(angulo)| convierte 
-el ángulo de grados a radianes para que estos sean compatibles con las funciones trigonométricas de NumPy.
+\item La lista \lstinline|a| contiene los ángulos de lanzamiento en grados que se analizarán.
 
-\item La función \lstinline|Shu_Osher| resuelve el sistema de 
-ecuaciones diferenciales con las condiciones iniciales definidas en \eqref{eq:iniciales}.
+\item La función \lstinline|np.radians(angulo)| convierte cada ángulo de grados a radianes, 
+haciéndolo compatible con las funciones trigonométricas de NumPy.
 
-\item La condición \lstinline|movimiento[:,1] >= 0| identifica los puntos 
-donde la altura y no es negativa, eliminando la trayectoria posterior al impacto con el suelo.
+\item \lstinline|Shu_Osher| resuelve el sistema de ecuaciones diferenciales 
+con condiciones iniciales \\ \lstinline|[0, 0, np.cos(alpha), np.sin(alpha)]|.
 
-\item Los arrays \lstinline|x_f| e \lstinline|y_f| contienen 
-exclusivamente las coordenadas válidas de la trayectoria hasta el momento de impacto.
+\item Cada solución \lstinline|movimiento| contiene la trayectoria completa 
+desde el lanzamiento hasta el impacto, gracias a la condición de parada implementada en 
+\lstinline|Shu_Osher| que detiene los cálculos cuando $y < 0$.
 
-\item La función \lstinline|plt.plot| grafica cada trayectoria del proyectil. 
+\item La función \lstinline|plt.plot| grafica directamente todas las coordenadas 
+$(x, y)$ de cada trayectoria, sin necesidad de filtros adicionales.
 \end{itemize}
 
-El resultado obtenido puede visualizarse en la figura \ref{mu=2.0}, luego, si efectuamos un análisis
+El resultado obtenido puede visualizarse en la gráfica izquierda de la figura \ref{mu=2.0}, luego, si efectuamos un análisis
 de las trayectorias modeladas por esta, podemos notar que para ángulos bajos ($10^{\circ}$ y $15^{\circ}$) como para ángulos
 medios ($30^{\circ}$ y $35^{\circ}$) las trayectorias son ligeramente asimétricas. También, notemos que los proyectiles con más ángulo
 de lanzamiento ($30^{\circ}$ y $35^{\circ}$), alcanzan una mayor altura máxima y alcance en $\tilde{x}$ en relación con ángulos de lanzamiento
@@ -594,26 +604,17 @@ menores ($10^{\circ}$ y $15^{\circ}$).
 
 \begin{figure}
     \centering
-    \includegraphics[width=0.8\linewidth]{img/Tarea_2_p3/mu=2.0.jpeg}
-    \caption{Trayectorias de proyectiles con fricción aerodinámica ($\tilde{\mu} = 2.0$). Se muestran 
+    \includegraphics[width=1.0\linewidth]{img/Tarea_2_p3/mu20.pdf}
+    \caption{Trayectorias de proyectiles con fricción aerodinámica $\tilde{\mu} = 2.0$ (izquierda) y sin fricción $\tilde{\mu} = 2.0$ (derecha). Se muestran 
     las trayectorias parabólicas modificadas para cuatro ángulos de lanzamiento distintos: $10^\circ$, $15^\circ$, $30^\circ$ y $35^\circ$, respectivamente.}
     \label{mu=2.0}
 \end{figure}
 
 Se realizaron distintas gráficas para distintos valores de $\tilde{\mu}$, con el fin de poder estudiar
-el efecto del roce con el aire en el proyectil. La Figura \ref{exactass} muestra el caso ideal 
+el efecto del roce con el aire en el proyectil. La gráfica derecha de la figura \ref{mu=2.0} muestra el caso ideal 
 sin fricción ($\tilde{\mu} = 0$), mientras que la Figura \ref{mu} presenta el comportamiento bajo 
 distintos valores de la fricción. De la comparación entre modelos, podemos observar lo siguiente:
 
-\begin{figure}
-    \centering
-    \includegraphics[width=0.8\linewidth]{img/Tarea_2_p3/Exacta}
-    \caption{Trayectoria de proyectiles en caso ideal $\tilde{\mu} = 0$. Se muestran
-    las soluciones exactas para ángulos de $10^\circ$, $15^\circ$, $30^\circ$ y $35^\circ$,
-    mostrando el comportamiento parabólico característico en las trayectorias de proyectiles
-    sin resistencia del aire.}
-    \label{exactass}
-\end{figure}
 
 \begin{figure}
     \centering
@@ -627,18 +628,13 @@ distintos valores de la fricción. De la comparación entre modelos, podemos obs
 
 
 \begin{itemize}
-    \item En la figura \ref{exactass} se muestran trayectorias simétricas (parabólicas), mientras 
+    \item En la figura \ref{mu=2.0}, la solución exacta muestra trayectorias simétricas (parabólicas), mientras 
     que en la figura \ref{mu} se logra visualizar una clara asimetría para todas las trayectorias:
     el tramo en el que asciende el proyectil es mucho más pronunciado que el de descenso, efecto
     que se acentúa cuando $\tilde{\mu}$ es mayor.
 
     \item El alcance horizontal de cada uno de los proyectiles, disminuye de manera drástica con
     el incremento de $\tilde{\mu}$.
-    
-    \item En la figura \ref{mu} se puede apreciar que para ángulos cercanos a $30^\circ-35^\circ$,
-    que maximizan el alcance ideal indicado en la figura \eqref{exactass}, pierden esta característica
-    conforme aumenta el valor de $\tilde{\mu}$, tendiendo todas las trayectorias a colapsar de 
-    forma similar.
 
     \item La altura máxima alcanzada por el proyectil se ve significativamente reducida
     al aumentar el valor de $\tilde{\mu}$. Esta disminución es notoria durante la fase ascendente, 
@@ -650,7 +646,7 @@ dinámica del proyectil. La aplicación del método de Shu y Osher, resultó fun
 los efectos que provoca la fricción aerodinámica en el sistema, introduciéndose: trayectorias 
 asimétricas, reducción del alcance horizontal y disminución en la altura máxima que puede llegar a 
 alcanzar el proyectil. Los resultados evidencian que, incluso para valores moderados de $\tilde{\mu}$,
-el movimiento del proyectil se aleja significativamente del modelo ideal \eqref{exactass}.
+el movimiento del proyectil se aleja significativamente del modelo ideal representado en la figura \eqref{mu=2.0}.
 
 
 \section{Conclusiones}
@@ -667,7 +663,7 @@ el estudio y el análisis de resultado.
 Los resultados numéricos confirmaron que el roce con el aire produce efectos significativos en el
 movimiento de un proyectil, generando asimetrías en sus trayectorias, reducción drástica del
 alcance horizontal y vertical del proyectil; y pérdida de optimalidad de ángulos de lanzamiento 
-que maximizan el alcance en condiciones ideales \eqref{exactass}.
+que maximizan el alcance en condiciones ideales mostradas en la solución exacta de la figura \eqref{mu=2.0}.
 
 La metodología empleada constituyó un marco general aplicable a otros problemas físicos que involucren 
 fuerzas de carácter no lineal y sistemas de ecuaciones diferenciales. En síntesis, este trabajo no 
