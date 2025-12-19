@@ -651,7 +651,9 @@ rana:
 p0_rango=np.linspace(0.5,4.0,10)
 v0_rango=np.linspace(0.5,4.5, 5)
 Pi,Vi=np.meshgrid(p0_rango,v0_rango) #se genera pares de datos en Pi y Vi
-condicioni=np.vstack([Pi.ravel(), Vi.ravel()]).T   #se aplanan el arreglo de los datos para ser dos columnas de datos p0 y v0
+
+#se aplanan el arreglo de los datos para ser dos columnas de datos p0 y v0
+condicioni=np.vstack([Pi.ravel(), Vi.ravel()]).T 
 for i, mu in enumerate(mulist):
     ax = axes[i]
     Z=Cinvariante(P_mesh,V_mesh,mu)
@@ -731,14 +733,15 @@ numérica sumamente efectiva para estudiar diversos sistemas biológicos como el
 particularmente cuando se necesita preservar invariantes y diversas propiedades geométricas en tiempos 
 prolongados.
 
+
 \section{Agradecimientos}
 
 Este capítulo fue desarrollado y escrito originalmente, tanto en el código empleado 
 como en su primera versión, por Rodrigo Romero. Posteriormente, Manuel Ancao trabajó
 en la mejora del formato, la redacción y coherencia general del capítulo. Manuel Ancao
-agradece a Rodrigo Romero por el valioso aporte en la elaboración de este capítulo, y 
-Rodrigo Romero, a su vez, agradece a Manuel Ancao por su dedicación en mejorar este trabajo, 
-a pesar de su delicado estado de salud. Solo se utilizó DeepSeek para agilizar la
+agradece a madre por el apoyo brindado producto de la mala salud que afronto en el desarrollo de este capítulo y 
+Rodrigo Romero agradece a su compañero Maximiliano Boussac por ayudarlo en la incorporación de los parámetros visuales 
+de cada una de las gráficas. Solo se utilizó DeepSeek para agilizar la
 escritura de las ecuaciones y como corrector para garantizar la correcta estructura del texto.
 
 
