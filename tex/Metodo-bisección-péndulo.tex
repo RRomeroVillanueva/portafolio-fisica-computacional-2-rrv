@@ -64,7 +64,7 @@ por:
 
 Cuando $u'(\theta) = 0$, la fuerza se anula ($F(\theta) = 0$), señalando que en esa configuración 
 el torque neto del sistema se equilibra de forma exacta entre la gravedad y la fuerza elástica. Esto define 
-un punto de equilibrio del sistema, es decir una configuración en la que, si el sistema se prepara inicialmente en ese 
+un punto de equilibrio del sistema, es decir, una configuración en la que, si el sistema se prepara inicialmente en ese 
 estado exacto, no experimenta fuerzas netas y permanecería en un estado de reposo. No obstante, la estabilidad 
 de este equilibrio dependerá del signo de la segunda derivada $u''(\theta)$, determinando si este sistema retornará 
 al punto tras una leve perturbación (equilibrio estable) o se aleja de él (equilibrio inestable).
@@ -93,7 +93,7 @@ $f(x)$ es:
 \end{equation}
 
 Donde $h$ representa un incremento suficientemente pequeño en la 
-variable independiente $x$. La ecuación \eqref{eq:deriv_centrada} Presenta un error
+variable independiente $x$. La ecuación \eqref{eq:deriv_centrada} presenta un error
 de truncamiento de orden $O(h^{2})$, lo que nos garantiza una aproximación
 precisa a la derivada analítica de la función trabajada. 
 
@@ -156,7 +156,6 @@ for beta in betas:
 plt.show()
 \end{lstlisting}
 
-%Arreglar gráfica
 \begin{figure}
     \centering
     \includegraphics[width=0.8\textwidth]{Tarea_3_p3/betas.pdf}
@@ -187,12 +186,12 @@ es continua y presenta cambios de signo en el intervalo donde buscaremos la solu
 
 \subsubsection{Implementación del Método de la Bisección}
 
-El método de bisección se fundamenta alrededor del Teorema del Valor intermedio.
+El método de bisección se fundamenta alrededor del Teorema del valor intermedio.
 Este teorema establece que si una función $f$ es continua en el intervalo 
 cerrado $[a, b]$ y $u$ es cualquier valor entre $f(a)$ y $f(b)$, entonces existe 
 al menos un número $c$ en el intervalo abierto $(a, b)$ tal que $f(c) = u$. 
 
-El método hace uso de esta teorema para el caso particular en que $u = 0$. 
+El método hace uso de este teorema para el caso particular en que $u = 0$. 
 Donde si una función es continua y  cambia de signo en cierto intervalo $[a, b]$, 
 es decir, $f(a) \cdot f(b) < 0$, entonces existe al menos una raíz $c \in (a, b)$ tal 
 que $f(c) = 0$. El procedimiento iterativo de este método, sigue los siguiente pasos:
@@ -205,7 +204,7 @@ que $f(c) = 0$. El procedimiento iterativo de este método, sigue los siguiente 
     \begin{itemize}
         \item Si $f(c) = 0$, $c$ corresponde a la raíz buscada
         \item Si $f(a) \cdot f(c) < 0$, la raíz pertenece al intervalo $[a, c]$
-        \item Si $f(c) \cdot f(b) < 0$, la raíz esta en $[c, b]$
+        \item Si $f(c) \cdot f(b) < 0$, la raíz está en $[c, b]$
     \end{itemize}
     \item Se reduce el intervalo de trabajo, reemplazando $a$ o $b$ por el valor de $c$.
     \item Finalmente, este proceso iterativo culmina hasta que se cumpla $|b - a| < \epsilon$,
@@ -219,7 +218,7 @@ de raíces, haremos uso del método de la secante como etapa final de nuestra
 implementación del algoritmo de bisección. Esta elección viene dada por que 
 una vez identificado un intervalo que contiene una raíz mediante bisección,
 el método de la secante requerirá de menos evaluaciones en la función para 
-alcanzar una alta precisión. La combinación de estos métodos nos garantizara 
+alcanzar una alta precisión. La combinación de estos métodos nos garantizará
 la convergencia de la bisección con la velocidad que nos otorga el método de la 
 secante. Esta estrategia híbrida nos otorgará un balance óptimo entre 
 confiabilidad y eficiencia al determinar los puntos de equilibrio $\theta_{nt}$
@@ -228,7 +227,7 @@ del sistema \eqref{eq:u_potencial}.
 
 El método de la secante aproxima la derivada en el método de Newton-Raphson haciendo 
 uso de una diferencia finita. La iteración de este método de búsqueda de ceros 
-viene dada por la formula:
+viene dada por la fórmula:
 
 \begin{equation}
     \label{eq:metodo_secante}
@@ -263,12 +262,12 @@ Donde:
 
 Este código implementa el método de la secante para poder encontrar raíces de ecuaciones considerando 
 dos puntos $a$ y $b$ y evaluando la función en cada uno de ellos. La implementación itera actualizando 
-los puntos haciendo uso de la formula de la secante \eqref{eq:metodo_secante} tomando valores de 
+los puntos haciendo uso de la fórmula de la secante \eqref{eq:metodo_secante} tomando valores de 
 $a$ anteriores a $b$ y actualizando $b$ hacia la raíz. Notar que el ciclo se detiene al 
 verificarse la el criterio de convergencia indicado en \lstinline| stop = abs(fb) < tol and abs(b - a) < tol|,
 retornando la aproximación final $b$ cuando el ciclo finalmente converge.
 
-En cada iteración, este método logra trazar una recta secante entre los dos puntos $a$ y $b$ mas recientes y 
+En cada iteración, este método logra trazar una recta secante entre los dos puntos $a$ y $b$ más recientes y 
 encuentra donde cruza el eje x, mejorando de manera progresiva la aproximación de la raíz. Luego, una vez  
 definido el proceso iterativo del método de la secante, usaremos a continuación la siguiente implementación
 computacional del método de la bisección:
@@ -290,7 +289,7 @@ inicial dividiendo el intervalo $[a, b]$ en \lstinline|N| celdas equiespaciadas,
 \lstinline|np.linspace(a,b,N)|.
 
 Esta implementación detecta cambios de signo en la función evaluando esta en todos 
-los puntos y identificando las celdas en donde $f(x)$ cambia de signo usando \lstinline|np.where(fval[1:] * fval[:-1] < 0)|.
+los puntos e identificando las celdas en donde $f(x)$ cambia de signo usando \lstinline|np.where(fval[1:] * fval[:-1] < 0)|.
 Finalmente, para cada celda con signo alternado, se aplica el método de la secante usando 
 los extremos de la celda como aproximaciones iniciales, retornando el código una lista 
 de todas las raíces encontradas en el intervalo $[a, b]$ dado.
@@ -438,7 +437,7 @@ def deriv_centrada_segunda(f, x, h=1e-5, **kwargs):
     return (f(x + h, **kwargs) - 2 * f(x, **kwargs) + f(x - h, **kwargs)) / (h**2)
 \end{lstlisting}
 
-La elección de este método se fundamente en su precisión de segundo orden, siendo el 
+La elección de este método se fundamenta en su precisión de segundo orden, siendo el 
 error de truncamiento proporcional a $h^{2}$, lo que nos garantiza una aproximación 
 precisa con valores de $h$ adecuados.
 
@@ -536,7 +535,7 @@ esta misma nos revela las siguientes observaciones:
 Para $\beta < 0.5$:
 
 \begin{itemize}
-    \item El punto $\theta = 0$ es corresponde a un equilibrio inestable al cumplir la condición $u''(0) < 0$.
+    \item El punto $\theta = 0$ corresponde a un equilibrio inestable al cumplir la condición $u''(0) < 0$.
     \item No existe solución $\theta_{nt}$, dado que esta familia de puntos 
     no están definidas para $\beta < 0.5$.
 \end{itemize}
@@ -546,15 +545,15 @@ Para $\beta > 0.5$:
 \begin{itemize}
     \item El punto $\theta = 0$ cambia el sistema desde un regimen inestable a uno 
     estable al cumplir la condición $u''(0) > 0$.
-    \item La familia de puntos $\theta_{nt}$, son corresponden a un regimen inestables al estar definidos  en 
+    \item La familia de puntos $\theta_{nt}$, son corresponden a un régimen inestables al estar definidos  en 
     $u''(\theta_{nt}) < 0$. Cabe recalcar que solo existe un punto en donde $\theta_{nt}$ causa un equilibrio 
     estable en el sistema, y es cuando $\theta_{nt} = 0$.
 \end{itemize}
 
 Este resultado nos indica que para $\beta > 0.5$, aunque matemáticamente existen 
 soluciones para la ecuación $u'(\theta_{nt}) = 0$, solo $\theta = 0$ representa un equilibrio 
-estable para $\theta_{nt}$. Estos a pesar de satisfacer la condición de equilibrio, corresponden 
-a máximos locales del potencial y son por tanto inestables frente a pequeñas perturbaciones que 
+estable para $\theta_{nt}$. Estos, a pesar de satisfacer la condición de equilibrio, corresponden 
+a máximos locales del potencial y son, por tanto, inestables frente a pequeñas perturbaciones que 
 puedan alterar la dinámica del sistema.
 
 
@@ -564,12 +563,12 @@ puedan alterar la dinámica del sistema.
 \section{Conclusiones}
 
 El análisis del péndulo invertido con resorte mediante métodos numéricos de búsqueda de ceros
-nos permitió caracterizar los puntos de equilibrio del sistema y su estabilidad. Se identifico que el 
+nos permitió caracterizar los puntos de equilibrio del sistema y su estabilidad. Se identificó que el 
 punto crítico en $\beta = 0.5$, marca una transición fundamental en el comportamiento del sistema. Para 
 valores $\beta < 0.5$, el sistema presenta un único punto de equilibrio en $\theta = 0$ que es \textbf{inestable}.
 
-Para valores de $\beta > 0.5$, el sistema experimento un notable cambio en su naturaleza donde 
-surge la familia de soluciones no triviales $\theta_{nt}$. No obstante, el análisis de la 
+Para valores de $\beta > 0.5$, el sistema experimentó un notable cambio en su naturaleza donde 
+surge la familia de soluciones no triviales $\theta_{nt}^{*}$. No obstante, el análisis de la 
 estabilidad reveló que estos puntos corresponden a equilibrios inestables, mientras que la posición
  $\theta = 0$ se transformó en un equilibrio estable. 
 
